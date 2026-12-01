@@ -34,7 +34,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "shortcutName": "Nexus",
-      "artifactName": "Nexus-Setup-${version}.${ext}"
+      "artifactName": "Nexus-Setup-${version}.${ext}",
+      "differentialPackage": false
     },
     "publish": [
       { "provider": "github", "owner": "Halfszin", "repo": "Nexus", "releaseType": "release" }
