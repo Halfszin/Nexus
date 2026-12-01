@@ -31,6 +31,17 @@ jobs:
         shell: bash
         if: startsWith(github.ref, 'refs/tags/')
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: npx electron-builder --win nsis --publish always
+      - run: npm run dist
+      # Publica só o .exe; cria a versão (e a tag) se ainda não existir, assim funciona também pelo botão "Run workflow"
+      - name: Publicar em Releases
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          if gh release view "$V" > /dev/null 2>&1; then
+            gh release upload "$V" dist/Nexus-Setup-*.exe --clobber
+          else
+            gh release create "$V" dist/Nexus-Setup-*.exe --target "$GITHUB_SHA" --title "Nexus ${V#v}" \
+              --notes "Instalador do Windows: baixe o arquivo Nexus-Setup .exe abaixo."
+          fi

@@ -36,7 +36,7 @@ npm start
 
 ## Gerar o instalador (.exe)
 
-O GitHub gera o instalador sozinho (`.github/workflows/instalador.yml`): ao enviar uma tag `vX.Y.Z` igual à versão do `package.json`, ele monta o `Nexus-Setup-X.Y.Z.exe` no Windows e publica em **Releases** (https://github.com/Halfszin/Nexus/releases). Antes, roda os testes e confere o `nexus.ps1` no PowerShell 5.1 (sintaxe, BOM e CRLF).
+O GitHub gera o instalador sozinho (`.github/workflows/instalador.yml`): ao enviar uma tag `vX.Y.Z` igual à versão do `package.json`, ele monta o `Nexus-Setup-X.Y.Z.exe` no Windows e publica só esse arquivo em **Releases** (https://github.com/Halfszin/Nexus/releases). Antes, roda os testes e confere o `nexus.ps1` no PowerShell 5.1 (sintaxe, BOM e CRLF).
 
 Para publicar uma versão nova: suba a `version` no `package.json`, faça o commit e envie a tag:
 ```
