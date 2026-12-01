@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.3.0'
+$Versao = '0.4.0'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -110,12 +110,26 @@ function ConvertTo-Data($Valor) {
 function New-Resultado([bool]$Alterou, [string]$Msg) { [pscustomobject]@{ Alterou = $Alterou; Msg = $Msg } }
 
 # ============================================================ REGRAS
-function Find-Regra([string]$Assunto, [string]$Remetente, [string]$Direcao) {
+function Test-Contem([string]$Texto, $Lista) {
+    # $true se $Texto contém algum item de $Lista (sem diferenciar maiúsculas)
+    foreach ($x in @($Lista)) { if ($x -and $Texto.IndexOf([string]$x, [StringComparison]::OrdinalIgnoreCase) -ge 0) { return $true } }
+    $false
+}
+
+function Test-ContaVigiada([string]$Conta) {
+    # Sem a chave "contas" no config (ou com "incluir" vazio) = todas as contas.
+    $incluir = @($Cfg.contas.incluir | Where-Object { $_ })
+    if ($incluir.Count -gt 0 -and -not (Test-Contem $Conta $incluir)) { return $false }
+    -not (Test-Contem $Conta $Cfg.contas.ignorar)
+}
+
+function Find-Regra([string]$Assunto, [string]$Remetente, [string]$Direcao, [string]$Conta) {
     if ($Cfg.ignorar_respostas -and $Assunto -match '^\s*(re|res|enc|fw|fwd|tr)\s*:') { return $null }
     foreach ($r in $Cfg.regras) {
         if (-not $r.ativa) { continue }
         if (-not $r.assunto_contem -and -not $r.remetente_contem) { continue }
         if ($r.direcao -and $r.direcao -ne 'qualquer' -and $r.direcao -ne $Direcao) { continue }
+        if ($r.conta_contem -and -not (Test-Contem $Conta $r.conta_contem)) { continue }
         if ($r.assunto_contem -and $Assunto.IndexOf([string]$r.assunto_contem, [StringComparison]::OrdinalIgnoreCase) -lt 0) { continue }
         if ($r.remetente_contem -and $Remetente.IndexOf([string]$r.remetente_contem, [StringComparison]::OrdinalIgnoreCase) -lt 0) { continue }
         return $r
@@ -447,13 +461,28 @@ function Set-StatusPlanilha($Wb, $Regra, $Dados) {
 function Connect-Outlook([switch]$SemEventos) {
     $script:Outlook = New-Object -ComObject Outlook.Application
     $script:NS = $script:Outlook.GetNamespace('MAPI')
-    $script:Inbox = $script:NS.GetDefaultFolder(6)      # Caixa de Entrada
-    $script:Sent = $script:NS.GetDefaultFolder(5)       # Itens Enviados
-    $script:SentItems = $script:Sent.Items              # precisa ficar guardado para o evento funcionar
+    # Caixa de Entrada (6) e Itens Enviados (5) de cada conta/caixa do Outlook.
+    # Stores sem essas pastas (pastas públicas, .pst de arquivo morto) dão erro e são ignorados.
+    $script:Pastas = @()
+    foreach ($st in $script:NS.Stores) {
+        try { $conta = [string]$st.DisplayName } catch { continue }
+        if (-not (Test-ContaVigiada $conta)) { continue }
+        foreach ($dir in 'recebido', 'enviado') {
+            try { $f = $st.GetDefaultFolder($(if ($dir -eq 'recebido') { 6 } else { 5 })) } catch { continue }
+            # A referência a Items precisa ficar guardada, senão o evento ItemAdd para de disparar.
+            $script:Pastas += [pscustomobject]@{ Conta = $conta; Pasta = $f; Items = $f.Items; Direcao = $dir }
+        }
+    }
     if ($SemEventos) { return }
     Get-EventSubscriber | Where-Object { $_.SourceIdentifier -like 'Nexus.*' } | Unregister-Event
-    Register-ObjectEvent -InputObject $script:Outlook -EventName NewMailEx -SourceIdentifier 'Nexus.Recebido' | Out-Null
-    Register-ObjectEvent -InputObject $script:SentItems -EventName ItemAdd -SourceIdentifier 'Nexus.Enviado' | Out-Null
+    for ($i = 0; $i -lt $script:Pastas.Count; $i++) {
+        $p = $script:Pastas[$i]
+        try { Register-ObjectEvent -InputObject $p.Items -EventName ItemAdd -SourceIdentifier "Nexus.$($p.Direcao).$i" | Out-Null }
+        catch { Write-Log "Não consegui vigiar $($p.Direcao)s da conta '$($p.Conta)': $($_.Exception.Message)" 'AVISO' }
+    }
+    $lista = $script:Pastas | ForEach-Object { "$($_.Conta) ($($_.Pasta.Name))" }
+    if ($script:Pastas.Count -eq 0) { Write-Log 'Nenhuma conta do Outlook para vigiar. Confira "contas" no config.json.' 'AVISO' 'inicio' }
+    else { Write-Log "Vigiando $($script:Pastas.Count) pastas: $($lista -join '; ')" 'INFO' 'inicio' @{ pastas = @($lista) } }
 }
 
 function Get-Remetente($Item) {
@@ -462,7 +491,7 @@ function Get-Remetente($Item) {
     '{0} <{1}>' -f $Item.SenderName, $end
 }
 
-function Invoke-Email($Item, [string]$Direcao, [switch]$Forcar) {
+function Invoke-Email($Item, [string]$Direcao, [string]$Conta, [switch]$Forcar) {
     $assunto = ''
     try {
         if ($Item.Class -ne 43) { return }   # só e-mails
@@ -470,14 +499,14 @@ function Invoke-Email($Item, [string]$Direcao, [switch]$Forcar) {
         if (-not $Forcar -and ($script:Processados.Contains($id) -or $script:SemRegra.Contains($id))) { return }
         $assunto = [string]$Item.Subject
         $remetente = Get-Remetente $Item
-        $regra = Find-Regra $assunto $remetente $Direcao
+        $regra = Find-Regra $assunto $remetente $Direcao $Conta
         if (-not $regra) {
             [void]$script:SemRegra.Add($id)
-            if ($Forcar) { Write-Log "Nenhuma regra serve para '$assunto' ($Direcao)." 'AVISO' }
+            if ($Forcar) { Write-Log "Nenhuma regra serve para '$assunto' ($Direcao, conta '$Conta')." 'AVISO' }
             return
         }
 
-        Write-Log "E-mail $Direcao '$assunto' -> regra '$($regra.nome)'" 'INFO' 'email' @{ regra = [string]$regra.nome; assunto = $assunto; direcao = $Direcao }
+        Write-Log "E-mail $Direcao '$assunto' (conta '$Conta') -> regra '$($regra.nome)'" 'INFO' 'email' @{ regra = [string]$regra.nome; assunto = $assunto; direcao = $Direcao; conta = $Conta }
         $data = if ($Direcao -eq 'enviado') { $Item.SentOn } else { $Item.ReceivedTime }
         $info = [pscustomobject]@{
             Assunto = $assunto; Remetente = $remetente; Para = [string]$Item.To; Direcao = $Direcao
@@ -503,12 +532,12 @@ function Invoke-Email($Item, [string]$Direcao, [switch]$Forcar) {
         }
 
         $nivel = if ($res.Alterou) { 'OK' } else { 'AVISO' }
-        Write-Log $res.Msg $nivel 'resultado' @{ regra = [string]$regra.nome; assunto = $assunto; alterou = [bool]$res.Alterou; chave = [string]$chave }
+        Write-Log $res.Msg $nivel 'resultado' @{ regra = [string]$regra.nome; assunto = $assunto; alterou = [bool]$res.Alterou; chave = [string]$chave; conta = $Conta }
         Show-Aviso "Nexus - $($regra.nome)" $res.Msg $(if ($res.Alterou) { 'Info' } else { 'Warning' })
         if (-not $Forcar) { Set-Processado $id }
     }
     catch {
-        Write-Log "Erro ao processar '$assunto': $($_.Exception.Message)" 'ERRO' 'erro' @{ assunto = $assunto }
+        Write-Log "Erro ao processar '$assunto': $($_.Exception.Message)" 'ERRO' 'erro' @{ assunto = $assunto; conta = $Conta }
         Show-Aviso 'Nexus - erro' "Erro em '$assunto': $($_.Exception.Message)" 'Error'
     }
 }
@@ -518,22 +547,29 @@ function Invoke-Varredura {
     $desde = $script:Inicio
     $limite = (Get-Date).AddHours(-[double]$Cfg.recuperar_horas)
     if ($limite -gt $desde) { $desde = $limite }
-    $pastas = @(
-        @{ Pasta = $script:Inbox; Direcao = 'recebido'; Campo = 'ReceivedTime' },
-        @{ Pasta = $script:Sent; Direcao = 'enviado'; Campo = 'SentOn' }
-    )
-    foreach ($p in $pastas) {
-        $items = $p.Pasta.Items
-        $items.Sort("[$($p.Campo)]", $true)
+    $falhou = $false
+    foreach ($p in $script:Pastas) {
+        $campo = if ($p.Direcao -eq 'enviado') { 'SentOn' } else { 'ReceivedTime' }
+        try {
+            $items = $p.Pasta.Items
+            $items.Sort("[$campo]", $true)
+        }
+        catch {
+            # Conta removida do Outlook (ou caixa indisponível): avisa e segue com as demais.
+            Write-Log "Não consegui ler $($p.Direcao)s da conta '$($p.Conta)' (conta removida?): $($_.Exception.Message)" 'AVISO'
+            $falhou = $true
+            continue
+        }
         foreach ($it in $items) {
             try {
                 if ($it.Class -ne 43) { continue }
-                if ($it.($p.Campo) -lt $desde) { break }
-                Invoke-Email $it $p.Direcao
+                if ($it.$campo -lt $desde) { break }
+                Invoke-Email $it $p.Direcao $p.Conta
             }
             catch {}
         }
     }
+    if ($falhou) { Connect-Outlook }   # redescobre as contas que ainda existem e registra os eventos de novo
 }
 
 # ============================================================ EXECUÇÃO
@@ -549,9 +585,12 @@ try {
         $sel = $script:Outlook.ActiveExplorer().Selection
         if ($sel.Count -lt 1) { Write-Log 'Selecione um e-mail no Outlook e rode o teste de novo.' 'AVISO'; exit }
         $it = $sel.Item(1)
-        $dir = if ($it.Parent.EntryID -eq $script:Sent.EntryID) { 'enviado' } else { 'recebido' }
-        Write-Log "Teste do e-mail selecionado (modo $NomeModo)..."
-        Invoke-Email $it $dir -Forcar
+        $idPasta = $it.Parent.EntryID
+        $dir = if ($script:Pastas | Where-Object { $_.Direcao -eq 'enviado' -and $_.Pasta.EntryID -eq $idPasta }) { 'enviado' } else { 'recebido' }
+        $conta = ''
+        try { $conta = [string]$it.Parent.Store.DisplayName } catch {}
+        Write-Log "Teste do e-mail selecionado (modo $NomeModo, $dir, conta '$conta')..."
+        Invoke-Email $it $dir $conta -Forcar
         Start-Sleep -Seconds 2
         exit
     }
@@ -567,13 +606,9 @@ try {
         if ($ev) {
             Remove-Event -EventIdentifier $ev.EventIdentifier
             try {
-                switch ($ev.SourceIdentifier) {
-                    'Nexus.Recebido' {
-                        foreach ($id in ([string]$ev.SourceArgs[0]).Split(',')) {
-                            if ($id.Trim()) { Invoke-Email ($script:NS.GetItemFromID($id.Trim())) 'recebido' }
-                        }
-                    }
-                    'Nexus.Enviado' { Invoke-Email $ev.SourceArgs[0] 'enviado' }
+                # SourceIdentifier = Nexus.<direcao>.<índice em $script:Pastas>
+                if ($ev.SourceIdentifier -match '^Nexus\.(recebido|enviado)\.(\d+)$') {
+                    Invoke-Email $ev.SourceArgs[0] $Matches[1] $script:Pastas[[int]$Matches[2]].Conta
                 }
             }
             catch { Write-Log "Erro no evento: $($_.Exception.Message)" 'ERRO' }

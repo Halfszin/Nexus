@@ -4,6 +4,10 @@
   "ignorar_respostas": true,
   "varredura_minutos": 5,
   "recuperar_horas": 12,
+  "contas": {
+    "incluir": [],
+    "ignorar": []
+  },
   "planilha": {
     "caminho": "%USERPROFILE%\\OneDrive\\Documentos\\TRABALHO\\0 PLANILHAS IMPORTANTES\\FATURAMENTO.xlsx",
     "linha_cabecalho": 1,

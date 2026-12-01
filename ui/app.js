@@ -85,7 +85,7 @@ function renderAcoes() {
       <span class="hora">${hora(e.t)}</span>
       <div>
         <div><span class="nivel ${esc(e.nivel)}">${e.alterou ? '✓' : (e.nivel === 'ERRO' ? '✕' : '!')}</span> ${esc(e.msg)}</div>
-        <div class="regra">${esc(e.regra || '')}${e.assunto ? ' · ' + esc(e.assunto) : ''}</div>
+        <div class="regra">${esc(e.regra || '')}${e.assunto ? ' · ' + esc(e.assunto) : ''}${e.conta ? ' · ' + esc(e.conta) : ''}</div>
       </div>
     </li>`).join('');
 }
@@ -191,6 +191,8 @@ function preencherConfig() {
   $('cfgRecuperar').value = c.recuperar_horas ?? 12;
   $('cfgIgnorarRe').checked = !!c.ignorar_respostas;
   $('cfgNotif').checked = !!c.notificacoes;
+  $('cfgContasIncluir').value = (c.contas?.incluir || []).join(', ');
+  $('cfgContasIgnorar').value = (c.contas?.ignorar || []).join(', ');
   $('cfgClaudeAtivo').checked = !!c.claude?.ativo;
   $('cfgModelo').value = c.claude?.modelo || 'haiku';
   $('cfgTimeout').value = c.claude?.timeout_segundos ?? 120;
@@ -208,6 +210,8 @@ function lerFormConfig() {
   c.recuperar_horas = Number($('cfgRecuperar').value) || 0;
   c.ignorar_respostas = $('cfgIgnorarRe').checked;
   c.notificacoes = $('cfgNotif').checked;
+  const lista = id => $(id).value.split(',').map(s => s.trim()).filter(Boolean);
+  c.contas = { incluir: lista('cfgContasIncluir'), ignorar: lista('cfgContasIgnorar') };
   c.claude = { ...c.claude, ativo: $('cfgClaudeAtivo').checked, modelo: $('cfgModelo').value,
     timeout_segundos: Number($('cfgTimeout').value) || 120 };
   c.painel = { ...c.painel, iniciar_motor_automatico: $('cfgAutoMotor').checked };

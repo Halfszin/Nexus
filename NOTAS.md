@@ -6,11 +6,14 @@
 - Projeto **não vai para o GitHub**: Git local + `git bundle` no OneDrive.
 - Claude via `claude -p` logado na assinatura (sem chave de API), modelo Haiku.
 
-## Arquitetura (v0.2)
-- **Motor** `motor/nexus.ps1` (Windows PowerShell 5.1, sem dependências):
-  - Eventos COM do Outlook (`NewMailEx`, `ItemAdd` em Enviados) + varredura a cada N min + recuperação ao iniciar.
+## Arquitetura (v0.4)
+- **Motor** `motor/nexus.ps1` (Windows PowerShell 5.1, sem dependências; arquivo em UTF-8 com BOM e CRLF):
+  - Vigia **todas as contas/caixas** do Outlook: `Connect-Outlook` percorre `NS.Stores` e guarda em `$script:Pastas` a Caixa de Entrada e os Itens Enviados de cada uma (Conta, Pasta, Items, Direcao). Stores sem essas pastas são ignorados.
+  - Evento `ItemAdd` em cada pasta (`Nexus.recebido.N` / `Nexus.enviado.N`, N = índice em `$script:Pastas`) + varredura a cada N min em todas as pastas + recuperação ao iniciar. Deduplicação por EntryID.
+  - Se uma pasta falhar na varredura (conta removida), registra AVISO e redescobre as contas.
+  - `config.json` → `contas.incluir` (vazio = todas) e `contas.ignorar`, por trecho do nome da conta. Regra pode ter `conta_contem`.
   - Regras → extração (regex, depois Claude) → ação no Excel via COM (usa a janela aberta ou abre escondida).
-  - Escreve `logs/eventos_AAAA-MM-DD.jsonl` (t, nivel, tipo [inicio|email|resultado|erro|log], msg, regra, alterou...).
+  - Escreve `logs/eventos_AAAA-MM-DD.jsonl` (t, nivel, tipo [inicio|email|resultado|erro|log], msg, regra, conta, alterou...).
   - `-Painel` desliga o ícone/balões próprios. Sai com código 3 se já houver outro motor rodando.
 - **Painel** Electron (`main.js`, `preload.js`, `ui/`): inicia/para o motor como processo filho, lê o JSONL a cada 1 s, notificações do Windows, bandeja, edição do config (salvar reinicia o motor), backups, iniciar com o Windows.
 
@@ -30,3 +33,4 @@
 - 0.1.0 (30/11/2026): motor PowerShell.
 - 0.2.0 (30/11/2026): painel Electron, eventos JSONL, caminho da FATURAMENTO.
 - 0.3.0 (30/11/2026): instalador NSIS por usuário (electron-builder); motor em resources/motor; dados em %APPDATA%\Nexus (param -Dados).
+- 0.4.0 (01/12/2026): vigia Caixa de Entrada e Itens Enviados de todas as contas do Outlook (`contas.incluir/ignorar`, `conta_contem` por regra, conta no log e no painel).
