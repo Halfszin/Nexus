@@ -70,9 +70,10 @@ As colunas precisam ter **o mesmo texto do cabeçalho** (maiúsculas e acentos n
 
 Campos podem ter `"regex"` (ex.: `"Cliente:\\s*(.+)"`) para ler sem usar o Claude quando o e-mail tem formato fixo.
 
-## Backup do projeto (sem GitHub)
+## Atualizar (GitHub)
 
+O código fica num repositório **privado** no GitHub. Para pegar a versão nova no notebook, feche o Nexus e, na pasta do projeto:
 ```
-git bundle create "%USERPROFILE%\OneDrive\Nexus-backup.bundle" --all
+git pull
 ```
-Para restaurar: `git clone Nexus-backup.bundle Nexus`.
+Se o `package.json` mudou, rode `npm install` antes de `npm start` ou `npm run dist`.

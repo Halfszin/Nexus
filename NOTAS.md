@@ -3,7 +3,7 @@
 ## Contexto
 - Usuário: Rafael, backoffice de vendas. Windows (Dell, usuário `rafae`), Outlook **clássico**, conta corporativa.
 - Planilha: `C:\Users\rafae\OneDrive\Documentos\TRABALHO\0 PLANILHAS IMPORTANTES\FATURAMENTO` (extensão presumida .xlsx; o motor tenta .xlsx/.xlsm/.xls). Às vezes aberta no Excel.
-- Projeto **não vai para o GitHub**: Git local + `git bundle` no OneDrive.
+- Código em repositório **privado** no GitHub (a partir da 0.4.0). Atualizar o notebook com `git pull`.
 - Claude via `claude -p` logado na assinatura (sem chave de API), modelo Haiku.
 
 ## Arquitetura (v0.4)
