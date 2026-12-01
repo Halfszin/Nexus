@@ -36,12 +36,16 @@ npm start
 
 ## Gerar o instalador (.exe)
 
-```
-npm run dist
-```
+O GitHub gera o instalador sozinho (`.github/workflows/instalador.yml`): ao enviar uma tag `vX.Y.Z` igual à versão do `package.json`, ele monta o `Nexus-Setup-X.Y.Z.exe` no Windows e publica em **Releases** (https://github.com/Halfszin/Nexus/releases). Antes, roda os testes e confere o `nexus.ps1` no PowerShell 5.1 (sintaxe, BOM e CRLF).
 
-O instalador sai em `dist\Nexus Setup 0.3.0.exe`. Ele instala só para o seu usuário (sem administrador) e cria atalho na área de trabalho.
-O instalador pode ser gerado em qualquer PC com Node (o desktop pessoal, por exemplo) e levado para o notebook do trabalho, que então não precisa de Node.
+Para publicar uma versão nova: suba a `version` no `package.json`, faça o commit e envie a tag:
+```
+git tag v0.5.0
+git push origin v0.5.0
+```
+Também dá para rodar à mão em Actions → Instalador do Windows → Run workflow.
+
+Para gerar no próprio PC: `npm run dist` (sai em `dist\Nexus-Setup-X.Y.Z.exe`). Ele instala só para o seu usuário (sem administrador) e cria atalho na área de trabalho.
 
 No app instalado, a configuração, os logs e os backups ficam em `%APPDATA%\Nexus` (não se perdem ao atualizar).
 Na primeira execução o Nexus copia o `config.json` padrão para lá. Depois, edite pelo painel (Configurações e Regras).

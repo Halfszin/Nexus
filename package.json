@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test agenda.test.js",
-    "dist": "electron-builder --win nsis",
+    "dist": "electron-builder --win nsis --publish never",
     "pasta": "electron-builder --win dir"
   },
   "devDependencies": {
@@ -33,7 +33,11 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Nexus"
-    }
+      "shortcutName": "Nexus",
+      "artifactName": "Nexus-Setup-${version}.${ext}"
+    },
+    "publish": [
+      { "provider": "github", "owner": "Halfszin", "repo": "Nexus", "releaseType": "release" }
+    ]
   }
 }

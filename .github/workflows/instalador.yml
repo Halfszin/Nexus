@@ -1,0 +1,36 @@
+# Gera o instalador do Windows e publica em Releases ao enviar uma tag vX.Y.Z (igual ao Prumo)
+name: Instalador do Windows
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Conferir o motor no PowerShell 5.1 (sintaxe, BOM e CRLF)
+        shell: powershell
+        run: |
+          $arq = "$PWD\motor\nexus.ps1"
+          $erros = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile($arq, [ref]$null, [ref]$erros)
+          if ($erros) { $erros | Format-List; exit 1 }
+          $b = [IO.File]::ReadAllBytes($arq)
+          if ($b[0] -ne 0xEF -or $b[1] -ne 0xBB -or $b[2] -ne 0xBF) { Write-Error 'nexus.ps1 sem BOM (o PowerShell 5.1 estraga os acentos)'; exit 1 }
+          if (-not ([IO.File]::ReadAllText($arq)).Contains("`r`n")) { Write-Error 'nexus.ps1 sem CRLF'; exit 1 }
+      - name: Conferir que a tag bate com a versão do package.json
+        shell: bash
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npx electron-builder --win nsis --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
