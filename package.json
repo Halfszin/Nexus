@@ -1,0 +1,38 @@
+{
+  "name": "nexus",
+  "productName": "Nexus",
+  "version": "0.3.0",
+  "description": "Painel do Nexus: monitor do Outlook que atualiza a planilha de faturamento",
+  "author": "Rafael",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "pasta": "electron-builder --win dir"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "br.rafael.nexus",
+    "productName": "Nexus",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "ui/**", "assets/**", "package.json"],
+    "extraResources": [
+      { "from": "motor", "to": "motor", "filter": ["nexus.ps1", "config.json"] }
+    ],
+    "win": {
+      "icon": "assets/icone.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Nexus"
+    }
+  }
+}

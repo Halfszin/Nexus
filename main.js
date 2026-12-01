@@ -1,0 +1,285 @@
+// Nexus - processo principal do painel (Electron)
+const { app, BrowserWindow, ipcMain, Tray, Menu, Notification, dialog, shell, nativeImage } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const { spawn } = require('child_process');
+
+// Em desenvolvimento (npm start) tudo fica na pasta motor/.
+// No app instalado, o motor fica nos recursos do app e os DADOS (config, logs, backups)
+// ficam em %APPDATA%\Nexus, para não se perderem quando o Nexus for atualizado.
+const MOTOR = app.isPackaged ? path.join(process.resourcesPath, 'motor') : path.join(__dirname, 'motor');
+const DADOS = app.isPackaged ? app.getPath('userData') : MOTOR;
+const CONFIG = path.join(DADOS, 'config.json');
+const LOGS = path.join(DADOS, 'logs');
+const BACKUPS = path.join(DADOS, 'backups');
+const ICONE = path.join(__dirname, 'assets', 'icone.png');
+
+if (app.isPackaged && !fs.existsSync(CONFIG)) {
+  fs.mkdirSync(DADOS, { recursive: true });
+  fs.copyFileSync(path.join(MOTOR, 'config.json'), CONFIG);   // primeira execução: config padrão
+}
+
+let win = null;
+let tray = null;
+let motor = null;
+let saindo = false;
+let estado = { rodando: false, pid: null, externo: false, modoTeste: true };
+const eventosHoje = [];
+
+app.setAppUserModelId('Nexus');
+
+// ---------- instância única
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => mostrarJanela());
+}
+
+// ---------- config
+function lerConfig() {
+  return JSON.parse(fs.readFileSync(CONFIG, 'utf8').replace(/^﻿/, ''));
+}
+function salvarConfig(c) {
+  fs.writeFileSync(CONFIG, JSON.stringify(c, null, 2), 'utf8');
+}
+function expandir(p) {
+  return String(p || '').replace(/%([^%]+)%/g, (_, v) => process.env[v] || process.env[v.toUpperCase()] || `%${v}%`);
+}
+function caminhoPlanilha() {
+  const p = expandir(lerConfig().planilha.caminho);
+  if (fs.existsSync(p)) return p;
+  for (const ext of ['.xlsx', '.xlsm', '.xls']) if (fs.existsSync(p + ext)) return p + ext;
+  return p;
+}
+
+function enviar(canal, dados) {
+  if (win && !win.isDestroyed()) win.webContents.send(canal, dados);
+}
+
+// ---------- motor (PowerShell)
+function powershell(args) {
+  return spawn('powershell.exe',
+    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-File', path.join(MOTOR, 'nexus.ps1'), '-Painel', '-Dados', DADOS, ...args],
+    { cwd: MOTOR, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+}
+
+function publicarEstado() {
+  try { estado.modoTeste = !!lerConfig().modo_teste; } catch { /* config inválido */ }
+  enviar('status', estado);
+  atualizarBandeja();
+}
+
+function eventoLocal(nivel, msg) {
+  evento({ t: new Date().toISOString(), nivel, tipo: 'painel', msg });
+}
+
+function iniciarMotor() {
+  if (motor) return;
+  motor = powershell([]);
+  estado = { ...estado, rodando: true, pid: motor.pid, externo: false };
+  motor.stderr.on('data', d => {
+    const txt = d.toString('utf8').trim();
+    if (txt) eventoLocal('ERRO', txt);
+  });
+  motor.on('exit', code => {
+    motor = null;
+    estado = { ...estado, rodando: false, pid: null, externo: code === 3 };
+    if (code === 3) eventoLocal('AVISO', 'O motor já está rodando fora do painel (janela do iniciar.bat). Feche aquela janela para controlar por aqui.');
+    else if (!saindo && code !== 0 && code !== null) eventoLocal('ERRO', `O motor parou inesperadamente (código ${code}). Veja os erros acima.`);
+    publicarEstado();
+  });
+  publicarEstado();
+}
+
+function pararMotor() {
+  return new Promise(resolve => {
+    if (!motor) return resolve();
+    motor.once('exit', () => resolve());
+    motor.kill();
+    eventoLocal('INFO', 'Motor parado pelo painel.');
+  });
+}
+
+async function reiniciarMotor() {
+  if (!motor) return;
+  await pararMotor();
+  iniciarMotor();
+}
+
+function testarSelecionado() {
+  eventoLocal('INFO', 'Testando o e-mail selecionado no Outlook...');
+  const p = powershell(['-TestarSelecionado']);
+  p.stderr.on('data', d => { const t = d.toString('utf8').trim(); if (t) eventoLocal('ERRO', t); });
+  return new Promise(resolve => p.on('exit', code => resolve(code)));
+}
+
+// ---------- eventos (lê o arquivo JSONL que o motor escreve)
+let arqAtual = null;
+let offset = 0;
+let resto = '';
+
+function arquivoDoDia() {
+  const d = new Date();
+  const dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return path.join(LOGS, `eventos_${dia}.jsonl`);
+}
+
+function evento(e, silencioso = false) {
+  eventosHoje.push(e);
+  if (eventosHoje.length > 3000) eventosHoje.shift();
+  enviar('evento', e);
+  if (silencioso || !Notification.isSupported()) return;
+  let notificar = e.tipo === 'resultado' || e.nivel === 'ERRO';
+  try { if (!lerConfig().notificacoes) notificar = false; } catch { /* ignora */ }
+  if (notificar) {
+    const n = new Notification({ title: 'Nexus' + (e.regra ? ` · ${e.regra}` : ''), body: e.msg, icon: ICONE });
+    n.on('click', () => mostrarJanela());
+    n.show();
+  }
+}
+
+function lerNovosEventos(silencioso = false) {
+  const arq = arquivoDoDia();
+  if (arq !== arqAtual) {
+    if (arqAtual) { eventosHoje.length = 0; enviar('reset'); }
+    arqAtual = arq; offset = 0; resto = '';
+  }
+  let st;
+  try { st = fs.statSync(arq); } catch { return; }
+  if (st.size < offset) { offset = 0; resto = ''; }
+  if (st.size === offset) return;
+  const buf = Buffer.alloc(st.size - offset);
+  const fd = fs.openSync(arq, 'r');
+  try { fs.readSync(fd, buf, 0, buf.length, offset); } finally { fs.closeSync(fd); }
+  offset = st.size;
+  const linhas = (resto + buf.toString('utf8')).split(/\r?\n/);
+  resto = linhas.pop();
+  for (const l of linhas) {
+    const limpa = l.replace(/^﻿/, '').trim();
+    if (!limpa) continue;
+    try { evento(JSON.parse(limpa), silencioso); } catch { /* linha incompleta */ }
+  }
+}
+
+// ---------- janela e bandeja
+function criarJanela(oculto) {
+  win = new BrowserWindow({
+    width: 1180,
+    height: 760,
+    minWidth: 940,
+    minHeight: 600,
+    title: 'Nexus',
+    icon: ICONE,
+    backgroundColor: '#0f1115',
+    autoHideMenuBar: true,
+    show: !oculto,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
+  });
+  win.loadFile(path.join(__dirname, 'ui', 'index.html'));
+  win.on('close', e => {
+    if (!saindo) { e.preventDefault(); win.hide(); }
+  });
+}
+
+function mostrarJanela() {
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
+function atualizarBandeja() {
+  if (!tray) return;
+  const status = estado.rodando ? (estado.modoTeste ? 'Rodando (teste)' : 'Rodando') : 'Parado';
+  tray.setToolTip(`Nexus — ${status}`);
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: `Nexus — ${status}`, enabled: false },
+    { type: 'separator' },
+    { label: 'Abrir painel', click: () => mostrarJanela() },
+    estado.rodando
+      ? { label: 'Parar motor', click: () => pararMotor() }
+      : { label: 'Iniciar motor', click: () => iniciarMotor() },
+    { label: 'Testar e-mail selecionado', click: () => testarSelecionado() },
+    { type: 'separator' },
+    { label: 'Sair', click: () => sair() }
+  ]));
+}
+
+async function sair() {
+  saindo = true;
+  await pararMotor();
+  app.quit();
+}
+
+// ---------- IPC
+ipcMain.handle('status', () => estado);
+ipcMain.handle('motor:iniciar', () => iniciarMotor());
+ipcMain.handle('motor:parar', () => pararMotor());
+ipcMain.handle('motor:testar', () => testarSelecionado());
+ipcMain.handle('eventos:hoje', () => eventosHoje);
+
+ipcMain.handle('config:ler', () => lerConfig());
+ipcMain.handle('config:salvar', async (_, c) => {
+  salvarConfig(c);
+  eventoLocal('OK', 'Configuração salva.' + (motor ? ' Reiniciando o motor...' : ''));
+  await reiniciarMotor();
+  publicarEstado();
+  return true;
+});
+
+ipcMain.handle('planilha:escolher', async () => {
+  const r = await dialog.showOpenDialog(win, {
+    title: 'Escolha a planilha',
+    properties: ['openFile'],
+    filters: [{ name: 'Excel', extensions: ['xlsx', 'xlsm', 'xls'] }]
+  });
+  return r.canceled ? null : r.filePaths[0];
+});
+ipcMain.handle('planilha:existe', () => fs.existsSync(caminhoPlanilha()));
+
+ipcMain.handle('abrir', (_, alvo) => {
+  const mapa = { logs: LOGS, backups: BACKUPS, motor: DADOS, planilha: caminhoPlanilha() };
+  const p = mapa[alvo];
+  if (!p) return 'Destino desconhecido';
+  if (!fs.existsSync(p)) return 'Ainda não existe: ' + p;
+  return shell.openPath(p);
+});
+
+ipcMain.handle('backups:listar', () => {
+  if (!fs.existsSync(BACKUPS)) return [];
+  return fs.readdirSync(BACKUPS)
+    .map(nome => { const st = fs.statSync(path.join(BACKUPS, nome)); return { nome, tamanho: st.size, data: st.mtime.toISOString() }; })
+    .sort((a, b) => b.data.localeCompare(a.data));
+});
+ipcMain.handle('backups:abrir', (_, nome) => shell.openPath(path.join(BACKUPS, path.basename(nome))));
+
+ipcMain.handle('app:autostart', () => app.getLoginItemSettings().openAtLogin);
+ipcMain.handle('app:setAutostart', (_, ligar) => {
+  app.setLoginItemSettings({ openAtLogin: !!ligar, args: ['--oculto'] });
+  return app.getLoginItemSettings().openAtLogin;
+});
+
+// ---------- início
+app.whenReady().then(() => {
+  const oculto = process.argv.includes('--oculto');
+  criarJanela(oculto);
+
+  tray = new Tray(nativeImage.createFromPath(ICONE).resize({ width: 16, height: 16 }));
+  tray.on('click', () => mostrarJanela());
+  atualizarBandeja();
+
+  lerNovosEventos(true);              // eventos de hoje já existentes, sem notificar
+  setInterval(() => lerNovosEventos(false), 1000);
+
+  let auto = true;
+  try { auto = lerConfig().painel?.iniciar_motor_automatico !== false; } catch { /* usa padrão */ }
+  if (auto) iniciarMotor(); else publicarEstado();
+});
+
+app.on('window-all-closed', e => e.preventDefault());
+app.on('before-quit', () => { saindo = true; if (motor) motor.kill(); });

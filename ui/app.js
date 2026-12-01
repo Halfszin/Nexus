@@ -1,0 +1,327 @@
+// Nexus - interface do painel
+const api = window.nexus;
+const $ = id => document.getElementById(id);
+
+let eventos = [];
+let config = null;
+let status = { rodando: false, modoTeste: true };
+let regraEditando = -1;
+
+const ACOES = {
+  adicionar_linha: 'Adicionar linha',
+  mover_linha: 'Mover linha',
+  alterar_status: 'Alterar status'
+};
+
+const MODELO_REGRA = {
+  nome: 'Nova regra',
+  ativa: false,
+  direcao: 'qualquer',
+  assunto_contem: 'TEXTO DO ASSUNTO',
+  remetente_contem: '',
+  acao: 'adicionar_linha',
+  aba: 'Faturamento',
+  coluna_chave: 'Cliente',
+  evitar_duplicado: true,
+  campos: [
+    { coluna: 'Cliente', descricao: 'nome ou razão social do cliente', tipo: 'texto' }
+  ]
+};
+
+// ---------- utilidades
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function hora(t) {
+  const d = new Date(t);
+  return isNaN(d) ? '' : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('visivel');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove('visivel'), 2600);
+}
+function irPara(tela) {
+  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('ativo', b.dataset.tela === tela));
+  document.querySelectorAll('.tela').forEach(s => s.classList.toggle('ativa', s.id === 'tela-' + tela));
+  if (tela === 'backups') carregarBackups();
+}
+
+// ---------- status
+function aplicarStatus(s) {
+  status = s;
+  const el = $('statusMotor');
+  el.classList.toggle('rodando', s.rodando && !s.modoTeste);
+  el.classList.toggle('teste', s.rodando && s.modoTeste);
+  el.querySelector('.texto').textContent = s.rodando
+    ? (s.modoTeste ? 'Rodando · teste' : 'Rodando')
+    : (s.externo ? 'Rodando fora do painel' : 'Parado');
+
+  const btn = $('btnMotor');
+  btn.textContent = s.rodando ? 'Parar' : 'Iniciar';
+  btn.classList.toggle('parar', s.rodando);
+
+  document.querySelectorAll('#seletorModo button').forEach(b =>
+    b.classList.toggle('ativo', (b.dataset.modo === 'teste') === !!s.modoTeste));
+  $('faixaTeste').hidden = !s.modoTeste;
+  $('faixaTeste').style.display = s.modoTeste ? '' : 'none';
+}
+
+// ---------- eventos
+function contar() {
+  $('cEmails').textContent = eventos.filter(e => e.tipo === 'email').length;
+  $('cAlteracoes').textContent = eventos.filter(e => e.tipo === 'resultado' && e.alterou).length;
+  $('cAvisos').textContent = eventos.filter(e => e.nivel === 'AVISO').length;
+  $('cErros').textContent = eventos.filter(e => e.nivel === 'ERRO').length;
+}
+
+function renderAcoes() {
+  const acoes = eventos.filter(e => e.tipo === 'resultado' || e.tipo === 'erro').slice(-8).reverse();
+  $('vazioAcoes').hidden = acoes.length > 0;
+  $('listaAcoes').innerHTML = acoes.map(e => `
+    <li>
+      <span class="hora">${hora(e.t)}</span>
+      <div>
+        <div><span class="nivel ${esc(e.nivel)}">${e.alterou ? '✓' : (e.nivel === 'ERRO' ? '✕' : '!')}</span> ${esc(e.msg)}</div>
+        <div class="regra">${esc(e.regra || '')}${e.assunto ? ' · ' + esc(e.assunto) : ''}</div>
+      </div>
+    </li>`).join('');
+}
+
+function renderFeed() {
+  const termo = $('busca').value.trim().toLowerCase();
+  const nivel = $('filtroNivel').value;
+  const lista = eventos
+    .filter(e => !nivel || e.nivel === nivel)
+    .filter(e => !termo || JSON.stringify(e).toLowerCase().includes(termo))
+    .slice(-500).reverse();
+  $('feed').innerHTML = lista.length
+    ? lista.map(e => `
+      <li>
+        <span class="hora">${hora(e.t)}</span>
+        <span class="nivel ${esc(e.nivel)}">${esc(e.nivel)}</span>
+        <span class="msg">${esc(e.msg)}</span>
+      </li>`).join('')
+    : '<li><span></span><span></span><span class="msg vazio">Nada por aqui ainda.</span></li>';
+}
+
+function renderTudoEventos() {
+  contar();
+  renderAcoes();
+  renderFeed();
+}
+
+// ---------- regras
+function descreverGatilho(r) {
+  const partes = [];
+  if (r.assunto_contem) partes.push(`assunto contém “${r.assunto_contem}”`);
+  if (r.remetente_contem) partes.push(`remetente contém “${r.remetente_contem}”`);
+  const dir = { recebido: 'recebido', enviado: 'enviado', qualquer: 'enviado ou recebido' }[r.direcao || 'qualquer'];
+  return `${partes.join(' e ') || '—'} (${dir})`;
+}
+function descreverAbas(r) {
+  if (r.acao === 'mover_linha') return `${r.aba_origem} → ${r.aba_destino}`;
+  if (r.acao === 'alterar_status') return `${(r.abas || []).join(', ')} · ${r.coluna_status} = “${r.valor_status}”`;
+  return r.aba || '—';
+}
+
+function renderRegras() {
+  const regras = config?.regras || [];
+  $('listaRegrasResumo').innerHTML = regras.map(r => `
+    <li><span>${esc(r.nome)}</span><span class="etiqueta ${r.ativa ? 'on' : ''}">${r.ativa ? 'ativa' : 'pausada'}</span></li>`).join('')
+    || '<li class="vazio">Nenhuma regra.</li>';
+
+  $('regras').innerHTML = regras.map((r, i) => `
+    <article class="regra-card ${r.ativa ? '' : 'inativa'}">
+      <header><h2>${esc(r.nome)}</h2><span class="etiqueta">${esc(ACOES[r.acao] || r.acao)}</span></header>
+      <dl>
+        <dt>Quando</dt><dd>${esc(descreverGatilho(r))}</dd>
+        <dt>Onde</dt><dd>${esc(descreverAbas(r))}</dd>
+        <dt>Cliente por</dt><dd>${esc(r.coluna_chave || '—')}</dd>
+        <dt>Campos</dt><dd>${esc([...(r.campos || []), ...(r.campos_extras || [])].map(c => c.coluna).join(', ') || '—')}</dd>
+      </dl>
+      <footer>
+        <label class="interruptor"><input type="checkbox" data-alternar="${i}" ${r.ativa ? 'checked' : ''}> Ativa</label>
+        <button class="btn fantasma" data-editar="${i}">Editar</button>
+      </footer>
+    </article>`).join('');
+}
+
+function abrirEditor(i) {
+  regraEditando = i;
+  const regra = i >= 0 ? config.regras[i] : MODELO_REGRA;
+  $('dlgTitulo').textContent = i >= 0 ? `Editar: ${regra.nome}` : 'Nova regra';
+  $('dlgTexto').value = JSON.stringify(regra, null, 2);
+  $('dlgErro').textContent = '';
+  $('dlgExcluir').style.display = i >= 0 ? '' : 'none';
+  $('dlgRegra').showModal();
+}
+
+function validarRegra(r) {
+  if (!r.nome) return 'Falta o "nome".';
+  if (!r.assunto_contem && !r.remetente_contem) return 'Preencha "assunto_contem" ou "remetente_contem".';
+  if (!ACOES[r.acao]) return 'A "acao" precisa ser adicionar_linha, mover_linha ou alterar_status.';
+  if (!r.coluna_chave) return 'Falta a "coluna_chave" (a coluna que identifica o cliente).';
+  if (!Array.isArray(r.campos) || !r.campos.some(c => c.coluna === r.coluna_chave))
+    return 'Os "campos" precisam incluir a coluna_chave, para o Nexus saber qual cliente procurar.';
+  if (r.acao === 'adicionar_linha' && !r.aba) return 'Falta a "aba".';
+  if (r.acao === 'mover_linha' && (!r.aba_origem || !r.aba_destino)) return 'Faltam "aba_origem" e "aba_destino".';
+  if (r.acao === 'alterar_status' && (!Array.isArray(r.abas) || !r.coluna_status || !r.valor_status))
+    return 'Faltam "abas" (lista), "coluna_status" ou "valor_status".';
+  return null;
+}
+
+async function salvarConfig(msg) {
+  await api.salvarConfig(config);
+  renderRegras();
+  aplicarStatus(await api.status());
+  toast(msg || 'Salvo');
+}
+
+// ---------- configurações
+function preencherConfig() {
+  const c = config;
+  $('cfgCaminho').value = c.planilha?.caminho || '';
+  $('cfgLinhaCab').value = c.planilha?.linha_cabecalho ?? 1;
+  $('cfgBackups').value = c.planilha?.manter_backups ?? 50;
+  $('cfgSalvarAberta').checked = !!c.planilha?.salvar_quando_aberta;
+  $('cfgVarredura').value = c.varredura_minutos ?? 5;
+  $('cfgRecuperar').value = c.recuperar_horas ?? 12;
+  $('cfgIgnorarRe').checked = !!c.ignorar_respostas;
+  $('cfgNotif').checked = !!c.notificacoes;
+  $('cfgClaudeAtivo').checked = !!c.claude?.ativo;
+  $('cfgModelo').value = c.claude?.modelo || 'haiku';
+  $('cfgTimeout').value = c.claude?.timeout_segundos ?? 120;
+  $('cfgAutoMotor').checked = c.painel?.iniciar_motor_automatico !== false;
+}
+
+function lerFormConfig() {
+  const c = config;
+  c.planilha = { ...c.planilha,
+    caminho: $('cfgCaminho').value.trim(),
+    linha_cabecalho: Number($('cfgLinhaCab').value) || 1,
+    manter_backups: Number($('cfgBackups').value) || 0,
+    salvar_quando_aberta: $('cfgSalvarAberta').checked };
+  c.varredura_minutos = Number($('cfgVarredura').value) || 5;
+  c.recuperar_horas = Number($('cfgRecuperar').value) || 0;
+  c.ignorar_respostas = $('cfgIgnorarRe').checked;
+  c.notificacoes = $('cfgNotif').checked;
+  c.claude = { ...c.claude, ativo: $('cfgClaudeAtivo').checked, modelo: $('cfgModelo').value,
+    timeout_segundos: Number($('cfgTimeout').value) || 120 };
+  c.painel = { ...c.painel, iniciar_motor_automatico: $('cfgAutoMotor').checked };
+}
+
+async function checarPlanilha() {
+  $('faixaPlanilha').hidden = await api.planilhaExiste();
+}
+
+// ---------- backups
+async function carregarBackups() {
+  const lista = await api.listarBackups();
+  $('vazioBackups').hidden = lista.length > 0;
+  $('tabelaBackups').innerHTML = lista.map(b => `
+    <tr>
+      <td>${esc(b.nome)}</td>
+      <td>${new Date(b.data).toLocaleString('pt-BR')}</td>
+      <td>${(b.tamanho / 1024).toFixed(0)} KB</td>
+      <td><button class="btn fantasma" data-backup="${esc(b.nome)}">Abrir</button></td>
+    </tr>`).join('');
+}
+
+// ---------- ligações
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('button, input[type="checkbox"]');
+  if (!t) return;
+
+  if (t.dataset.tela) irPara(t.dataset.tela);
+  if (t.dataset.ir) irPara(t.dataset.ir);
+  if (t.dataset.abrir) {
+    const r = await api.abrir(t.dataset.abrir);
+    if (r) toast(r);
+  }
+  if (t.dataset.backup) api.abrirBackup(t.dataset.backup);
+  if (t.dataset.editar !== undefined) abrirEditor(Number(t.dataset.editar));
+  if (t.dataset.alternar !== undefined) {
+    const r = config.regras[Number(t.dataset.alternar)];
+    r.ativa = t.checked;
+    await salvarConfig(`Regra “${r.nome}” ${r.ativa ? 'ativada' : 'pausada'}`);
+  }
+  if (t.dataset.modo) {
+    const querTeste = t.dataset.modo === 'teste';
+    if (querTeste === !!config.modo_teste) return;
+    if (!querTeste && !confirm('Ligar o modo REAL? A partir de agora o Nexus vai alterar a planilha FATURAMENTO de verdade (sempre com backup antes).')) return;
+    config.modo_teste = querTeste;
+    await salvarConfig(querTeste ? 'Modo teste ligado' : 'Modo real ligado');
+  }
+});
+
+$('btnMotor').addEventListener('click', async () => {
+  if (status.rodando) await api.parar(); else await api.iniciar();
+});
+
+$('btnTestar').addEventListener('click', async () => {
+  const b = $('btnTestar');
+  b.disabled = true;
+  b.textContent = 'Testando...';
+  await api.testar();
+  b.disabled = false;
+  b.textContent = 'Testar e-mail selecionado';
+  irPara('atividade');
+});
+
+$('btnNovaRegra').addEventListener('click', () => abrirEditor(-1));
+
+$('dlgSalvar').addEventListener('click', async () => {
+  let regra;
+  try { regra = JSON.parse($('dlgTexto').value); } catch (e) { $('dlgErro').textContent = 'JSON inválido: ' + e.message; return; }
+  const erro = validarRegra(regra);
+  if (erro) { $('dlgErro').textContent = erro; return; }
+  if (regraEditando >= 0) config.regras[regraEditando] = regra; else config.regras.push(regra);
+  $('dlgRegra').close();
+  await salvarConfig('Regra salva');
+});
+
+$('dlgExcluir').addEventListener('click', async () => {
+  const r = config.regras[regraEditando];
+  if (!confirm(`Excluir a regra “${r.nome}”?`)) return;
+  config.regras.splice(regraEditando, 1);
+  $('dlgRegra').close();
+  await salvarConfig('Regra excluída');
+});
+
+$('btnEscolher').addEventListener('click', async () => {
+  const p = await api.escolherPlanilha();
+  if (p) $('cfgCaminho').value = p;
+});
+
+$('btnSalvarConfig').addEventListener('click', async () => {
+  lerFormConfig();
+  await salvarConfig('Configurações salvas');
+  await checarPlanilha();
+});
+
+$('cfgAutostart').addEventListener('change', async e => {
+  e.target.checked = await api.setAutostart(e.target.checked);
+  toast(e.target.checked ? 'O Nexus vai abrir com o Windows' : 'Não abre mais com o Windows');
+});
+
+$('busca').addEventListener('input', renderFeed);
+$('filtroNivel').addEventListener('change', renderFeed);
+
+api.onEvento(e => { eventos.push(e); renderTudoEventos(); });
+api.onStatus(aplicarStatus);
+api.onReset(() => { eventos = []; renderTudoEventos(); });
+
+// ---------- início
+(async () => {
+  config = await api.lerConfig();
+  eventos = await api.eventosHoje();
+  aplicarStatus(await api.status());
+  preencherConfig();
+  renderRegras();
+  renderTudoEventos();
+  $('cfgAutostart').checked = await api.autostart();
+  checarPlanilha();
+})();

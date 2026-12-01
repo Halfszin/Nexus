@@ -1,0 +1,78 @@
+# Nexus
+
+Painel (Electron) + motor (PowerShell) que vigia o Outlook clássico e atualiza a planilha **FATURAMENTO** quando um e-mail é enviado ou recebido.
+
+```
+Nexus/
+  main.js, preload.js, ui/   -> painel visual (Electron)
+  motor/nexus.ps1            -> motor: Outlook + Excel + Claude
+  motor/config.json          -> planilha, regras, opções (editável pelo painel)
+  motor/logs, backups, estado -> criados automaticamente (fora do Git)
+```
+
+## Instalação (uma vez só)
+
+1. **Node.js** (se ainda não tiver, o mesmo que você usou no Prumo): https://nodejs.org
+2. **Git para Windows**: https://git-scm.com/downloads/win
+3. **Claude Code (linha de comando)**, no PowerShell:
+   ```
+   irm https://claude.ai/install.ps1 | iex
+   ```
+   Feche e abra o PowerShell, digite `claude`, faça login com a **sua assinatura** e saia com `/exit`.
+   Não crie a variável `ANTHROPIC_API_KEY` (senão o uso vai para a API paga).
+4. Na pasta do Nexus:
+   ```
+   npm install
+   git init
+   git add .
+   git commit -m "Nexus 0.2"
+   ```
+
+## Usar em modo desenvolvimento
+
+```
+npm start
+```
+
+## Gerar o instalador (.exe)
+
+```
+npm run dist
+```
+
+O instalador sai em `dist\Nexus Setup 0.3.0.exe`. Ele instala só para o seu usuário (sem administrador) e cria atalho na área de trabalho.
+O instalador pode ser gerado em qualquer PC com Node (o desktop pessoal, por exemplo) e levado para o notebook do trabalho, que então não precisa de Node.
+
+No app instalado, a configuração, os logs e os backups ficam em `%APPDATA%\Nexus` (não se perdem ao atualizar).
+Na primeira execução o Nexus copia o `config.json` padrão para lá. Depois, edite pelo painel (Configurações e Regras).
+
+O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem assinatura digital: clique em **Mais informações > Executar assim mesmo**.
+
+- O painel inicia o motor sozinho. Fechar a janela só esconde na bandeja (perto do relógio); para sair, clique com o botão direito no ícone > Sair.
+- **Modo teste** (padrão): o Nexus mostra o que faria, sem mexer na planilha.
+  Selecione um e-mail no Outlook e clique em **Testar e-mail selecionado**.
+- Quando estiver tudo certo, troque para **Real** no topo do painel.
+- Antes de cada alteração é feito um backup da planilha (tela Backups).
+- Em Configurações dá para ligar **Abrir o Nexus junto com o Windows**.
+
+Sem o painel, o motor também roda sozinho: `motor\iniciar.bat` e `motor\testar.bat`.
+
+## Regras
+
+Cada regra diz: quando o assunto/remetente contém X, extrair os campos e fazer uma ação na planilha.
+As colunas precisam ter **o mesmo texto do cabeçalho** (maiúsculas e acentos não importam).
+
+| Ação | O que faz |
+|---|---|
+| `adicionar_linha` | Nova linha na `aba`, copiando formatação e fórmulas da linha de cima. Não duplica cliente. |
+| `mover_linha` | Copia a linha do cliente de `aba_origem` para `aba_destino` (casando as colunas pelo nome) e apaga da origem. |
+| `alterar_status` | Procura o cliente nas `abas` e grava `valor_status` na `coluna_status`. |
+
+Campos podem ter `"regex"` (ex.: `"Cliente:\\s*(.+)"`) para ler sem usar o Claude quando o e-mail tem formato fixo.
+
+## Backup do projeto (sem GitHub)
+
+```
+git bundle create "%USERPROFILE%\OneDrive\Nexus-backup.bundle" --all
+```
+Para restaurar: `git clone Nexus-backup.bundle Nexus`.

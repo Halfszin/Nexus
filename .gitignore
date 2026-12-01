@@ -1,0 +1,7 @@
+node_modules/
+dist/
+motor/logs/
+motor/estado/
+motor/backups/
+*.xlsx
+*.xlsm

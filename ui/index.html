@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>Nexus</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="lateral">
+    <div class="marca">
+      <img src="../assets/icone.png" alt="">
+      <div>
+        <strong>Nexus</strong>
+        <span id="versao">v0.2</span>
+      </div>
+    </div>
+    <nav>
+      <button class="nav ativo" data-tela="painel">Painel</button>
+      <button class="nav" data-tela="atividade">Atividade</button>
+      <button class="nav" data-tela="regras">Regras</button>
+      <button class="nav" data-tela="config">Configurações</button>
+      <button class="nav" data-tela="backups">Backups</button>
+    </nav>
+    <div class="rodape-lateral">
+      <div class="status-motor" id="statusMotor">
+        <span class="ponto"></span>
+        <span class="texto">Parado</span>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ================= PAINEL ================= -->
+    <section class="tela ativa" id="tela-painel">
+      <header class="topo">
+        <div>
+          <h1>Bom trabalho, Rafael</h1>
+          <p class="sub" id="resumoTopo">Vigiando o Outlook e mantendo a FATURAMENTO em dia.</p>
+        </div>
+        <div class="acoes">
+          <div class="modo" id="seletorModo">
+            <button data-modo="teste">Teste</button>
+            <button data-modo="real">Real</button>
+          </div>
+          <button class="btn secundario" id="btnTestar">Testar e-mail selecionado</button>
+          <button class="btn primario" id="btnMotor">Iniciar</button>
+        </div>
+      </header>
+
+      <div class="faixa-aviso" id="faixaTeste">
+        <strong>Modo teste ligado.</strong> O Nexus mostra o que faria, mas não altera a planilha.
+      </div>
+      <div class="faixa-aviso erro" id="faixaPlanilha" hidden>
+        <strong>Planilha não encontrada.</strong> Confira o caminho em Configurações.
+      </div>
+
+      <div class="cards">
+        <div class="card"><span class="rotulo">E-mails tratados hoje</span><span class="numero" id="cEmails">0</span></div>
+        <div class="card"><span class="rotulo">Alterações na planilha</span><span class="numero ok" id="cAlteracoes">0</span></div>
+        <div class="card"><span class="rotulo">Avisos</span><span class="numero aviso" id="cAvisos">0</span></div>
+        <div class="card"><span class="rotulo">Erros</span><span class="numero erro" id="cErros">0</span></div>
+      </div>
+
+      <div class="grade">
+        <div class="bloco">
+          <div class="bloco-topo"><h2>Últimas ações</h2><button class="link" data-ir="atividade">Ver tudo</button></div>
+          <ul class="lista" id="listaAcoes"></ul>
+          <p class="vazio" id="vazioAcoes">Nenhuma ação hoje ainda. Quando chegar ou sair um e-mail das regras, ele aparece aqui.</p>
+        </div>
+        <div class="bloco">
+          <div class="bloco-topo"><h2>Regras ativas</h2><button class="link" data-ir="regras">Editar</button></div>
+          <ul class="lista compacta" id="listaRegrasResumo"></ul>
+          <div class="atalhos">
+            <button class="btn fantasma" data-abrir="planilha">Abrir planilha</button>
+            <button class="btn fantasma" data-abrir="logs">Pasta de logs</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ATIVIDADE ================= -->
+    <section class="tela" id="tela-atividade">
+      <header class="topo">
+        <div><h1>Atividade de hoje</h1><p class="sub">Tudo o que o motor registrou, ao vivo.</p></div>
+        <div class="acoes">
+          <input type="search" id="busca" placeholder="Buscar cliente, assunto...">
+          <select id="filtroNivel">
+            <option value="">Todos</option>
+            <option value="OK">Alterações</option>
+            <option value="AVISO">Avisos</option>
+            <option value="ERRO">Erros</option>
+          </select>
+        </div>
+      </header>
+      <ul class="feed" id="feed"></ul>
+    </section>
+
+    <!-- ================= REGRAS ================= -->
+    <section class="tela" id="tela-regras">
+      <header class="topo">
+        <div><h1>Regras</h1><p class="sub">O que fazer quando um e-mail é enviado ou recebido.</p></div>
+        <div class="acoes"><button class="btn secundario" id="btnNovaRegra">Nova regra</button></div>
+      </header>
+      <div class="regras" id="regras"></div>
+    </section>
+
+    <!-- ================= CONFIG ================= -->
+    <section class="tela" id="tela-config">
+      <header class="topo">
+        <div><h1>Configurações</h1><p class="sub">Salvar reinicia o motor automaticamente.</p></div>
+        <div class="acoes"><button class="btn primario" id="btnSalvarConfig">Salvar</button></div>
+      </header>
+
+      <div class="form">
+        <h2>Planilha</h2>
+        <label class="campo largo">Arquivo
+          <div class="linha">
+            <input type="text" id="cfgCaminho">
+            <button class="btn secundario" id="btnEscolher">Procurar</button>
+          </div>
+        </label>
+        <label class="campo">Linha do cabeçalho<input type="number" id="cfgLinhaCab" min="1"></label>
+        <label class="campo">Backups guardados<input type="number" id="cfgBackups" min="0"></label>
+        <label class="chave"><input type="checkbox" id="cfgSalvarAberta"> Salvar mesmo quando a planilha estiver aberta no Excel</label>
+
+        <h2>Monitoramento</h2>
+        <label class="campo">Varredura de segurança (minutos)<input type="number" id="cfgVarredura" min="1"></label>
+        <label class="campo">Recuperar e-mails das últimas (horas)<input type="number" id="cfgRecuperar" min="0"></label>
+        <label class="chave"><input type="checkbox" id="cfgIgnorarRe"> Ignorar respostas e encaminhamentos (RE:, ENC:, FW:)</label>
+        <label class="chave"><input type="checkbox" id="cfgNotif"> Mostrar notificações do Windows</label>
+
+        <h2>Claude</h2>
+        <label class="chave"><input type="checkbox" id="cfgClaudeAtivo"> Usar o Claude para ler os e-mails</label>
+        <label class="campo">Modelo
+          <select id="cfgModelo">
+            <option value="haiku">Haiku (rápido, gasta pouco)</option>
+            <option value="sonnet">Sonnet (mais preciso)</option>
+          </select>
+        </label>
+        <label class="campo">Tempo limite (segundos)<input type="number" id="cfgTimeout" min="10"></label>
+
+        <h2>Aplicativo</h2>
+        <label class="chave"><input type="checkbox" id="cfgAutoMotor"> Iniciar o motor ao abrir o painel</label>
+        <label class="chave"><input type="checkbox" id="cfgAutostart"> Abrir o Nexus junto com o Windows (minimizado)</label>
+      </div>
+    </section>
+
+    <!-- ================= BACKUPS ================= -->
+    <section class="tela" id="tela-backups">
+      <header class="topo">
+        <div><h1>Backups</h1><p class="sub">Cópia da planilha feita antes de cada alteração.</p></div>
+        <div class="acoes"><button class="btn secundario" data-abrir="backups">Abrir pasta</button></div>
+      </header>
+      <table class="tabela">
+        <thead><tr><th>Arquivo</th><th>Data</th><th>Tamanho</th><th></th></tr></thead>
+        <tbody id="tabelaBackups"></tbody>
+      </table>
+      <p class="vazio" id="vazioBackups">Nenhum backup ainda. Eles aparecem quando o Nexus altera a planilha no modo real.</p>
+    </section>
+  </main>
+
+  <!-- ================= EDITOR DE REGRA ================= -->
+  <dialog id="dlgRegra">
+    <form method="dialog" class="dlg">
+      <h2 id="dlgTitulo">Editar regra</h2>
+      <p class="sub">Formato JSON. As colunas precisam ter o mesmo texto do cabeçalho da planilha.</p>
+      <textarea id="dlgTexto" spellcheck="false"></textarea>
+      <p class="erro-texto" id="dlgErro"></p>
+      <div class="dlg-acoes">
+        <button type="button" class="btn perigo" id="dlgExcluir">Excluir</button>
+        <span class="espaco"></span>
+        <button value="cancelar" class="btn fantasma">Cancelar</button>
+        <button type="button" class="btn primario" id="dlgSalvar">Salvar regra</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
