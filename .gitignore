@@ -3,5 +3,6 @@ dist/
 motor/logs/
 motor/estado/
 motor/backups/
+motor/agenda.chave
 *.xlsx
 *.xlsm

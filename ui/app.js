@@ -47,6 +47,7 @@ function irPara(tela) {
   document.querySelectorAll('.nav').forEach(b => b.classList.toggle('ativo', b.dataset.tela === tela));
   document.querySelectorAll('.tela').forEach(s => s.classList.toggle('ativa', s.id === 'tela-' + tela));
   if (tela === 'backups') carregarBackups();
+  if (tela === 'agenda') checarChaveAgenda();
 }
 
 // ---------- status
@@ -234,6 +235,78 @@ async function carregarBackups() {
     </tr>`).join('');
 }
 
+// ---------- agenda Samsung
+const TIPOS = { aplicacao: 'Aplicação', servico: 'Serviço' };
+const SITUACOES = { agendado: 'Agendado', realizado: 'Realizado' };
+
+function dataBr(iso) {
+  const [a, m, d] = String(iso || '').split('-');
+  return d ? `${d}/${m}/${a}` : '';
+}
+function diaSemana(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { weekday: 'short' });
+}
+
+async function checarChaveAgenda() {
+  const tem = await api.agendaTemChave();
+  $('faixaAgendaChave').hidden = tem;
+  $('statusChaveAgenda').textContent = tem ? 'Chave cadastrada neste computador.' : 'Nenhuma chave cadastrada.';
+  return tem;
+}
+
+async function consultarAgenda() {
+  const b = $('btnAgenda');
+  b.disabled = true;
+  b.textContent = 'Consultando...';
+  $('agendaErro').textContent = '';
+  const r = await api.agendaConsultar({
+    de: $('agDe').value, ate: $('agAte').value, tecnico: $('agTecnico').value,
+    chamado: $('agChamado').value, tipo: $('agTipo').value
+  });
+  b.disabled = false;
+  b.textContent = 'Consultar';
+  if (r.erro) { $('agendaErro').textContent = r.erro; return; }
+
+  const lista = r.atendimentos;
+  $('agendaResumo').textContent = `${lista.length} dia(s) de atendimento de ${dataBr(r.de)} a ${dataBr(r.ate)}` +
+    (r.incompleto ? ` (mostrando os primeiros; o total é ${r.total}, diminua o período)` : '') + '.';
+  $('tabelaAgendaWrap').hidden = lista.length === 0;
+  $('vazioAgenda').hidden = lista.length > 0;
+  $('vazioAgenda').textContent = 'Nenhum atendimento nesse período com esses filtros.';
+  let diaAnterior = null;
+  $('tabelaAgenda').innerHTML = lista.map(a => {
+    const novoDia = a.data !== diaAnterior;
+    diaAnterior = a.data;
+    return `
+    <tr class="${novoDia ? 'novo-dia' : ''}">
+      <td>${novoDia ? `${esc(dataBr(a.data))}<span class="semana">${esc(diaSemana(a.data))}</span>` : ''}</td>
+      <td>${esc(a.hora || '—')}</td>
+      <td>${esc(a.chamado)}</td>
+      <td>${esc(a.tecnico || 'sem técnico')}</td>
+      <td>${esc(TIPOS[a.tipo] || a.tipo)}</td>
+      <td><span class="etiqueta ${a.situacao === 'realizado' ? 'on' : ''}">${esc(SITUACOES[a.situacao] || a.situacao)}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+$('formAgenda').addEventListener('submit', e => { e.preventDefault(); consultarAgenda(); });
+
+$('btnSalvarChave').addEventListener('click', async () => {
+  const erro = await api.agendaSalvarChave($('cfgChaveAgenda').value);
+  if (erro) { toast(erro); return; }
+  $('cfgChaveAgenda').value = '';
+  await checarChaveAgenda();
+  toast('Chave da agenda salva');
+});
+
+$('btnApagarChave').addEventListener('click', async () => {
+  if (!confirm('Remover a chave da agenda deste computador?')) return;
+  await api.agendaApagarChave();
+  await checarChaveAgenda();
+  toast('Chave removida');
+});
+
 // ---------- ligações
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button, input[type="checkbox"]');
@@ -328,4 +401,5 @@ api.onReset(() => { eventos = []; renderTudoEventos(); });
   renderTudoEventos();
   $('cfgAutostart').checked = await api.autostart();
   checarPlanilha();
+  checarChaveAgenda();
 })();

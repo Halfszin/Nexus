@@ -6,7 +6,7 @@
 - Código em repositório **privado** no GitHub (a partir da 0.4.0). Atualizar o notebook com `git pull`.
 - Claude via `claude -p` logado na assinatura (sem chave de API), modelo Haiku.
 
-## Arquitetura (v0.4)
+## Arquitetura (v0.5)
 - **Motor** `motor/nexus.ps1` (Windows PowerShell 5.1, sem dependências; arquivo em UTF-8 com BOM e CRLF):
   - Vigia **todas as contas/caixas** do Outlook: `Connect-Outlook` percorre `NS.Stores` e guarda em `$script:Pastas` a Caixa de Entrada e os Itens Enviados de cada uma (Conta, Pasta, Items, Direcao). Stores sem essas pastas são ignorados.
   - Evento `ItemAdd` em cada pasta (`Nexus.recebido.N` / `Nexus.enviado.N`, N = índice em `$script:Pastas`) + varredura a cada N min em todas as pastas + recuperação ao iniciar. Deduplicação por EntryID.
@@ -15,6 +15,7 @@
   - Regras → extração (regex, depois Claude) → ação no Excel via COM (usa a janela aberta ou abre escondida).
   - Escreve `logs/eventos_AAAA-MM-DD.jsonl` (t, nivel, tipo [inicio|email|resultado|erro|log], msg, regra, conta, alterou...).
   - `-Painel` desliga o ícone/balões próprios. Sai com código 3 se já houver outro motor rodando.
+- **Agenda Samsung** (`agenda.js`, tela Agenda): consulta só leitura à API da e2Medical (`https://agenda.efsistemas.com.br/api/v1/agenda-samsung`), filtros de/até/técnico/chamado/tipo, junta todas as páginas (200 por página). A chave (`e2a_...`) fica em `<dados>\agenda.chave`, criptografada pelo Windows (Electron `safeStorage`); nunca vai para o config.json, para a tela nem para o Git. A consulta roda no processo principal. Teste: `npm test`.
 - **Painel** Electron (`main.js`, `preload.js`, `ui/`): inicia/para o motor como processo filho, lê o JSONL a cada 1 s, notificações do Windows, bandeja, edição do config (salvar reinicia o motor), backups, iniciar com o Windows.
 
 ## Regras pedidas
@@ -27,6 +28,8 @@
 - [ ] Coluna que identifica o cliente com segurança (nome, CPF/CNPJ ou nº do pedido).
 - [ ] Exemplos reais dos 3 e-mails; "SEDA.run" é assunto ou remetente?
 - [ ] Primeiro teste no Windows (nada foi executado em Windows ainda; UI só vista com dados simulados).
+- [ ] Primeiro teste real da Agenda no notebook (a API não foi chamada de verdade ainda; só testes com respostas simuladas).
+- [ ] Objetivo: Nexus como hub operacional da equipe. Trazer do Target o que for útil (validador de pedidos, empréstimos), uma ferramenta por tela.
 - [ ] Futuro: propostas, WhatsApp.
 
 ## Histórico
@@ -34,3 +37,4 @@
 - 0.2.0 (30/11/2026): painel Electron, eventos JSONL, caminho da FATURAMENTO.
 - 0.3.0 (30/11/2026): instalador NSIS por usuário (electron-builder); motor em resources/motor; dados em %APPDATA%\Nexus (param -Dados).
 - 0.4.0 (01/12/2026): vigia Caixa de Entrada e Itens Enviados de todas as contas do Outlook (`contas.incluir/ignorar`, `conta_contem` por regra, conta no log e no painel).
+- 0.5.0 (01/12/2026): tela Agenda Samsung (API e2Medical, só leitura), chave criptografada no computador. Motor sem mudanças (continua 0.4.0).

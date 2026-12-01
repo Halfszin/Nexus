@@ -12,13 +12,14 @@
       <img src="../assets/icone.png" alt="">
       <div>
         <strong>Nexus</strong>
-        <span id="versao">v0.4</span>
+        <span id="versao">v0.5</span>
       </div>
     </div>
     <nav>
       <button class="nav ativo" data-tela="painel">Painel</button>
       <button class="nav" data-tela="atividade">Atividade</button>
       <button class="nav" data-tela="regras">Regras</button>
+      <button class="nav" data-tela="agenda">Agenda</button>
       <button class="nav" data-tela="config">Configurações</button>
       <button class="nav" data-tela="backups">Backups</button>
     </nav>
@@ -105,6 +106,36 @@
       <div class="regras" id="regras"></div>
     </section>
 
+    <!-- ================= AGENDA ================= -->
+    <section class="tela" id="tela-agenda">
+      <header class="topo">
+        <div><h1>Agenda Samsung</h1><p class="sub" id="agendaResumo">Atendimentos de aplicação e serviço por técnico (e2Medical).</p></div>
+      </header>
+      <div class="faixa-aviso" id="faixaAgendaChave" hidden>
+        <strong>Falta a chave da agenda.</strong> Cadastre em Configurações → Agenda Samsung.
+      </div>
+      <form class="filtros-agenda" id="formAgenda">
+        <label class="campo">De<input type="date" id="agDe"></label>
+        <label class="campo">Até<input type="date" id="agAte"></label>
+        <label class="campo">Técnico<input type="text" id="agTecnico" placeholder="parte do nome"></label>
+        <label class="campo">Chamado<input type="text" id="agChamado" inputmode="numeric"></label>
+        <label class="campo">Tipo
+          <select id="agTipo">
+            <option value="">Todos</option>
+            <option value="aplicacao">Aplicação</option>
+            <option value="servico">Serviço</option>
+          </select>
+        </label>
+        <button class="btn primario" id="btnAgenda">Consultar</button>
+      </form>
+      <p class="erro-texto" id="agendaErro"></p>
+      <table class="tabela tabela-agenda" id="tabelaAgendaWrap" hidden>
+        <thead><tr><th>Data</th><th>Hora</th><th>Chamado</th><th>Técnico</th><th>Tipo</th><th>Situação</th></tr></thead>
+        <tbody id="tabelaAgenda"></tbody>
+      </table>
+      <p class="vazio" id="vazioAgenda">Escolha o período e clique em Consultar. Sem datas, mostra de hoje até 30 dias depois.</p>
+    </section>
+
     <!-- ================= CONFIG ================= -->
     <section class="tela" id="tela-config">
       <header class="topo">
@@ -133,6 +164,16 @@
         <h2>Contas vigiadas</h2>
         <label class="campo largo">Vigiar só estas contas (separadas por vírgula; vazio = todas)<input type="text" id="cfgContasIncluir" placeholder="ex.: vendas@empresa.com.br"></label>
         <label class="campo largo">Ignorar estas contas (separadas por vírgula)<input type="text" id="cfgContasIgnorar" placeholder="ex.: Arquivo Morto"></label>
+
+        <h2>Agenda Samsung</h2>
+        <label class="campo largo">Chave de acesso da e2Medical (começa com e2a_). Fica guardada criptografada só neste computador.
+          <div class="linha">
+            <input type="password" id="cfgChaveAgenda" autocomplete="off" placeholder="cole a chave aqui">
+            <button type="button" class="btn secundario" id="btnSalvarChave">Salvar chave</button>
+            <button type="button" class="btn fantasma" id="btnApagarChave">Remover</button>
+          </div>
+        </label>
+        <p class="sub" id="statusChaveAgenda"></p>
 
         <h2>Claude</h2>
         <label class="chave"><input type="checkbox" id="cfgClaudeAtivo"> Usar o Claude para ler os e-mails</label>

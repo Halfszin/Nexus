@@ -1,8 +1,9 @@
 // Nexus - processo principal do painel (Electron)
-const { app, BrowserWindow, ipcMain, Tray, Menu, Notification, dialog, shell, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, Tray, Menu, Notification, dialog, shell, nativeImage, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
+const { consultarAgenda } = require('./agenda');
 
 // Em desenvolvimento (npm start) tudo fica na pasta motor/.
 // No app instalado, o motor fica nos recursos do app e os DADOS (config, logs, backups)
@@ -12,6 +13,7 @@ const DADOS = app.isPackaged ? app.getPath('userData') : MOTOR;
 const CONFIG = path.join(DADOS, 'config.json');
 const LOGS = path.join(DADOS, 'logs');
 const BACKUPS = path.join(DADOS, 'backups');
+const CHAVE_AGENDA = path.join(DADOS, 'agenda.chave');   // criptografada pelo Windows (só este usuário lê)
 const ICONE = path.join(__dirname, 'assets', 'icone.png');
 
 if (app.isPackaged && !fs.existsSync(CONFIG)) {
@@ -262,6 +264,30 @@ ipcMain.handle('app:autostart', () => app.getLoginItemSettings().openAtLogin);
 ipcMain.handle('app:setAutostart', (_, ligar) => {
   app.setLoginItemSettings({ openAtLogin: !!ligar, args: ['--oculto'] });
   return app.getLoginItemSettings().openAtLogin;
+});
+
+// ---------- agenda Samsung (e2Medical)
+// A chave nunca volta para a tela nem vai para o config.json: fica só aqui, criptografada.
+function lerChaveAgenda() {
+  if (!fs.existsSync(CHAVE_AGENDA)) return null;
+  try { return safeStorage.decryptString(fs.readFileSync(CHAVE_AGENDA)); } catch { return null; }
+}
+ipcMain.handle('agenda:temChave', () => !!lerChaveAgenda());
+ipcMain.handle('agenda:salvarChave', (_, chave) => {
+  chave = String(chave || '').trim();
+  if (!/^e2a_\S+$/.test(chave)) return 'A chave precisa começar com e2a_.';
+  if (!safeStorage.isEncryptionAvailable()) return 'O Windows não liberou a criptografia para guardar a chave.';
+  fs.mkdirSync(DADOS, { recursive: true });
+  fs.writeFileSync(CHAVE_AGENDA, safeStorage.encryptString(chave));
+  return null;
+});
+ipcMain.handle('agenda:apagarChave', () => { fs.rmSync(CHAVE_AGENDA, { force: true }); return true; });
+ipcMain.handle('agenda:consultar', async (_, filtros) => {
+  const chave = lerChaveAgenda();
+  if (!chave) return { erro: 'Chave da agenda não configurada. Cadastre em Configurações.' };
+  try { return await consultarAgenda(chave, filtros); } catch (e) {
+    return { erro: e.name === 'TimeoutError' ? 'A agenda não respondeu em 30 s.' : (e.cause ? 'Sem conexão com a agenda (internet ou proxy da empresa?).' : e.message) };
+  }
 });
 
 // ---------- início

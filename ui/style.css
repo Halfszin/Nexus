@@ -141,7 +141,7 @@ main { flex: 1; overflow-y: auto; padding: 28px 32px; }
 .atalhos { display: flex; gap: 8px; margin-top: 16px; }
 
 /* ---------- feed */
-input[type="search"], input[type="text"], input[type="number"], select, textarea {
+input[type="search"], input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea {
   background: var(--painel-2);
   border: 1px solid var(--borda);
   color: var(--texto);
@@ -215,3 +215,10 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
   .cards { grid-template-columns: repeat(2, 1fr); }
   .grade { grid-template-columns: 1fr; }
 }
+
+/* agenda */
+.filtros-agenda { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: 12px; align-items: end; margin-bottom: 16px; }
+.tabela-agenda td:last-child { text-align: left; }
+.tabela-agenda tr.novo-dia td { border-top: 2px solid var(--borda); }
+.tabela-agenda .semana { color: var(--suave); font-size: 12px; margin-left: 6px; }
+.filtros-agenda input[type="date"] { color-scheme: dark; }

@@ -57,6 +57,11 @@ O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem a
 
 Sem o painel, o motor também roda sozinho: `motor\iniciar.bat` e `motor\testar.bat`.
 
+## Agenda Samsung
+
+Tela **Agenda**: consulta os atendimentos de aplicação e serviço da agenda Samsung da e2Medical (data, hora, chamado, técnico, situação). Só leitura.
+Cadastre a chave (`e2a_...`) em **Configurações → Agenda Samsung**. Ela fica criptografada só neste computador e não vai para o GitHub.
+
 ## Regras
 
 Cada regra diz: quando o assunto/remetente contém X, extrair os campos e fazer uma ação na planilha.
