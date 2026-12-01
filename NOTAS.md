@@ -6,7 +6,7 @@
 - Código em repositório **privado** no GitHub (a partir da 0.4.0). Atualizar o notebook com `git pull`.
 - Claude via `claude -p` logado na assinatura (sem chave de API), modelo Haiku.
 
-## Arquitetura (v0.5)
+## Arquitetura (v0.6)
 - **Motor** `motor/nexus.ps1` (Windows PowerShell 5.1, sem dependências; arquivo em UTF-8 com BOM e CRLF):
   - Vigia **todas as contas/caixas** do Outlook: `Connect-Outlook` percorre `NS.Stores` e guarda em `$script:Pastas` a Caixa de Entrada e os Itens Enviados de cada uma (Conta, Pasta, Items, Direcao). Stores sem essas pastas são ignorados.
   - Evento `ItemAdd` em cada pasta (`Nexus.recebido.N` / `Nexus.enviado.N`, N = índice em `$script:Pastas`) + varredura a cada N min em todas as pastas + recuperação ao iniciar. Deduplicação por EntryID.
@@ -14,9 +14,11 @@
   - `config.json` → `contas.incluir` (vazio = todas) e `contas.ignorar`, por trecho do nome da conta. Regra pode ter `conta_contem`.
   - Regras → extração (regex, depois Claude) → ação no Excel via COM (usa a janela aberta ou abre escondida).
   - Escreve `logs/eventos_AAAA-MM-DD.jsonl` (t, nivel, tipo [inicio|email|resultado|erro|log], msg, regra, conta, alterou...).
+  - **Modo teste**: executa a ação de verdade numa cópia `<planilha> - TESTE NEXUS.<ext>` (criada na 1ª vez, ao lado da real), sem backup, salvando mesmo se aberta; células escritas ficam amarelas com comentário "TESTE Nexus <data> / E-mail ...". Modo real: backup + planilha real, sem marcas.
+  - Cada e-mail tem um `ref` em todas as suas linhas do JSONL (`email`, `resultado` com `dados` lidos, `erro`); e-mails sem regra viram `sem_regra`. O painel junta pelo `ref` num cartão.
   - `-Painel` desliga o ícone/balões próprios. Sai com código 3 se já houver outro motor rodando.
 - **Agenda Samsung** (`agenda.js`, tela Agenda): consulta só leitura à API da e2Medical (`https://agenda.efsistemas.com.br/api/v1/agenda-samsung`), filtros de/até/técnico/chamado/tipo, junta todas as páginas (200 por página). A chave (`e2a_...`) fica em `<dados>\agenda.chave`, criptografada pelo Windows (Electron `safeStorage`); nunca vai para o config.json, para a tela nem para o Git. A consulta roda no processo principal. Teste: `npm test`.
-- **Painel** Electron (`main.js`, `preload.js`, `ui/`): inicia/para o motor como processo filho, lê o JSONL a cada 1 s, notificações do Windows, bandeja, edição do config (salvar reinicia o motor), backups, iniciar com o Windows.
+- **Painel** Electron (`main.js`, `preload.js`, `ui/`), menu por área (Outlook → Planilha, Ferramentas, Geral; o Target entra como nova área): inicia/para o motor como processo filho, lê o JSONL a cada 1 s, notificações do Windows, bandeja, edição do config (salvar reinicia o motor), backups, iniciar com o Windows.
 
 ## Regras pedidas
 1. Assunto "PEDIDO NOVO" → adicionar cliente na aba Faturamento.
@@ -38,3 +40,4 @@
 - 0.3.0 (30/11/2026): instalador NSIS por usuário (electron-builder); motor em resources/motor; dados em %APPDATA%\Nexus (param -Dados).
 - 0.4.0 (01/12/2026): vigia Caixa de Entrada e Itens Enviados de todas as contas do Outlook (`contas.incluir/ignorar`, `conta_contem` por regra, conta no log e no painel).
 - 0.5.0 (01/12/2026): tela Agenda Samsung (API e2Medical, só leitura), chave criptografada no computador. Motor sem mudanças (continua 0.4.0).
+- 0.6.0 (02/12/2026): modo teste escreve numa cópia da planilha com marcas amarelas; tela "E-mails tratados" com um cartão por e-mail (dados lidos + resultado); e-mails sem regra listados; menu organizado por área.

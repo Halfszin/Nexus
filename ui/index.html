@@ -12,16 +12,21 @@
       <img src="../assets/icone.png" alt="">
       <div>
         <strong>Nexus</strong>
-        <span id="versao">v0.5</span>
+        <span id="versao">v0.6</span>
       </div>
     </div>
     <nav>
-      <button class="nav ativo" data-tela="painel">Painel</button>
-      <button class="nav" data-tela="atividade">Atividade</button>
+      <p class="grupo">Outlook → Planilha</p>
+      <button class="nav ativo" data-tela="painel">Resumo</button>
+      <button class="nav" data-tela="atividade">E-mails tratados</button>
       <button class="nav" data-tela="regras">Regras</button>
-      <button class="nav" data-tela="agenda">Agenda</button>
-      <button class="nav" data-tela="config">Configurações</button>
       <button class="nav" data-tela="backups">Backups</button>
+
+      <p class="grupo">Ferramentas</p>
+      <button class="nav" data-tela="agenda">Agenda Samsung</button>
+
+      <p class="grupo">Geral</p>
+      <button class="nav" data-tela="config">Configurações</button>
     </nav>
     <div class="rodape-lateral">
       <div class="status-motor" id="statusMotor">
@@ -36,8 +41,8 @@
     <section class="tela ativa" id="tela-painel">
       <header class="topo">
         <div>
-          <h1>Bom trabalho, Rafael</h1>
-          <p class="sub" id="resumoTopo">Vigiando o Outlook e mantendo a FATURAMENTO em dia.</p>
+          <h1>Outlook → Planilha</h1>
+          <p class="sub" id="resumoTopo">Lê os e-mails enviados e recebidos e atualiza a FATURAMENTO conforme as regras.</p>
         </div>
         <div class="acoes">
           <div class="modo" id="seletorModo">
@@ -49,31 +54,36 @@
         </div>
       </header>
 
-      <div class="faixa-aviso" id="faixaTeste">
-        <strong>Modo teste ligado.</strong> O Nexus mostra o que faria, mas não altera a planilha.
+      <div class="faixa-aviso faixa-acao" id="faixaTeste">
+        <div><strong>Modo teste ligado.</strong> O Nexus faz tudo de verdade, mas numa <strong>cópia</strong> da planilha
+          (“FATURAMENTO - TESTE NEXUS”, na mesma pasta). Cada célula que ele preencheu fica <strong>amarela</strong>, com um comentário dizendo de qual e-mail veio.
+          A FATURAMENTO real não muda. Quando os resultados estiverem certos, troque para <strong>Real</strong>.</div>
+        <button class="btn secundario" data-abrir="planilhaTeste">Abrir cópia de teste</button>
       </div>
       <div class="faixa-aviso erro" id="faixaPlanilha" hidden>
         <strong>Planilha não encontrada.</strong> Confira o caminho em Configurações.
       </div>
 
       <div class="cards">
-        <div class="card"><span class="rotulo">E-mails tratados hoje</span><span class="numero" id="cEmails">0</span></div>
-        <div class="card"><span class="rotulo">Alterações na planilha</span><span class="numero ok" id="cAlteracoes">0</span></div>
-        <div class="card"><span class="rotulo">Avisos</span><span class="numero aviso" id="cAvisos">0</span></div>
+        <div class="card"><span class="rotulo">E-mails com regra hoje</span><span class="numero" id="cEmails">0</span></div>
+        <div class="card"><span class="rotulo" id="rotAlteracoes">Feitos na planilha</span><span class="numero ok" id="cAlteracoes">0</span></div>
+        <div class="card"><span class="rotulo">Não alterou (ver motivo)</span><span class="numero aviso" id="cAvisos">0</span></div>
         <div class="card"><span class="rotulo">Erros</span><span class="numero erro" id="cErros">0</span></div>
       </div>
 
       <div class="grade">
         <div class="bloco">
-          <div class="bloco-topo"><h2>Últimas ações</h2><button class="link" data-ir="atividade">Ver tudo</button></div>
-          <ul class="lista" id="listaAcoes"></ul>
-          <p class="vazio" id="vazioAcoes">Nenhuma ação hoje ainda. Quando chegar ou sair um e-mail das regras, ele aparece aqui.</p>
+          <div class="bloco-topo"><h2>Últimos e-mails tratados</h2><button class="link" data-ir="atividade">Ver todos</button></div>
+          <ul class="emails" id="listaAcoes"></ul>
+          <p class="vazio" id="vazioAcoes">Nenhum e-mail com regra hoje. Quando chegar ou sair um e-mail que casa com uma regra, ele aparece aqui com o que foi feito.</p>
+          <p class="sub" id="resumoSemRegra"></p>
         </div>
         <div class="bloco">
           <div class="bloco-topo"><h2>Regras ativas</h2><button class="link" data-ir="regras">Editar</button></div>
           <ul class="lista compacta" id="listaRegrasResumo"></ul>
           <div class="atalhos">
             <button class="btn fantasma" data-abrir="planilha">Abrir planilha</button>
+            <button class="btn fantasma" data-abrir="planilhaTeste">Abrir cópia de teste</button>
             <button class="btn fantasma" data-abrir="logs">Pasta de logs</button>
           </div>
         </div>
@@ -83,18 +93,29 @@
     <!-- ================= ATIVIDADE ================= -->
     <section class="tela" id="tela-atividade">
       <header class="topo">
-        <div><h1>Atividade de hoje</h1><p class="sub">Tudo o que o motor registrou, ao vivo.</p></div>
+        <div><h1>E-mails tratados hoje</h1><p class="sub">Cada e-mail que casou com uma regra: o que o Nexus leu dele e o que fez (ou por que não fez).</p></div>
         <div class="acoes">
-          <input type="search" id="busca" placeholder="Buscar cliente, assunto...">
+          <input type="search" id="busca" placeholder="Buscar cliente, assunto, conta...">
           <select id="filtroNivel">
             <option value="">Todos</option>
-            <option value="OK">Alterações</option>
-            <option value="AVISO">Avisos</option>
-            <option value="ERRO">Erros</option>
+            <option value="ok">Feitos</option>
+            <option value="aviso">Não alterou</option>
+            <option value="erro">Erros</option>
           </select>
         </div>
       </header>
-      <ul class="feed" id="feed"></ul>
+      <ul class="emails" id="feed"></ul>
+      <p class="vazio" id="vazioFeed">Nenhum e-mail com regra hoje.</p>
+
+      <details class="detalhes">
+        <summary id="tituloSemRegra">E-mails sem regra (ignorados)</summary>
+        <p class="sub">E-mails que o Nexus viu, mas que não casam com nenhuma regra ativa. Nada foi feito com eles.</p>
+        <ul class="feed" id="feedSemRegra"></ul>
+      </details>
+      <details class="detalhes">
+        <summary>Registro técnico do motor</summary>
+        <ul class="feed" id="feedTecnico"></ul>
+      </details>
     </section>
 
     <!-- ================= REGRAS ================= -->

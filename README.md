@@ -53,7 +53,8 @@ Na primeira execução o Nexus copia o `config.json` padrão para lá. Depois, e
 O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem assinatura digital: clique em **Mais informações > Executar assim mesmo**.
 
 - O painel inicia o motor sozinho. Fechar a janela só esconde na bandeja (perto do relógio); para sair, clique com o botão direito no ícone > Sair.
-- **Modo teste** (padrão): o Nexus mostra o que faria, sem mexer na planilha.
+- **Modo teste** (padrão): o Nexus faz tudo de verdade, mas numa cópia da planilha (`FATURAMENTO - TESTE NEXUS`, na mesma pasta). Cada célula preenchida fica amarela, com um comentário dizendo de qual e-mail veio. A FATURAMENTO real não muda. Para recomeçar o teste, apague a cópia.
+- Em **E-mails tratados**, cada e-mail com regra aparece com o que foi lido dele e o que foi feito (ou por que não). Os e-mails sem regra ficam numa lista à parte.
   Selecione um e-mail no Outlook e clique em **Testar e-mail selecionado**.
 - Quando estiver tudo certo, troque para **Real** no topo do painel.
 - Antes de cada alteração é feito um backup da planilha (tela Backups).

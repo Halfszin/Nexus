@@ -53,6 +53,11 @@ function caminhoPlanilha() {
   for (const ext of ['.xlsx', '.xlsm', '.xls']) if (fs.existsSync(p + ext)) return p + ext;
   return p;
 }
+function caminhoTeste() {   // igual ao Get-CaminhoTeste do motor
+  const p = caminhoPlanilha();
+  const ext = path.extname(p);
+  return path.join(path.dirname(p), path.basename(p, ext) + ' - TESTE NEXUS' + ext);
+}
 
 function enviar(canal, dados) {
   if (win && !win.isDestroyed()) win.webContents.send(canal, dados);
@@ -245,10 +250,10 @@ ipcMain.handle('planilha:escolher', async () => {
 ipcMain.handle('planilha:existe', () => fs.existsSync(caminhoPlanilha()));
 
 ipcMain.handle('abrir', (_, alvo) => {
-  const mapa = { logs: LOGS, backups: BACKUPS, motor: DADOS, planilha: caminhoPlanilha() };
+  const mapa = { logs: LOGS, backups: BACKUPS, motor: DADOS, planilha: caminhoPlanilha(), planilhaTeste: caminhoTeste() };
   const p = mapa[alvo];
   if (!p) return 'Destino desconhecido';
-  if (!fs.existsSync(p)) return 'Ainda não existe: ' + p;
+  if (!fs.existsSync(p)) return alvo === 'planilhaTeste' ? 'A cópia de teste é criada no primeiro e-mail tratado em modo teste.' : 'Ainda não existe: ' + p;
   return shell.openPath(p);
 });
 

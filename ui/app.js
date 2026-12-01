@@ -68,50 +68,106 @@ function aplicarStatus(s) {
     b.classList.toggle('ativo', (b.dataset.modo === 'teste') === !!s.modoTeste));
   $('faixaTeste').hidden = !s.modoTeste;
   $('faixaTeste').style.display = s.modoTeste ? '' : 'none';
+  renderTudoEventos();
 }
 
 // ---------- eventos
-function contar() {
-  $('cEmails').textContent = eventos.filter(e => e.tipo === 'email').length;
-  $('cAlteracoes').textContent = eventos.filter(e => e.tipo === 'resultado' && e.alterou).length;
-  $('cAvisos').textContent = eventos.filter(e => e.nivel === 'AVISO').length;
-  $('cErros').textContent = eventos.filter(e => e.nivel === 'ERRO').length;
+// O motor grava várias linhas por e-mail (email, resultado ou erro) com o mesmo "ref"; aqui elas viram um cartão.
+function agruparEmails() {
+  const mapa = new Map();
+  for (const e of eventos) {
+    if (!e.ref || !['email', 'resultado', 'erro'].includes(e.tipo)) continue;
+    const g = mapa.get(e.ref) || { ref: e.ref, t: e.t };
+    for (const k of ['assunto', 'conta', 'direcao', 'regra', 'acao', 'modo']) if (e[k]) g[k] = e[k];
+    if (e.tipo === 'resultado') Object.assign(g, { resultado: e.msg, alterou: !!e.alterou, dados: e.dados, estado: e.alterou ? 'ok' : 'aviso' });
+    if (e.tipo === 'erro') Object.assign(g, { resultado: e.msg, estado: 'erro' });
+    mapa.set(e.ref, g);
+  }
+  return [...mapa.values()].map(g => ({ ...g, estado: g.estado || 'andamento' }));
 }
 
-function renderAcoes() {
-  const acoes = eventos.filter(e => e.tipo === 'resultado' || e.tipo === 'erro').slice(-8).reverse();
-  $('vazioAcoes').hidden = acoes.length > 0;
-  $('listaAcoes').innerHTML = acoes.map(e => `
-    <li>
-      <span class="hora">${hora(e.t)}</span>
-      <div>
-        <div><span class="nivel ${esc(e.nivel)}">${e.alterou ? '✓' : (e.nivel === 'ERRO' ? '✕' : '!')}</span> ${esc(e.msg)}</div>
-        <div class="regra">${esc(e.regra || '')}${e.assunto ? ' · ' + esc(e.assunto) : ''}${e.conta ? ' · ' + esc(e.conta) : ''}</div>
+const ESTADOS = {
+  ok: { icone: '✓', titulo: 'Feito' },
+  aviso: { icone: '!', titulo: 'Não alterou' },
+  erro: { icone: '✕', titulo: 'Erro' },
+  andamento: { icone: '…', titulo: 'Processando' }
+};
+
+function cartaoEmail(g, compacto) {
+  const est = ESTADOS[g.estado];
+  const dados = Object.entries(g.dados || {});
+  return `
+    <li class="email ${g.estado}">
+      <div class="email-topo">
+        <span class="hora">${hora(g.t)}</span>
+        <span class="etiqueta">${g.direcao === 'enviado' ? '↗ Enviado' : '↙ Recebido'}</span>
+        ${g.conta ? `<span class="etiqueta">${esc(g.conta)}</span>` : ''}
+        ${g.modo === 'teste' ? '<span class="etiqueta teste">TESTE</span>' : ''}
       </div>
-    </li>`).join('');
+      <div class="email-assunto">${esc(g.assunto || '(sem assunto)')}</div>
+      <div class="email-linha"><span class="rot">Regra</span><span>${esc(g.regra || '—')}${g.acao ? ' → ' + esc(ACOES[g.acao] || g.acao) : ''}</span></div>
+      ${!compacto && dados.length ? `
+      <div class="email-linha"><span class="rot">Dados lidos</span>
+        <dl class="dados">${dados.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v == null || v === '' ? '<em>não encontrado no e-mail</em>' : esc(v)}</dd>`).join('')}</dl>
+      </div>` : ''}
+      <div class="email-resultado"><span class="icone">${est.icone}</span><div><strong>${est.titulo}.</strong> ${esc(g.resultado || 'Lendo o e-mail...')}</div></div>
+    </li>`;
 }
 
-function renderFeed() {
-  const termo = $('busca').value.trim().toLowerCase();
-  const nivel = $('filtroNivel').value;
-  const lista = eventos
-    .filter(e => !nivel || e.nivel === nivel)
-    .filter(e => !termo || JSON.stringify(e).toLowerCase().includes(termo))
-    .slice(-500).reverse();
-  $('feed').innerHTML = lista.length
-    ? lista.map(e => `
+function contar(grupos) {
+  $('cEmails').textContent = grupos.length;
+  $('cAlteracoes').textContent = grupos.filter(g => g.estado === 'ok').length;
+  $('cAvisos').textContent = grupos.filter(g => g.estado === 'aviso').length;
+  $('cErros').textContent = eventos.filter(e => e.nivel === 'ERRO').length;
+  $('rotAlteracoes').textContent = status.modoTeste ? 'Feitos na cópia de teste' : 'Feitos na planilha';
+}
+
+function renderAcoes(grupos, semRegra) {
+  const ultimos = grupos.slice(-6).reverse();
+  $('vazioAcoes').hidden = ultimos.length > 0;
+  $('listaAcoes').innerHTML = ultimos.map(g => cartaoEmail(g, true)).join('');
+  $('resumoSemRegra').textContent = semRegra.length
+    ? `${semRegra.length} e-mail(s) sem regra hoje foram vistos e ignorados (veja em E-mails tratados).` : '';
+}
+
+function linhaFeed(e) {
+  return `
       <li>
         <span class="hora">${hora(e.t)}</span>
         <span class="nivel ${esc(e.nivel)}">${esc(e.nivel)}</span>
         <span class="msg">${esc(e.msg)}</span>
-      </li>`).join('')
-    : '<li><span></span><span></span><span class="msg vazio">Nada por aqui ainda.</span></li>';
+      </li>`;
+}
+
+function renderFeed(grupos, semRegra) {
+  const termo = $('busca').value.trim().toLowerCase();
+  const filtro = $('filtroNivel').value;
+  const lista = grupos
+    .filter(g => !filtro || g.estado === filtro)
+    .filter(g => !termo || JSON.stringify(g).toLowerCase().includes(termo))
+    .slice(-200).reverse();
+  $('feed').innerHTML = lista.map(g => cartaoEmail(g, false)).join('');
+  $('vazioFeed').hidden = lista.length > 0;
+  $('vazioFeed').textContent = grupos.length ? 'Nenhum e-mail com esse filtro.' : 'Nenhum e-mail com regra hoje.';
+
+  $('tituloSemRegra').textContent = `E-mails sem regra (ignorados): ${semRegra.length}`;
+  $('feedSemRegra').innerHTML = semRegra.slice(-300).reverse().map(e => `
+      <li>
+        <span class="hora">${hora(e.t)}</span>
+        <span class="nivel INFO">${e.direcao === 'enviado' ? 'ENVIADO' : 'RECEBIDO'}</span>
+        <span class="msg">${esc(e.assunto || '(sem assunto)')}${e.conta ? ` <span class="suave">· ${esc(e.conta)}</span>` : ''}</span>
+      </li>`).join('') || '<li><span></span><span></span><span class="msg vazio">Nenhum.</span></li>';
+
+  $('feedTecnico').innerHTML = eventos.filter(e => e.tipo !== 'sem_regra').slice(-500).reverse().map(linhaFeed).join('')
+    || '<li><span></span><span></span><span class="msg vazio">Nada por aqui ainda.</span></li>';
 }
 
 function renderTudoEventos() {
-  contar();
-  renderAcoes();
-  renderFeed();
+  const grupos = agruparEmails();
+  const semRegra = eventos.filter(e => e.tipo === 'sem_regra');
+  contar(grupos);
+  renderAcoes(grupos, semRegra);
+  renderFeed(grupos, semRegra);
 }
 
 // ---------- regras
@@ -328,7 +384,7 @@ document.addEventListener('click', async ev => {
   if (t.dataset.modo) {
     const querTeste = t.dataset.modo === 'teste';
     if (querTeste === !!config.modo_teste) return;
-    if (!querTeste && !confirm('Ligar o modo REAL? A partir de agora o Nexus vai alterar a planilha FATURAMENTO de verdade (sempre com backup antes).')) return;
+    if (!querTeste && !confirm('Ligar o modo REAL?\n\nA partir de agora o Nexus altera a FATURAMENTO de verdade (sempre com backup antes), sem marcar em amarelo.\n\nConfira antes, na cópia de teste, se os resultados estão certos.')) return;
     config.modo_teste = querTeste;
     await salvarConfig(querTeste ? 'Modo teste ligado' : 'Modo real ligado');
   }
@@ -384,8 +440,8 @@ $('cfgAutostart').addEventListener('change', async e => {
   toast(e.target.checked ? 'O Nexus vai abrir com o Windows' : 'Não abre mais com o Windows');
 });
 
-$('busca').addEventListener('input', renderFeed);
-$('filtroNivel').addEventListener('change', renderFeed);
+$('busca').addEventListener('input', renderTudoEventos);
+$('filtroNivel').addEventListener('change', renderTudoEventos);
 
 api.onEvento(e => { eventos.push(e); renderTudoEventos(); });
 api.onStatus(aplicarStatus);

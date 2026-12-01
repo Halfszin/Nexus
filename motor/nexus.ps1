@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.4.0'
+$Versao = '0.6.0'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -64,6 +64,8 @@ $ArqProcessados = Join-Path $Pasta "estado\${NomeModo}_processados.txt"
 $ArqInicio = Join-Path $Pasta "estado\${NomeModo}_inicio.txt"
 $script:Processados = New-Object 'System.Collections.Generic.HashSet[string]'
 $script:SemRegra = New-Object 'System.Collections.Generic.HashSet[string]'
+$script:Seq = 0
+$script:Contexto = ''
 if (Test-Path $ArqProcessados) {
     Get-Content $ArqProcessados -Encoding UTF8 | ForEach-Object { if ($_) { [void]$script:Processados.Add($_.Trim()) } }
 }
@@ -216,7 +218,7 @@ $corpo
 
 function Invoke-Extracao($Info, $Regra) {
     $campos = Get-Campos $Regra
-    $dados = @{}
+    $dados = [ordered]@{}   # na ordem dos campos da regra, para o painel mostrar igual
     $faltando = @()
     $texto = "Assunto: $($Info.Assunto)`r`n$($Info.Corpo)"
     foreach ($c in $campos) {
@@ -255,6 +257,12 @@ function Get-CaminhoPlanilha {
     $p
 }
 
+function Get-CaminhoTeste {
+    # "FATURAMENTO.xlsx" -> "FATURAMENTO - TESTE NEXUS.xlsx", na mesma pasta
+    $real = Get-CaminhoPlanilha
+    Join-Path ([IO.Path]::GetDirectoryName($real)) ([IO.Path]::GetFileNameWithoutExtension($real) + ' - TESTE NEXUS' + [IO.Path]::GetExtension($real))
+}
+
 function Backup-Planilha([string]$Caminho) {
     $nome = [IO.Path]::GetFileNameWithoutExtension($Caminho)
     $ext = [IO.Path]::GetExtension($Caminho)
@@ -271,7 +279,16 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
     # Abre a planilha (pega a que já está aberta no Excel ou abre escondida), executa, salva e fecha se fomos nós que abrimos.
     $caminho = Get-CaminhoPlanilha
     if (-not (Test-Path -LiteralPath $caminho)) { throw "Planilha não encontrada: $caminho" }
-    Backup-Planilha $caminho
+    if ($ModoTeste) {
+        # Modo teste: trabalha numa cópia ao lado da planilha real; a real nunca é alterada.
+        $teste = Get-CaminhoTeste
+        if (-not (Test-Path -LiteralPath $teste)) {
+            Copy-Item -LiteralPath $caminho -Destination $teste
+            Write-Log "Cópia de teste criada: $teste"
+        }
+        $caminho = $teste
+    }
+    else { Backup-Planilha $caminho }
     $tentativa = 0
     while ($true) {
         $tentativa++
@@ -289,7 +306,7 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
             }
             $res = & $Trabalho $wb @Argumentos
             $res = @($res)[-1]
-            if ($res.Alterou -and ($nosso -or $Cfg.planilha.salvar_quando_aberta)) { $wb.Save() }
+            if ($res.Alterou -and ($nosso -or $ModoTeste -or $Cfg.planilha.salvar_quando_aberta)) { $wb.Save() }
             return $res
         }
         catch {
@@ -373,25 +390,30 @@ function New-Linha($Ws, [int]$ColChave) {
     $r
 }
 
+function Set-MarcaTeste($Cel) {
+    # No modo teste, cada célula preenchida pelo Nexus fica amarela, com um comentário dizendo de onde veio.
+    if (-not $ModoTeste) { return }
+    $Cel.Interior.Color = 10092543   # amarelo claro
+    try { [void]$Cel.ClearComments(); [void]$Cel.AddComment("TESTE Nexus $(Get-Date -Format 'dd/MM/yyyy HH:mm')`n$script:Contexto") } catch {}
+}
+
 function Set-Celula($Ws, [int]$Linha, [int]$Col, $Valor, [string]$Tipo) {
     if ($null -eq $Valor -or ([string]$Valor).Trim() -eq '') { return }
     $cel = $Ws.Cells.Item($Linha, $Col)
     if ($cel.HasFormula) { return }
-    if ($Tipo -eq 'data') {
-        $d = ConvertTo-Data $Valor
-        if ($d) {
-            $cel.Value2 = $d.ToOADate()
-            if ($cel.NumberFormat -eq 'General') { $cel.NumberFormat = 'dd/mm/yyyy' }
-            return
-        }
+    $d = if ($Tipo -eq 'data') { ConvertTo-Data $Valor } else { $null }
+    $n = if ($Tipo -eq 'numero') { ConvertTo-Numero $Valor } else { $null }
+    if ($d) {
+        $cel.Value2 = $d.ToOADate()
+        if ($cel.NumberFormat -eq 'General') { $cel.NumberFormat = 'dd/mm/yyyy' }
     }
-    if ($Tipo -eq 'numero') {
-        $n = ConvertTo-Numero $Valor
-        if ($null -ne $n) { $cel.Value2 = $n; return }
+    elseif ($null -ne $n) { $cel.Value2 = $n }
+    else {
+        $t = [string]$Valor
+        if ($t -match '^0\d+$') { $t = "'" + $t }   # preserva zeros à esquerda
+        $cel.Value2 = $t
     }
-    $t = [string]$Valor
-    if ($t -match '^0\d+$') { $t = "'" + $t }   # preserva zeros à esquerda
-    $cel.Value2 = $t
+    Set-MarcaTeste $cel
 }
 
 # ----- ações
@@ -432,6 +454,7 @@ function Move-LinhaPlanilha($Wb, $Regra, $Dados) {
         if ($dst.HasFormula) { continue }
         $dst.Value2 = $src.Value2
         if ($dst.NumberFormat -eq 'General' -and $src.NumberFormat -ne 'General') { $dst.NumberFormat = $src.NumberFormat }
+        Set-MarcaTeste $dst
     }
     foreach ($c in @($Regra.campos_extras)) {
         if ($c) { Set-Celula $destino $rd (Get-Coluna $cabD $c.coluna $Regra.aba_destino) $Dados[[string]$c.coluna] $c.tipo }
@@ -450,7 +473,9 @@ function Set-StatusPlanilha($Wb, $Regra, $Dados) {
         if ($linhas.Count -gt 1) { return (New-Resultado $false "'$chave' aparece $($linhas.Count) vezes na aba $nomeAba. Não alterei o status.") }
         if ($linhas.Count -eq 1) {
             $cs = Get-Coluna $cab $Regra.coluna_status $nomeAba
-            $ws.Cells.Item($linhas[0], $cs).Value2 = [string]$Regra.valor_status
+            $cel = $ws.Cells.Item($linhas[0], $cs)
+            $cel.Value2 = [string]$Regra.valor_status
+            Set-MarcaTeste $cel
             return (New-Resultado $true "Status de '$chave' alterado para '$($Regra.valor_status)' (aba $nomeAba, linha $($linhas[0])).")
         }
     }
@@ -493,20 +518,28 @@ function Get-Remetente($Item) {
 
 function Invoke-Email($Item, [string]$Direcao, [string]$Conta, [switch]$Forcar) {
     $assunto = ''
+    # "ref" junta no painel todas as linhas de log de um mesmo e-mail (e-mail, dados, resultado ou erro)
+    $script:Seq++
+    $base = @{ ref = '{0}-{1}' -f (Get-Date -Format 'HHmmss'), $script:Seq; direcao = $Direcao; conta = $Conta; assunto = '' }
     try {
         if ($Item.Class -ne 43) { return }   # só e-mails
         $id = [string]$Item.EntryID
         if (-not $Forcar -and ($script:Processados.Contains($id) -or $script:SemRegra.Contains($id))) { return }
         $assunto = [string]$Item.Subject
+        $base.assunto = $assunto
         $remetente = Get-Remetente $Item
         $regra = Find-Regra $assunto $remetente $Direcao $Conta
         if (-not $regra) {
             [void]$script:SemRegra.Add($id)
-            if ($Forcar) { Write-Log "Nenhuma regra serve para '$assunto' ($Direcao, conta '$Conta')." 'AVISO' }
+            $nivelSem = if ($Forcar) { 'AVISO' } else { 'INFO' }
+            Write-Log "Nenhuma regra serve para '$assunto' ($Direcao, conta '$Conta')." $nivelSem 'sem_regra' $base
             return
         }
 
-        Write-Log "E-mail $Direcao '$assunto' (conta '$Conta') -> regra '$($regra.nome)'" 'INFO' 'email' @{ regra = [string]$regra.nome; assunto = $assunto; direcao = $Direcao; conta = $Conta }
+        $script:Contexto = "E-mail $Direcao`: $assunto"
+        $base.regra = [string]$regra.nome
+        $base.acao = [string]$regra.acao
+        Write-Log "E-mail $Direcao '$assunto' (conta '$Conta') -> regra '$($regra.nome)'" 'INFO' 'email' $base
         $data = if ($Direcao -eq 'enviado') { $Item.SentOn } else { $Item.ReceivedTime }
         $info = [pscustomobject]@{
             Assunto = $assunto; Remetente = $remetente; Para = [string]$Item.To; Direcao = $Direcao
@@ -519,9 +552,6 @@ function Invoke-Email($Item, [string]$Direcao, [string]$Conta, [switch]$Forcar) 
         if (-not $chave) {
             $res = New-Resultado $false "Não encontrei '$($regra.coluna_chave)' no e-mail '$assunto'. Precisa ser feito à mão."
         }
-        elseif ($ModoTeste) {
-            $res = New-Resultado $false "[MODO TESTE] Faria '$($regra.acao)' para '$chave'. A planilha NÃO foi alterada."
-        }
         else {
             switch ($regra.acao) {
                 'adicionar_linha' { $res = Invoke-Planilha ${function:Add-LinhaPlanilha} @($regra, $dados) }
@@ -531,13 +561,14 @@ function Invoke-Email($Item, [string]$Direcao, [string]$Conta, [switch]$Forcar) 
             }
         }
 
+        if ($ModoTeste -and $res.Alterou) { $res.Msg = "[TESTE] $($res.Msg) Feito na cópia de teste (células em amarelo); a planilha real não mudou." }
         $nivel = if ($res.Alterou) { 'OK' } else { 'AVISO' }
-        Write-Log $res.Msg $nivel 'resultado' @{ regra = [string]$regra.nome; assunto = $assunto; alterou = [bool]$res.Alterou; chave = [string]$chave; conta = $Conta }
+        Write-Log $res.Msg $nivel 'resultado' ($base + @{ alterou = [bool]$res.Alterou; chave = [string]$chave; dados = $dados })
         Show-Aviso "Nexus - $($regra.nome)" $res.Msg $(if ($res.Alterou) { 'Info' } else { 'Warning' })
         if (-not $Forcar) { Set-Processado $id }
     }
     catch {
-        Write-Log "Erro ao processar '$assunto': $($_.Exception.Message)" 'ERRO' 'erro' @{ assunto = $assunto; conta = $Conta }
+        Write-Log "Erro ao processar '$assunto': $($_.Exception.Message)" 'ERRO' 'erro' $base
         Show-Aviso 'Nexus - erro' "Erro em '$assunto': $($_.Exception.Message)" 'Error'
     }
 }
