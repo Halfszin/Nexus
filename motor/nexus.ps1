@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.7.2'
+$Versao = '0.7.3'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -592,7 +592,10 @@ function Invoke-Email($Item, [string]$Direcao, [string]$Conta, [switch]$Forcar) 
         if (-not $Forcar) { Set-Processado $id }
     }
     catch {
-        Write-Log "Erro ao processar '$assunto': $($_.Exception.Message)" 'ERRO' 'erro' $base
+        # onde deu o erro (linha do motor e o comando), para dar para corrigir sem adivinhar
+        $onde = "linha $($_.InvocationInfo.ScriptLineNumber) do motor: $(([string]$_.InvocationInfo.Line).Trim())"
+        Write-Log "Erro ao processar '$assunto': $($_.Exception.Message) [$onde]" 'ERRO' 'erro' $base
+        Write-Log "Detalhes do erro: $($_.ScriptStackTrace)" 'INFO'
         Show-Aviso 'Nexus - erro' "Erro em '$assunto': $($_.Exception.Message)" 'Error'
     }
 }
