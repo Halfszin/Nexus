@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.7.5'
+$Versao = '0.7.6'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -224,12 +224,18 @@ function Invoke-Extracao($Info, $Regra) {
     foreach ($c in $campos) {
         $v = $null
         if ($null -ne $c.valor -and "$($c.valor)" -ne '') { $v = [string]$c.valor }   # valor fixo (ex.: STATUS = "PEDIDO ENVIADO")
+        elseif ($c.anexo) { if ($Info.Item) { $v = Get-CelulaAnexo $Info.Item ([string]$c.anexo) } }   # célula da planilha anexada
         elseif ($c.regex) {
             $m = [regex]::Match($texto, [string]$c.regex, 'IgnoreCase, Multiline')
             if ($m.Success -and $m.Groups.Count -gt 1 -and $m.Groups[1].Value.Trim()) { $v = $m.Groups[1].Value.Trim() }
         }
+        if ($null -ne $v -and $c.traduzir) {
+            # ex.: "Fernando Ribeiro" -> "FERNANDO" (sem diferenciar maiúsculas e acentos); nome fora da lista fica como veio
+            $t = $c.traduzir.PSObject.Properties | Where-Object { (ConvertTo-Chave $_.Name) -eq (ConvertTo-Chave $v) } | Select-Object -First 1
+            if ($t) { $v = [string]$t.Value }
+        }
         $dados[[string]$c.coluna] = $v
-        if ($null -eq $v) { $faltando += $c }
+        if ($null -eq $v -and -not $c.anexo) { $faltando += $c }   # o que vem do anexo não é adivinhado pelo Claude
     }
     if ($faltando.Count -eq 0) { Write-Log 'Dados extraídos por regex (sem usar o Claude).'; return $dados }
     if (-not $Cfg.claude.ativo) { return $dados }
@@ -271,6 +277,48 @@ function Stop-ExcelNexus([int]$SoEste = 0) {
         }
     }
     if ($restam.Count) { Set-Content $ArqExcel $restam } else { Remove-Item $ArqExcel -ErrorAction SilentlyContinue }
+}
+
+function New-ExcelEscondido {
+    # Abre um Excel invisível e anota o processo (para Stop-ExcelNexus fechar se sobrar). Devolve @(app, pid).
+    $antes = @(Get-Process EXCEL -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
+    $app = New-Object -ComObject Excel.Application
+    $id = Get-Process EXCEL -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $antes } | Select-Object -First 1 -ExpandProperty Id
+    if ($id) { Add-Content $ArqExcel $id }
+    $app.Visible = $false; $app.DisplayAlerts = $false
+    @($app, $id)
+}
+
+function Get-CelulaAnexo($Item, [string]$Ref) {
+    # Lê uma célula da planilha do pedido anexada ao e-mail. $Ref = "Pedido de Vendas!M9".
+    # Usa o .xlsm/.xlsx com "PEDIDO" no nome (ou a primeira planilha anexada). Abre só para leitura, sem macros.
+    $aba, $celula = $Ref -split '!', 2
+    $planilhas = @($Item.Attachments | Where-Object { $_.FileName -match '\.xls[xmb]?$' })
+    $anexo = @(@($planilhas | Where-Object { $_.FileName -match 'PEDIDO' }) + $planilhas)[0]
+    if (-not $anexo) { Write-Log "O e-mail não tem planilha anexada para ler '$Ref'." 'AVISO'; return $null }
+    $dir = Join-Path $Pasta 'estado\anexos'
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
+    $arq = Join-Path $dir ([IO.Path]::GetFileName([string]$anexo.FileName))
+    $app = $null; $wb = $null; $id = $null
+    try {
+        $anexo.SaveAsFile($arq)
+        $app, $id = New-ExcelEscondido
+        $app.AutomationSecurity = 3   # macros desligadas
+        $wb = $app.Workbooks.Open($arq, 0, $true)   # sem atualizar vínculos, só leitura
+        $v = ([string]$wb.Worksheets.Item($aba).Range($celula).Text).Trim()
+        if ($v) { return $v }
+        Write-Log "A célula $Ref da planilha anexada está vazia." 'AVISO'
+        return $null
+    }
+    catch { Write-Log "Não consegui ler '$Ref' na planilha anexada ($($anexo.FileName)): $($_.Exception.Message)" 'AVISO'; return $null }
+    finally {
+        if ($wb) { try { $wb.Close($false) } catch {} }
+        if ($app) { try { $app.Quit() } catch {} }
+        foreach ($o in @($wb, $app)) { if ($o) { try { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($o) } catch {} } }
+        [GC]::Collect(); [GC]::WaitForPendingFinalizers()
+        if ($id) { Stop-ExcelNexus $id }
+        Remove-Item -LiteralPath $arq -ErrorAction SilentlyContinue
+    }
 }
 
 function Find-PastaAberta([string]$Caminho) {
@@ -335,11 +383,7 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
                 if (-not $wb.Application.Visible) { $nosso = $true; $app = $wb.Application }
             }
             else {
-                $antes = @(Get-Process EXCEL -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
-                $app = New-Object -ComObject Excel.Application
-                $pidExcel = Get-Process EXCEL -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $antes } | Select-Object -First 1 -ExpandProperty Id
-                if ($pidExcel) { Add-Content $ArqExcel $pidExcel }
-                $app.Visible = $false; $app.DisplayAlerts = $false
+                $app, $pidExcel = New-ExcelEscondido
                 $wb = $app.Workbooks.Open($caminho)
                 $nosso = $true
             }
@@ -599,7 +643,7 @@ function Invoke-Email($Item, [string]$Direcao, [string]$Conta, [switch]$Forcar) 
         $data = if ($Direcao -eq 'enviado') { $Item.SentOn } else { $Item.ReceivedTime }
         $info = [pscustomobject]@{
             Assunto = $assunto; Remetente = $remetente; Para = [string]$Item.To; Direcao = $Direcao
-            Data = $data; Corpo = [string]$Item.Body
+            Data = $data; Corpo = [string]$Item.Body; Item = $Item
         }
         $dados = Invoke-Extracao $info $regra
         Write-Log ('Dados: ' + (($dados.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' | '))

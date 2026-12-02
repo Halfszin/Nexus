@@ -29,11 +29,11 @@
 - **PEDIDOS**: BO | CLIENTE | EQUIPAMENTO | VALOR | QUANTIDADE | VENDEDOR | GARANTIA | CIDADE | ESTADO | STATUS | FORMA DE PAGAMENTO | DATA DE ENVIO DOPAGAMENTO | OBS | CADASTROS. Tudo em maiúsculas. Linha identificada pelo **BO** (`BO_2026...`).
 - **30,06** (com vírgula): BO | CLIENTE | EQUIPAMENTO | QUANTIDADE | VALOR | CIDADE | ESTADO | VENDEDOR | STATUS | MÊS | QUARTER | PEDIDO.
 - **ATUALIZAÇÕES**: BO | CLIENTE | ALTERAÇÃO | DATA.
-- E-mail "PEDIDO NOVO" (enviado pelo backoffice): assunto `PEDIDO NOVO_BO_<nº>_<CLIENTE>_<CIDADE> <UF>_ <MODELO>`; corpo com a tabela "Resumo do pedido" (MÁQUINA, NOME DO CLIENTE, VALOR TOTAL, Condição de pagamento definida, BRs...) e "Garantia de 02 anos". A regra lê tudo por regex, sem o Claude. VENDEDOR não vem no e-mail (fica à mão).
+- E-mail "PEDIDO NOVO" (enviado pelo backoffice): assunto `PEDIDO NOVO_BO_<nº>_<CLIENTE>_<CIDADE> <UF>_ <MODELO>`; corpo com a tabela "Resumo do pedido" (MÁQUINA, NOME DO CLIENTE, VALOR TOTAL, Condição de pagamento definida, BRs...) e "Garantia de 02 anos". A regra lê tudo por regex, sem o Claude. VENDEDOR vem da planilha do pedido anexada (`.xlsm` do TANGO, aba "Pedido de Vendas", célula M9, nome completo) e é traduzido para o nome curto da FATURAMENTO (primeiro nome; Jose Escani = ESCANI).
 
 ## Pendências
 - [ ] Exemplos dos e-mails de PAGAMENTO e SEDA.run (para preencher MÊS/QUARTER/PEDIDO na 30,06 e confirmar o formato).
-- [ ] Confirmar STATUS "PEDIDO ENVIADO" e QUANTIDADE 1 fixos no pedido novo; de onde vem o VENDEDOR.
+- [ ] Confirmar STATUS "PEDIDO ENVIADO" e QUANTIDADE 1 fixos no pedido novo.
 - [ ] Primeiro teste no Windows (nada foi executado em Windows ainda; UI só vista com dados simulados).
 - [ ] Primeiro teste real da Agenda no notebook (a API não foi chamada de verdade ainda; só testes com respostas simuladas).
 - [ ] Objetivo: Nexus como hub operacional da equipe. Trazer do Target o que for útil (validador de pedidos, empréstimos), uma ferramenta por tela.
@@ -52,3 +52,4 @@
 - 0.7.3 (02/12/2026): erro de processamento mostra a linha do motor e o comando; pilha completa no registro técnico.
 - 0.7.4 (02/12/2026): corrige "não é possível converter System.Double em System.String" ao gravar número: o PowerShell 5.1 converte o valor para o tipo do conteúdo anterior da célula; agora toda escrita usa `Set-Valor` (InvokeMember direto no Excel).
 - 0.7.5 (02/12/2026): Excel escondido que o motor abre tem o processo anotado (`estado\excel_nexus.txt`) e é fechado no fim, mesmo com erro; ao iniciar e quando a planilha está travada, fecha os que sobraram (só EXCEL sem janela). Causa provável do "planilha em uso" depois dos erros anteriores.
+- 0.7.6 (02/12/2026): VENDEDOR lido da célula M9 (aba Pedido de Vendas) da planilha do pedido anexada, com tradução para o nome curto; campos `anexo` e `traduzir`; `New-ExcelEscondido` reaproveitado.
