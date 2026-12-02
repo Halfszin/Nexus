@@ -51,3 +51,4 @@
 - 0.7.2 (02/12/2026): regras com as abas e colunas reais (PEDIDOS, 30,06; chave BO), leitura do pedido por regex; campo com valor fixo (`"valor"`); `planilha.maiusculas`; botão "Usar regras padrão do Nexus".
 - 0.7.3 (02/12/2026): erro de processamento mostra a linha do motor e o comando; pilha completa no registro técnico.
 - 0.7.4 (02/12/2026): corrige "não é possível converter System.Double em System.String" ao gravar número: o PowerShell 5.1 converte o valor para o tipo do conteúdo anterior da célula; agora toda escrita usa `Set-Valor` (InvokeMember direto no Excel).
+- 0.7.5 (02/12/2026): Excel escondido que o motor abre tem o processo anotado (`estado\excel_nexus.txt`) e é fechado no fim, mesmo com erro; ao iniciar e quando a planilha está travada, fecha os que sobraram (só EXCEL sem janela). Causa provável do "planilha em uso" depois dos erros anteriores.

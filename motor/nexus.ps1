@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.7.4'
+$Versao = '0.7.5'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -251,7 +251,27 @@ function Test-ArquivoAberto([string]$Caminho) {
     try { $s = [IO.File]::Open($Caminho, 'Open', 'ReadWrite', 'None'); $s.Close(); return $false } catch { return $true }
 }
 
-$MsgBloqueada = 'A planilha está em uso por outro programa e não está aberta no Excel (o OneDrive pode estar sincronizando)'
+$MsgBloqueada = 'A planilha está em uso por outro programa e não está aberta no Excel (um Excel invisível ou o OneDrive sincronizando)'
+
+# Excel escondido que o Nexus abre para escrever. Se ele não fechar (erro, travamento), fica invisível segurando
+# a planilha; por isso o Nexus anota o número do processo e fecha os que sobraram.
+$ArqExcel = Join-Path $Pasta 'estado\excel_nexus.txt'
+
+function Stop-ExcelNexus([int]$SoEste = 0) {
+    if (-not (Test-Path $ArqExcel)) { return }
+    $ids = @(Get-Content $ArqExcel | Where-Object { $_ -match '^\d+$' } | ForEach-Object { [int]$_ })
+    $restam = @()
+    foreach ($id in $ids) {
+        if ($SoEste -and $id -ne $SoEste) { $restam += $id; continue }
+        $p = Get-Process -Id $id -ErrorAction SilentlyContinue
+        # só mata se ainda for um Excel sem janela (o número pode ter sido reaproveitado por outro programa)
+        if ($p -and $p.ProcessName -eq 'EXCEL' -and $p.MainWindowHandle -eq 0) {
+            Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
+            Write-Log "Fechei um Excel invisível que o Nexus tinha aberto (processo $id)."
+        }
+    }
+    if ($restam.Count) { Set-Content $ArqExcel $restam } else { Remove-Item $ArqExcel -ErrorAction SilentlyContinue }
+}
 
 function Find-PastaAberta([string]$Caminho) {
     # Acha a planilha entre as abertas no Excel. Na pasta do OneDrive o Excel registra o arquivo pelo
@@ -307,7 +327,7 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
     $tentativa = 0
     while ($true) {
         $tentativa++
-        $app = $null; $wb = $null; $nosso = $false
+        $app = $null; $wb = $null; $nosso = $false; $pidExcel = $null
         try {
             if (Test-ArquivoAberto $caminho) {
                 $wb = Find-PastaAberta $caminho
@@ -315,7 +335,10 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
                 if (-not $wb.Application.Visible) { $nosso = $true; $app = $wb.Application }
             }
             else {
+                $antes = @(Get-Process EXCEL -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
                 $app = New-Object -ComObject Excel.Application
+                $pidExcel = Get-Process EXCEL -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $antes } | Select-Object -First 1 -ExpandProperty Id
+                if ($pidExcel) { Add-Content $ArqExcel $pidExcel }
                 $app.Visible = $false; $app.DisplayAlerts = $false
                 $wb = $app.Workbooks.Open($caminho)
                 $nosso = $true
@@ -328,6 +351,7 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
         catch {
             $msg = $_.Exception.Message
             if ($msg -eq $MsgBloqueada -and $tentativa -lt 12) {
+                if ($tentativa -eq 1) { Stop-ExcelNexus }   # um Excel invisível do próprio Nexus pode estar segurando o arquivo
                 # bloqueio do OneDrive costuma durar poucos segundos
                 Write-Log "Planilha em uso por outro programa (tentativa $tentativa de 12). Aguardando 10 s..." 'AVISO'
                 Start-Sleep -Seconds 10
@@ -339,7 +363,7 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
                 Start-Sleep -Seconds 10
                 continue
             }
-            if ($msg -eq $MsgBloqueada) { throw "$MsgBloqueada. Esperei 2 minutos. Feche a planilha em outros programas (ou pause o OneDrive) e use 'Testar e-mail selecionado'." }
+            if ($msg -eq $MsgBloqueada) { throw "$MsgBloqueada. Esperei 2 minutos. Feche os EXCEL.EXE no Gerenciador de Tarefas (aba Detalhes) ou pause o OneDrive e use 'Testar e-mail selecionado'." }
             throw
         }
         finally {
@@ -349,6 +373,7 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
             }
             foreach ($o in @($wb, $app)) { if ($o) { try { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($o) } catch {} } }
             [GC]::Collect(); [GC]::WaitForPendingFinalizers()
+            if ($pidExcel) { Stop-ExcelNexus $pidExcel }   # garante que o Excel escondido não fica para trás
         }
     }
 }
@@ -660,6 +685,7 @@ try {
         exit
     }
 
+    Stop-ExcelNexus   # Excel escondido que sobrou de uma execução anterior
     Write-Log "Nexus $Versao iniciado. Modo: $(if ($ModoTeste) { 'TESTE (não altera a planilha)' } else { 'REAL' })" 'OK' 'inicio'
     Connect-Outlook
     Show-Aviso 'Nexus' "Vigiando o Outlook (modo $NomeModo)."
