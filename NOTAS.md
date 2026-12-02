@@ -49,4 +49,5 @@
 - 0.7.0 (02/12/2026): atualização automática (electron-updater, Releases públicas do GitHub); o GitHub gera o instalador sozinho a cada versão nova no main; versão na tela vem do package.json.
 - 0.7.1 (02/12/2026): planilha no OneDrive: acha a pasta aberta no Excel pelo nome (o Excel registra pelo endereço https) em vez de BindToMoniker; se o arquivo estiver travado por outro programa (OneDrive sincronizando), espera e tenta de novo por até 2 min. Config padrão com as abas reais (Pedidos, 30.06).
 - 0.7.2 (02/12/2026): regras com as abas e colunas reais (PEDIDOS, 30,06; chave BO), leitura do pedido por regex; campo com valor fixo (`"valor"`); `planilha.maiusculas`; botão "Usar regras padrão do Nexus".
-- 0.7.3 (02/12/2026): erro de processamento mostra a linha do motor e o comando; pilha completa no registro técnico. (Investigando "System.Double -> System.String" no notebook; não reproduz no PowerShell 7 com Excel simulado.)
+- 0.7.3 (02/12/2026): erro de processamento mostra a linha do motor e o comando; pilha completa no registro técnico.
+- 0.7.4 (02/12/2026): corrige "não é possível converter System.Double em System.String" ao gravar número: o PowerShell 5.1 converte o valor para o tipo do conteúdo anterior da célula; agora toda escrita usa `Set-Valor` (InvokeMember direto no Excel).

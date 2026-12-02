@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.7.3'
+$Versao = '0.7.4'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -413,6 +413,13 @@ function New-Linha($Ws, [int]$ColChave) {
     $r
 }
 
+function Set-Valor($Cel, $Valor) {
+    # Grava direto no Excel. "$cel.Value2 = x" no PowerShell 5.1 tenta converter x para o tipo do conteúdo
+    # que já estava na célula (ex.: número em célula que tinha texto -> erro "System.Double em System.String").
+    if ($null -ne $Valor) { $Valor = $Valor.PSObject.BaseObject }   # tira o "embrulho" do PowerShell (o Excel não entende)
+    [void]$Cel.GetType().InvokeMember('Value2', [Reflection.BindingFlags]::SetProperty, $null, $Cel, @(, $Valor))
+}
+
 function Set-MarcaTeste($Cel) {
     # No modo teste, cada célula preenchida pelo Nexus fica amarela, com um comentário dizendo de onde veio.
     if (-not $ModoTeste) { return }
@@ -427,15 +434,15 @@ function Set-Celula($Ws, [int]$Linha, [int]$Col, $Valor, [string]$Tipo) {
     $d = if ($Tipo -eq 'data') { ConvertTo-Data $Valor } else { $null }
     $n = if ($Tipo -eq 'numero') { ConvertTo-Numero $Valor } else { $null }
     if ($d) {
-        $cel.Value2 = $d.ToOADate()
+        Set-Valor $cel $d.ToOADate()
         if ($cel.NumberFormat -eq 'General') { $cel.NumberFormat = 'dd/mm/yyyy' }
     }
-    elseif ($null -ne $n) { $cel.Value2 = $n }
+    elseif ($null -ne $n) { Set-Valor $cel $n }
     else {
         $t = [string]$Valor
         if ($Cfg.planilha.maiusculas) { $t = $t.ToUpper() }   # a FATURAMENTO usa tudo em maiúsculas
         if ($t -match '^0\d+$') { $t = "'" + $t }   # preserva zeros à esquerda
-        $cel.Value2 = $t
+        Set-Valor $cel $t
     }
     Set-MarcaTeste $cel
 }
@@ -476,7 +483,7 @@ function Move-LinhaPlanilha($Wb, $Regra, $Dados) {
         $src = $origem.Cells.Item($ro, $cabO[$k])
         $dst = $destino.Cells.Item($rd, $cabD[$k])
         if ($dst.HasFormula) { continue }
-        $dst.Value2 = $src.Value2
+        Set-Valor $dst $src.Value2
         if ($dst.NumberFormat -eq 'General' -and $src.NumberFormat -ne 'General') { $dst.NumberFormat = $src.NumberFormat }
         Set-MarcaTeste $dst
     }
@@ -498,7 +505,7 @@ function Set-StatusPlanilha($Wb, $Regra, $Dados) {
         if ($linhas.Count -eq 1) {
             $cs = Get-Coluna $cab $Regra.coluna_status $nomeAba
             $cel = $ws.Cells.Item($linhas[0], $cs)
-            $cel.Value2 = [string]$Regra.valor_status
+            Set-Valor $cel ([string]$Regra.valor_status)
             Set-MarcaTeste $cel
             return (New-Resultado $true "Status de '$chave' alterado para '$($Regra.valor_status)' (aba $nomeAba, linha $($linhas[0])).")
         }
