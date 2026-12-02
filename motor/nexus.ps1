@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.6.0'
+$Versao = '0.7.1'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -250,6 +250,20 @@ function Test-ArquivoAberto([string]$Caminho) {
     try { $s = [IO.File]::Open($Caminho, 'Open', 'ReadWrite', 'None'); $s.Close(); return $false } catch { return $true }
 }
 
+$MsgBloqueada = 'A planilha está em uso por outro programa e não está aberta no Excel (o OneDrive pode estar sincronizando)'
+
+function Find-PastaAberta([string]$Caminho) {
+    # Acha a planilha entre as abertas no Excel. Na pasta do OneDrive o Excel registra o arquivo pelo
+    # endereço https da nuvem, não pelo caminho C:\..., por isso compara também pelo nome do arquivo.
+    # shortcut: dois arquivos com o mesmo nome em pastas diferentes abertos ao mesmo tempo confundem; comparar a pasta se isso acontecer
+    try { $xl = [Runtime.InteropServices.Marshal]::GetActiveObject('Excel.Application') } catch { return $null }
+    $nome = [IO.Path]::GetFileName($Caminho)
+    foreach ($wb in $xl.Workbooks) {
+        if ($wb.FullName -ieq $Caminho -or $wb.Name -ieq $nome) { return $wb }
+    }
+    $null
+}
+
 function Get-CaminhoPlanilha {
     $p = [IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables([string]$Cfg.planilha.caminho))
     if (Test-Path -LiteralPath $p) { return $p }
@@ -295,7 +309,8 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
         $app = $null; $wb = $null; $nosso = $false
         try {
             if (Test-ArquivoAberto $caminho) {
-                $wb = [Runtime.InteropServices.Marshal]::BindToMoniker($caminho)
+                $wb = Find-PastaAberta $caminho
+                if (-not $wb) { throw $MsgBloqueada }
                 if (-not $wb.Application.Visible) { $nosso = $true; $app = $wb.Application }
             }
             else {
@@ -311,12 +326,19 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
         }
         catch {
             $msg = $_.Exception.Message
+            if ($msg -eq $MsgBloqueada -and $tentativa -lt 12) {
+                # bloqueio do OneDrive costuma durar poucos segundos
+                Write-Log "Planilha em uso por outro programa (tentativa $tentativa de 12). Aguardando 10 s..." 'AVISO'
+                Start-Sleep -Seconds 10
+                continue
+            }
             if ($msg -match '0x800AC472|0x8001010A|RPC_E_CALL_REJECTED' -and $tentativa -lt 12) {
                 Write-Log "Excel ocupado (tentativa $tentativa de 12). Aguardando 10 s..." 'AVISO'
                 if ($tentativa -eq 1) { Show-Aviso 'Nexus' 'O Excel está ocupado. Saia da edição da célula para eu atualizar a planilha.' 'Warning' }
                 Start-Sleep -Seconds 10
                 continue
             }
+            if ($msg -eq $MsgBloqueada) { throw "$MsgBloqueada. Esperei 2 minutos. Feche a planilha em outros programas (ou pause o OneDrive) e use 'Testar e-mail selecionado'." }
             throw
         }
         finally {

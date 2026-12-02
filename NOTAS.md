@@ -42,3 +42,4 @@
 - 0.5.0 (01/12/2026): tela Agenda Samsung (API e2Medical, só leitura), chave criptografada no computador. Motor sem mudanças (continua 0.4.0).
 - 0.6.0 (02/12/2026): modo teste escreve numa cópia da planilha com marcas amarelas; tela "E-mails tratados" com um cartão por e-mail (dados lidos + resultado); e-mails sem regra listados; menu organizado por área.
 - 0.7.0 (02/12/2026): atualização automática (electron-updater, Releases públicas do GitHub); o GitHub gera o instalador sozinho a cada versão nova no main; versão na tela vem do package.json.
+- 0.7.1 (02/12/2026): planilha no OneDrive: acha a pasta aberta no Excel pelo nome (o Excel registra pelo endereço https) em vez de BindToMoniker; se o arquivo estiver travado por outro programa (OneDrive sincronizando), espera e tenta de novo por até 2 min. Config padrão com as abas reais (Pedidos, 30.06).
