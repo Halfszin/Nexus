@@ -68,17 +68,7 @@
           "descricao": "vendedor: célula M9 da aba 'Pedido de Vendas' da planilha do pedido anexada",
           "tipo": "texto",
           "anexo": "Pedido de Vendas!M9",
-          "traduzir": {
-            "Claudia Caetano": "CLAUDIA",
-            "Fernando Ribeiro": "FERNANDO",
-            "Bruna Pontes": "BRUNA",
-            "Luciana Perez": "LUCIANA",
-            "Cesar Nogueira": "CESAR",
-            "Cristieli Coppo": "CRISTIELI",
-            "Lucas Lenner": "LUCAS",
-            "Adilson Falanca": "ADILSON",
-            "Jose Escani": "ESCANI"
-          }
+          "primeiro_nome": true
         },
         {
           "coluna": "GARANTIA",

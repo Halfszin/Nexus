@@ -76,7 +76,7 @@ As colunas precisam ter **o mesmo texto do cabeçalho** (maiúsculas e acentos n
 | `alterar_status` | Procura o cliente nas `abas` e grava `valor_status` na `coluna_status`. |
 
 Campos podem ter `"regex"` (ex.: `"Cliente:\\s*(.+)"`) para ler sem usar o Claude quando o e-mail tem formato fixo.
-Um campo com `"anexo": "Pedido de Vendas!M9"` lê essa célula da planilha do pedido anexada ao e-mail (aberta só para leitura, sem macros), e `"traduzir"` troca o valor lido (ex.: `"Fernando Ribeiro": "FERNANDO"`).
+Um campo com `"anexo": "Pedido de Vendas!M9"` lê essa célula da planilha do pedido anexada ao e-mail (aberta só para leitura, sem macros), e `"primeiro_nome": true` guarda só a primeira palavra (ex.: "Fernando Ribeiro" → FERNANDO).
 Um campo com `"valor"` grava sempre esse texto (ex.: `"STATUS"` = `"PEDIDO ENVIADO"`). Com `"maiusculas": true` em `planilha`, os textos vão em maiúsculas.
 O botão **Usar regras padrão do Nexus** (tela Regras) troca as suas regras pelas que vêm com a versão instalada.
 

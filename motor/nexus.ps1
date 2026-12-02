@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.7.6'
+$Versao = '0.7.7'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -229,11 +229,7 @@ function Invoke-Extracao($Info, $Regra) {
             $m = [regex]::Match($texto, [string]$c.regex, 'IgnoreCase, Multiline')
             if ($m.Success -and $m.Groups.Count -gt 1 -and $m.Groups[1].Value.Trim()) { $v = $m.Groups[1].Value.Trim() }
         }
-        if ($null -ne $v -and $c.traduzir) {
-            # ex.: "Fernando Ribeiro" -> "FERNANDO" (sem diferenciar maiúsculas e acentos); nome fora da lista fica como veio
-            $t = $c.traduzir.PSObject.Properties | Where-Object { (ConvertTo-Chave $_.Name) -eq (ConvertTo-Chave $v) } | Select-Object -First 1
-            if ($t) { $v = [string]$t.Value }
-        }
+        if ($null -ne $v -and $c.primeiro_nome) { $v = ($v.Trim() -split '\s+')[0] }   # "Fernando Ribeiro" -> "Fernando"
         $dados[[string]$c.coluna] = $v
         if ($null -eq $v -and -not $c.anexo) { $faltando += $c }   # o que vem do anexo não é adivinhado pelo Claude
     }
