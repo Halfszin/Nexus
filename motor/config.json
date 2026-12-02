@@ -27,7 +27,7 @@
       "direcao": "qualquer",
       "assunto_contem": "PEDIDO NOVO",
       "acao": "adicionar_linha",
-      "aba": "Faturamento",
+      "aba": "Pedidos",
       "coluna_chave": "Cliente",
       "evitar_duplicado": true,
       "instrucoes": "",
@@ -65,8 +65,8 @@
       "direcao": "qualquer",
       "assunto_contem": "PAGAMENTO",
       "acao": "mover_linha",
-      "aba_origem": "Faturamento",
-      "aba_destino": "AJUSTAR_ABA_DESTINO",
+      "aba_origem": "Pedidos",
+      "aba_destino": "30.06",
       "coluna_chave": "Cliente",
       "apagar_da_origem": true,
       "campos": [
@@ -92,8 +92,8 @@
       "remetente_contem": "",
       "acao": "alterar_status",
       "abas": [
-        "AJUSTAR_ABA_DESTINO",
-        "Faturamento"
+        "30.06",
+        "Pedidos"
       ],
       "coluna_chave": "Cliente",
       "coluna_status": "Status",

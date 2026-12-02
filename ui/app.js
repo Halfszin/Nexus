@@ -20,7 +20,7 @@ const MODELO_REGRA = {
   assunto_contem: 'TEXTO DO ASSUNTO',
   remetente_contem: '',
   acao: 'adicionar_linha',
-  aba: 'Faturamento',
+  aba: 'Pedidos',
   coluna_chave: 'Cliente',
   evitar_duplicado: true,
   campos: [
