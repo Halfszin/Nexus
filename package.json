@@ -1,7 +1,7 @@
 {
   "name": "nexus",
   "productName": "Nexus",
-  "version": "0.7.7",
+  "version": "0.7.8",
   "description": "Painel do Nexus: monitor do Outlook que atualiza a planilha de faturamento",
   "author": "Rafael",
   "main": "main.js",
