@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('nexus', {
   eventosHoje: () => ipcRenderer.invoke('eventos:hoje'),
   lerConfig: () => ipcRenderer.invoke('config:ler'),
   salvarConfig: c => ipcRenderer.invoke('config:salvar', c),
+  configPadrao: () => ipcRenderer.invoke('config:padrao'),
   escolherPlanilha: () => ipcRenderer.invoke('planilha:escolher'),
   planilhaExiste: () => ipcRenderer.invoke('planilha:existe'),
   abrir: alvo => ipcRenderer.invoke('abrir', alvo),

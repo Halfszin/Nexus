@@ -199,7 +199,7 @@ function renderRegras() {
       <dl>
         <dt>Quando</dt><dd>${esc(descreverGatilho(r))}</dd>
         <dt>Onde</dt><dd>${esc(descreverAbas(r))}</dd>
-        <dt>Cliente por</dt><dd>${esc(r.coluna_chave || '—')}</dd>
+        <dt>Procura a linha por</dt><dd>${esc(r.coluna_chave || '—')}</dd>
         <dt>Campos</dt><dd>${esc([...(r.campos || []), ...(r.campos_extras || [])].map(c => c.coluna).join(', ') || '—')}</dd>
       </dl>
       <footer>
@@ -408,6 +408,15 @@ $('btnTestar').addEventListener('click', async () => {
 });
 
 $('btnNovaRegra').addEventListener('click', () => abrirEditor(-1));
+
+$('btnRegrasPadrao').addEventListener('click', async () => {
+  const padrao = await api.configPadrao();
+  const nomes = padrao.regras.map(r => '• ' + r.nome).join('\n');
+  if (!confirm(`Trocar TODAS as suas regras pelas regras padrão desta versão?\n\n${nomes}\n\nAs regras atuais serão substituídas.`)) return;
+  config.regras = padrao.regras;
+  config.planilha = { ...config.planilha, maiusculas: !!padrao.planilha?.maiusculas };
+  await salvarConfig('Regras padrão aplicadas');
+});
 
 $('btnAtualizar').addEventListener('click', () => {
   $('btnAtualizar').disabled = true;

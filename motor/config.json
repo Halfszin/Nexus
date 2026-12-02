@@ -12,7 +12,8 @@
     "caminho": "%USERPROFILE%\\OneDrive\\Documentos\\TRABALHO\\0 PLANILHAS IMPORTANTES\\FATURAMENTO.xlsx",
     "linha_cabecalho": 1,
     "salvar_quando_aberta": true,
-    "manter_backups": 50
+    "manter_backups": 50,
+    "maiusculas": true
   },
   "claude": {
     "ativo": true,
@@ -24,38 +25,73 @@
     {
       "nome": "Pedido novo",
       "ativa": true,
-      "direcao": "qualquer",
+      "direcao": "enviado",
       "assunto_contem": "PEDIDO NOVO",
       "acao": "adicionar_linha",
-      "aba": "Pedidos",
-      "coluna_chave": "Cliente",
+      "aba": "PEDIDOS",
+      "coluna_chave": "BO",
       "evitar_duplicado": true,
-      "instrucoes": "",
+      "instrucoes": "O corpo do e-mail tem a tabela 'Resumo do pedido'. Garantia no formato '2 ANOS'.",
       "campos": [
         {
-          "coluna": "Cliente",
-          "descricao": "nome ou razão social do cliente",
-          "tipo": "texto"
+          "coluna": "BO",
+          "descricao": "número do BO, no formato BO_ seguido de números",
+          "tipo": "texto",
+          "regex": "(BO_\\d+)"
         },
         {
-          "coluna": "CPF/CNPJ",
-          "descricao": "CPF ou CNPJ do cliente, como aparece no e-mail",
-          "tipo": "texto"
+          "coluna": "CLIENTE",
+          "descricao": "nome do cliente (linha NOME DO CLIENTE da tabela)",
+          "tipo": "texto",
+          "regex": "NOME DO CLIENTE\\s*:?\\s*([^\\r\\n\\t]+)"
         },
         {
-          "coluna": "Pedido",
-          "descricao": "número do pedido",
-          "tipo": "texto"
+          "coluna": "EQUIPAMENTO",
+          "descricao": "modelo da máquina (linha MÁQUINA da tabela)",
+          "tipo": "texto",
+          "regex": "M[ÁA]QUINA\\s*:?\\s*([^\\r\\n\\t]+)"
         },
         {
-          "coluna": "Valor",
+          "coluna": "VALOR",
           "descricao": "valor total do pedido",
-          "tipo": "numero"
+          "tipo": "numero",
+          "regex": "VALOR TOTAL\\s*:?\\s*([^\\r\\n\\t]+)"
         },
         {
-          "coluna": "Data",
-          "descricao": "data do pedido (se não houver, a data do e-mail)",
-          "tipo": "data"
+          "coluna": "QUANTIDADE",
+          "descricao": "quantidade",
+          "tipo": "numero",
+          "valor": "1"
+        },
+        {
+          "coluna": "GARANTIA",
+          "descricao": "garantia em anos, no formato '2 ANOS'",
+          "tipo": "texto",
+          "regex": "Garantia de\\s*0*(\\d+\\s*anos?)"
+        },
+        {
+          "coluna": "CIDADE",
+          "descricao": "cidade (no assunto, antes da UF)",
+          "tipo": "texto",
+          "regex": "^Assunto:.*?BO_\\d+_[^_]+_\\s*(.+?)\\s+[A-Z]{2}\\s*_"
+        },
+        {
+          "coluna": "ESTADO",
+          "descricao": "UF com 2 letras (no assunto, depois da cidade)",
+          "tipo": "texto",
+          "regex": "^Assunto:.*?BO_\\d+_[^_]+_\\s*.+?\\s+([A-Z]{2})\\s*_"
+        },
+        {
+          "coluna": "STATUS",
+          "descricao": "status",
+          "tipo": "texto",
+          "valor": "PEDIDO ENVIADO"
+        },
+        {
+          "coluna": "FORMA DE PAGAMENTO",
+          "descricao": "condição de pagamento (linha Condição de pagamento definida)",
+          "tipo": "texto",
+          "regex": "pagamento definida\\s*:?\\s*([^\\r\\n\\t]+)"
         }
       ]
     },
@@ -65,22 +101,16 @@
       "direcao": "qualquer",
       "assunto_contem": "PAGAMENTO",
       "acao": "mover_linha",
-      "aba_origem": "Pedidos",
-      "aba_destino": "30.06",
-      "coluna_chave": "Cliente",
+      "aba_origem": "PEDIDOS",
+      "aba_destino": "30,06",
+      "coluna_chave": "BO",
       "apagar_da_origem": true,
       "campos": [
         {
-          "coluna": "Cliente",
-          "descricao": "nome ou razão social do cliente que pagou",
-          "tipo": "texto"
-        }
-      ],
-      "campos_extras": [
-        {
-          "coluna": "Data Pagamento",
-          "descricao": "data do pagamento (se não houver, a data do e-mail)",
-          "tipo": "data"
+          "coluna": "BO",
+          "descricao": "número do BO, no formato BO_ seguido de números",
+          "tipo": "texto",
+          "regex": "(BO_\\d+)"
         }
       ]
     },
@@ -92,17 +122,18 @@
       "remetente_contem": "",
       "acao": "alterar_status",
       "abas": [
-        "30.06",
-        "Pedidos"
+        "30,06",
+        "PEDIDOS"
       ],
-      "coluna_chave": "Cliente",
-      "coluna_status": "Status",
-      "valor_status": "Pago comissão",
+      "coluna_chave": "BO",
+      "coluna_status": "STATUS",
+      "valor_status": "PAGO COMISSÃO",
       "campos": [
         {
-          "coluna": "Cliente",
-          "descricao": "nome ou razão social do cliente da comissão",
-          "tipo": "texto"
+          "coluna": "BO",
+          "descricao": "número do BO, no formato BO_ seguido de números",
+          "tipo": "texto",
+          "regex": "(BO_\\d+)"
         }
       ]
     }

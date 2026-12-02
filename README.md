@@ -76,6 +76,8 @@ As colunas precisam ter **o mesmo texto do cabeçalho** (maiúsculas e acentos n
 | `alterar_status` | Procura o cliente nas `abas` e grava `valor_status` na `coluna_status`. |
 
 Campos podem ter `"regex"` (ex.: `"Cliente:\\s*(.+)"`) para ler sem usar o Claude quando o e-mail tem formato fixo.
+Um campo com `"valor"` grava sempre esse texto (ex.: `"STATUS"` = `"PEDIDO ENVIADO"`). Com `"maiusculas": true` em `planilha`, os textos vão em maiúsculas.
+O botão **Usar regras padrão do Nexus** (tela Regras) troca as suas regras pelas que vêm com a versão instalada.
 
 ## Atualizar (GitHub)
 

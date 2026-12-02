@@ -231,6 +231,8 @@ ipcMain.handle('motor:testar', () => testarSelecionado());
 ipcMain.handle('eventos:hoje', () => eventosHoje);
 
 ipcMain.handle('config:ler', () => lerConfig());
+// regras que vêm com a versão instalada (motor/config.json do app), para o botão "Usar regras padrão"
+ipcMain.handle('config:padrao', () => JSON.parse(fs.readFileSync(path.join(MOTOR, 'config.json'), 'utf8').replace(/^\uFEFF/, '')));
 ipcMain.handle('config:salvar', async (_, c) => {
   salvarConfig(c);
   eventoLocal('OK', 'Configuração salva.' + (motor ? ' Reiniciando o motor...' : ''));

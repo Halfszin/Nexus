@@ -25,10 +25,15 @@
 2. Assunto "PAGAMENTO" → mover a linha do cliente para outra aba.
 3. Recebido "SEDA.run" → status "Pago comissão".
 
+## Planilha FATURAMENTO (abas reais)
+- **PEDIDOS**: BO | CLIENTE | EQUIPAMENTO | VALOR | QUANTIDADE | VENDEDOR | GARANTIA | CIDADE | ESTADO | STATUS | FORMA DE PAGAMENTO | DATA DE ENVIO DOPAGAMENTO | OBS | CADASTROS. Tudo em maiúsculas. Linha identificada pelo **BO** (`BO_2026...`).
+- **30,06** (com vírgula): BO | CLIENTE | EQUIPAMENTO | QUANTIDADE | VALOR | CIDADE | ESTADO | VENDEDOR | STATUS | MÊS | QUARTER | PEDIDO.
+- **ATUALIZAÇÕES**: BO | CLIENTE | ALTERAÇÃO | DATA.
+- E-mail "PEDIDO NOVO" (enviado pelo backoffice): assunto `PEDIDO NOVO_BO_<nº>_<CLIENTE>_<CIDADE> <UF>_ <MODELO>`; corpo com a tabela "Resumo do pedido" (MÁQUINA, NOME DO CLIENTE, VALOR TOTAL, Condição de pagamento definida, BRs...) e "Garantia de 02 anos". A regra lê tudo por regex, sem o Claude. VENDEDOR não vem no e-mail (fica à mão).
+
 ## Pendências
-- [ ] Cabeçalhos reais das abas e nome da aba de destino do PAGAMENTO (config ainda tem AJUSTAR).
-- [ ] Coluna que identifica o cliente com segurança (nome, CPF/CNPJ ou nº do pedido).
-- [ ] Exemplos reais dos 3 e-mails; "SEDA.run" é assunto ou remetente?
+- [ ] Exemplos dos e-mails de PAGAMENTO e SEDA.run (para preencher MÊS/QUARTER/PEDIDO na 30,06 e confirmar o formato).
+- [ ] Confirmar STATUS "PEDIDO ENVIADO" e QUANTIDADE 1 fixos no pedido novo; de onde vem o VENDEDOR.
 - [ ] Primeiro teste no Windows (nada foi executado em Windows ainda; UI só vista com dados simulados).
 - [ ] Primeiro teste real da Agenda no notebook (a API não foi chamada de verdade ainda; só testes com respostas simuladas).
 - [ ] Objetivo: Nexus como hub operacional da equipe. Trazer do Target o que for útil (validador de pedidos, empréstimos), uma ferramenta por tela.
@@ -43,3 +48,4 @@
 - 0.6.0 (02/12/2026): modo teste escreve numa cópia da planilha com marcas amarelas; tela "E-mails tratados" com um cartão por e-mail (dados lidos + resultado); e-mails sem regra listados; menu organizado por área.
 - 0.7.0 (02/12/2026): atualização automática (electron-updater, Releases públicas do GitHub); o GitHub gera o instalador sozinho a cada versão nova no main; versão na tela vem do package.json.
 - 0.7.1 (02/12/2026): planilha no OneDrive: acha a pasta aberta no Excel pelo nome (o Excel registra pelo endereço https) em vez de BindToMoniker; se o arquivo estiver travado por outro programa (OneDrive sincronizando), espera e tenta de novo por até 2 min. Config padrão com as abas reais (Pedidos, 30.06).
+- 0.7.2 (02/12/2026): regras com as abas e colunas reais (PEDIDOS, 30,06; chave BO), leitura do pedido por regex; campo com valor fixo (`"valor"`); `planilha.maiusculas`; botão "Usar regras padrão do Nexus".

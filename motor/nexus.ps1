@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.7.1'
+$Versao = '0.7.2'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -223,7 +223,8 @@ function Invoke-Extracao($Info, $Regra) {
     $texto = "Assunto: $($Info.Assunto)`r`n$($Info.Corpo)"
     foreach ($c in $campos) {
         $v = $null
-        if ($c.regex) {
+        if ($null -ne $c.valor -and "$($c.valor)" -ne '') { $v = [string]$c.valor }   # valor fixo (ex.: STATUS = "PEDIDO ENVIADO")
+        elseif ($c.regex) {
             $m = [regex]::Match($texto, [string]$c.regex, 'IgnoreCase, Multiline')
             if ($m.Success -and $m.Groups.Count -gt 1 -and $m.Groups[1].Value.Trim()) { $v = $m.Groups[1].Value.Trim() }
         }
@@ -432,6 +433,7 @@ function Set-Celula($Ws, [int]$Linha, [int]$Col, $Valor, [string]$Tipo) {
     elseif ($null -ne $n) { $cel.Value2 = $n }
     else {
         $t = [string]$Valor
+        if ($Cfg.planilha.maiusculas) { $t = $t.ToUpper() }   # a FATURAMENTO usa tudo em maiúsculas
         if ($t -match '^0\d+$') { $t = "'" + $t }   # preserva zeros à esquerda
         $cel.Value2 = $t
     }
