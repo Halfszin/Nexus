@@ -25,7 +25,7 @@ let win = null;
 let tray = null;
 let motor = null;
 let saindo = false;
-let estado = { rodando: false, pid: null, externo: false, modoTeste: true };
+let estado = { rodando: false, pid: null, externo: false, modoTeste: true, versao: app.getVersion(), atualizacao: null };
 const eventosHoje = [];
 
 app.setAppUserModelId('Nexus');
@@ -295,6 +295,39 @@ ipcMain.handle('agenda:consultar', async (_, filtros) => {
   }
 });
 
+// ---------- atualização automática (Releases do GitHub: Halfszin/Nexus, público)
+// Só no app instalado. Baixa em segundo plano; instala ao clicar em "Reiniciar e atualizar" ou ao sair pelo menu.
+function configurarAtualizacao() {
+  if (!app.isPackaged) return;
+  const { autoUpdater } = require('electron-updater');
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.disableDifferentialDownload = true;   // o .blockmap não é publicado: baixa o instalador inteiro
+  autoUpdater.on('update-available', i => eventoLocal('INFO', `Versão ${i.version} do Nexus encontrada. Baixando em segundo plano...`));
+  autoUpdater.on('update-downloaded', i => {
+    estado.atualizacao = i.version;
+    publicarEstado();
+    eventoLocal('OK', `Versão ${i.version} pronta. Clique em "Reiniciar e atualizar" (ou ela entra quando você sair do Nexus).`);
+    if (Notification.isSupported()) {
+      const n = new Notification({ title: 'Nexus', body: `Versão ${i.version} pronta. Clique para reiniciar e atualizar.`, icon: ICONE });
+      n.on('click', () => atualizarAgora());
+      n.show();
+    }
+  });
+  autoUpdater.on('error', e => eventoLocal('INFO', 'Não consegui procurar atualização agora: ' + (e?.message || e).toString().split('\n')[0]));
+  const verificar = () => autoUpdater.checkForUpdates().catch(() => { /* o evento 'error' já registra */ });
+  verificar();
+  setInterval(verificar, 4 * 60 * 60 * 1000);
+}
+
+async function atualizarAgora() {
+  if (!estado.atualizacao) return;
+  saindo = true;
+  await pararMotor();
+  require('electron-updater').autoUpdater.quitAndInstall(true, true);   // instala sem perguntas e abre o Nexus de novo
+}
+ipcMain.handle('app:atualizar', () => atualizarAgora());
+
 // ---------- início
 app.whenReady().then(() => {
   const oculto = process.argv.includes('--oculto');
@@ -310,6 +343,7 @@ app.whenReady().then(() => {
   let auto = true;
   try { auto = lerConfig().painel?.iniciar_motor_automatico !== false; } catch { /* usa padrão */ }
   if (auto) iniciarMotor(); else publicarEstado();
+  configurarAtualizacao();
 });
 
 app.on('window-all-closed', e => e.preventDefault());

@@ -53,6 +53,9 @@ function irPara(tela) {
 // ---------- status
 function aplicarStatus(s) {
   status = s;
+  $('versao').textContent = s.versao ? 'v' + s.versao : '';
+  $('btnAtualizar').hidden = !s.atualizacao;
+  $('btnAtualizar').title = s.atualizacao ? `Instalar a versão ${s.atualizacao} agora` : '';
   const el = $('statusMotor');
   el.classList.toggle('rodando', s.rodando && !s.modoTeste);
   el.classList.toggle('teste', s.rodando && s.modoTeste);
@@ -405,6 +408,12 @@ $('btnTestar').addEventListener('click', async () => {
 });
 
 $('btnNovaRegra').addEventListener('click', () => abrirEditor(-1));
+
+$('btnAtualizar').addEventListener('click', () => {
+  $('btnAtualizar').disabled = true;
+  $('btnAtualizar').textContent = 'Atualizando...';
+  api.atualizar();
+});
 
 $('dlgSalvar').addEventListener('click', async () => {
   let regra;

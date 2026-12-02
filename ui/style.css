@@ -260,3 +260,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 .detalhes summary { cursor: pointer; color: var(--suave); padding: 6px 0; }
 .detalhes summary:hover { color: var(--texto); }
 .detalhes .feed { margin-top: 8px; }
+
+/* atualização pronta */
+.atualizar { width: 100%; margin-bottom: 10px; }
+.atualizar[hidden] { display: none; }

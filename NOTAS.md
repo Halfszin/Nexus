@@ -3,7 +3,7 @@
 ## Contexto
 - Usuário: Rafael, backoffice de vendas. Windows (Dell, usuário `rafae`), Outlook **clássico**, conta corporativa.
 - Planilha: `C:\Users\rafae\OneDrive\Documentos\TRABALHO\0 PLANILHAS IMPORTANTES\FATURAMENTO` (extensão presumida .xlsx; o motor tenta .xlsx/.xlsm/.xls). Às vezes aberta no Excel.
-- Código em repositório **privado** no GitHub (a partir da 0.4.0). Atualizar o notebook com `git pull`.
+- Código no GitHub (`Halfszin/Nexus`, **público** desde 01/12/2026). Instalador gerado pelo GitHub Actions; o app instalado se atualiza sozinho pelas Releases.
 - Claude via `claude -p` logado na assinatura (sem chave de API), modelo Haiku.
 
 ## Arquitetura (v0.6)
@@ -41,3 +41,4 @@
 - 0.4.0 (01/12/2026): vigia Caixa de Entrada e Itens Enviados de todas as contas do Outlook (`contas.incluir/ignorar`, `conta_contem` por regra, conta no log e no painel).
 - 0.5.0 (01/12/2026): tela Agenda Samsung (API e2Medical, só leitura), chave criptografada no computador. Motor sem mudanças (continua 0.4.0).
 - 0.6.0 (02/12/2026): modo teste escreve numa cópia da planilha com marcas amarelas; tela "E-mails tratados" com um cartão por e-mail (dados lidos + resultado); e-mails sem regra listados; menu organizado por área.
+- 0.7.0 (02/12/2026): atualização automática (electron-updater, Releases públicas do GitHub); o GitHub gera o instalador sozinho a cada versão nova no main; versão na tela vem do package.json.
