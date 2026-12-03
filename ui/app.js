@@ -330,8 +330,17 @@ async function consultarAgenda() {
   if (r.erro) { $('agendaErro').textContent = r.erro; return; }
 
   ultimaAgenda = r;
+  ultimaAgenda.horario = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   mostrarAgenda();
 }
+
+// consulta sozinha ao abrir o Nexus e a cada 1 hora, com os filtros que estiverem na tela (só se houver chave)
+const UMA_HORA = 60 * 60 * 1000;
+async function consultarAgendaSozinho() {
+  if ($('btnAgenda').disabled || !(await api.agendaTemChave())) return;
+  await consultarAgenda();
+}
+setInterval(consultarAgendaSozinho, UMA_HORA);
 
 let ultimaAgenda = null;
 let visaoAgenda = (() => { try { return localStorage.getItem('visaoAgenda') || 'lista'; } catch { return 'lista'; } })();
@@ -345,7 +354,8 @@ function mostrarAgenda() {
   $('calendarioAgenda').hidden = !cal || lista.length === 0;
   if (cal) $('calendarioAgenda').innerHTML = calendario(lista, r.de, r.ate);
   $('agendaResumo').textContent = `${lista.length} dia(s) de atendimento de ${dataBr(r.de)} a ${dataBr(r.ate)}` +
-    (r.incompleto ? ` (mostrando os primeiros; o total é ${r.total}, diminua o período)` : '') + '.';
+    (r.incompleto ? ` (mostrando os primeiros; o total é ${r.total}, diminua o período)` : '') +
+    `. Atualizado às ${r.horario}; atualiza sozinho a cada 1 hora.`;
   $('tabelaAgendaWrap').hidden = cal || lista.length === 0;
   $('vazioAgenda').hidden = lista.length > 0;
   $('vazioAgenda').textContent = 'Nenhum atendimento nesse período com esses filtros.';
@@ -542,4 +552,5 @@ api.onReset(() => { eventos = []; renderTudoEventos(); });
   $('cfgAutostart').checked = await api.autostart();
   checarPlanilha();
   checarChaveAgenda();
+  consultarAgendaSozinho();
 })();

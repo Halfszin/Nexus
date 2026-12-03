@@ -71,7 +71,7 @@ Os empréstimos e as NFs continuam em `Documentos\TARGET` (ou na pasta compartil
 
 ## Agenda Samsung
 
-Tela **Agenda**: consulta os atendimentos de aplicação e serviço da agenda Samsung da e2Medical (data, hora, chamado, técnico, situação). Só leitura. Mostra em **Lista** ou em **Calendário** (um quadro por mês; azul = aplicação, amarelo = serviço, ✓ = realizado).
+Tela **Agenda**: consulta os atendimentos de aplicação e serviço da agenda Samsung da e2Medical (data, hora, chamado, técnico, situação). Só leitura. Mostra em **Lista** ou em **Calendário** (um quadro por mês; azul = aplicação, amarelo = serviço, ✓ = realizado). Consulta sozinha ao abrir o Nexus e a cada 1 hora, com os filtros da tela.
 Cadastre a chave (`e2a_...`) em **Configurações → Agenda Samsung**. Ela fica criptografada só neste computador e não vai para o GitHub.
 
 ## Regras
