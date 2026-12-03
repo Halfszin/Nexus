@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
 const { consultarAgenda } = require('./agenda');
+const { migrarDoTarget } = require('./target/electron/target.cjs');   // registra os canais "target:"
 
 // Em desenvolvimento (npm start) tudo fica na pasta motor/.
 // No app instalado, o motor fica nos recursos do app e os DADOS (config, logs, backups)
@@ -184,7 +185,8 @@ function criarJanela(oculto) {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true
+      sandbox: true,
+      nodeIntegrationInSubFrames: true   // o preload também roda no quadro do TARGET (window.target)
     }
   });
   win.loadFile(path.join(__dirname, 'ui', 'index.html'));
@@ -332,6 +334,7 @@ ipcMain.handle('app:atualizar', () => atualizarAgora());
 
 // ---------- início
 app.whenReady().then(() => {
+  migrarDoTarget();
   const oculto = process.argv.includes('--oculto');
   criarJanela(oculto);
 

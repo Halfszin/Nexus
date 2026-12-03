@@ -22,6 +22,13 @@
       <button class="nav" data-tela="regras">Regras</button>
       <button class="nav" data-tela="backups">Backups</button>
 
+      <p class="grupo">Pedidos e empréstimos</p>
+      <button class="nav" data-target="painel">Painel de empréstimos</button>
+      <button class="nav" data-target="emprestimos">Empréstimos <span class="selo" id="seloEmprestimos" hidden></span></button>
+      <button class="nav" data-target="validar">Validar pedido</button>
+      <button class="nav" data-target="pedido" id="navNovoPedido" hidden>Novo pedido</button>
+      <button class="nav" data-target="configuracoes">Ajustes de pedidos</button>
+
       <p class="grupo">Ferramentas</p>
       <button class="nav" data-tela="agenda">Agenda Samsung</button>
 
@@ -38,6 +45,12 @@
   </aside>
 
   <main>
+    <!-- ================= PEDIDOS E EMPRÉSTIMOS (TARGET) ================= -->
+    <!-- carregado desde o início (só escondido) para os avisos de vencimento dos empréstimos funcionarem -->
+    <section class="tela" id="tela-target">
+      <iframe id="quadroTarget" title="Pedidos e empréstimos" src="../target/dist/index.html?embutido#/painel"></iframe>
+    </section>
+
     <!-- ================= PAINEL ================= -->
     <section class="tela ativa" id="tela-painel">
       <header class="topo">

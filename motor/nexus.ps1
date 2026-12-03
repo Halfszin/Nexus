@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.7.8'
+$Versao = '0.8.0'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 

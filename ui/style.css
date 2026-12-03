@@ -264,3 +264,9 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 /* atualização pronta */
 .atualizar { width: 100%; margin-bottom: 10px; }
 .atualizar[hidden] { display: none; }
+
+/* ---------- pedidos e empréstimos (TARGET num quadro, ocupando a área toda) */
+main.sem-margem { padding: 0; overflow: hidden; }
+#tela-target.ativa { height: 100%; }
+#quadroTarget { width: 100%; height: 100%; border: 0; display: block; }
+.nav .selo { float: right; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--acento); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }

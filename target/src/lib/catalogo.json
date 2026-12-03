@@ -1,0 +1,1217 @@
+{
+ "versao": "Versão Padrão 10.26_TANGO",
+ "modelos": {
+  "HERA Z20": {
+   "EX": [
+    {
+     "codigo": "USS-HZ2NBF04BR",
+     "descricao": "HERA Z20 V1.03",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-C017F6A/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA1-7S",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USP-C03AF5C/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA3-10A",
+     "nota": "S-Vue / OB 1Tri & pediatria"
+    },
+    {
+     "codigo": "USP-V01AFBA/WR",
+     "descricao": "TRANSDUTOR CONVEXO MATRICIAL CMV1-10",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USP-L02EF5B/WR",
+     "descricao": "TRANSDUTOR LINEAR LA2-14A",
+     "nota": "S-Vue / 50 mm / 256e (Requer Versão 1.01)"
+    },
+    {
+     "codigo": "USP-VF2CF1A/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-12 (120°)",
+     "nota": "S-Vue / 210 graus / 192e"
+    },
+    {
+     "codigo": "USO-UZ25P00/WR",
+     "descricao": "S/W 5D Premium OB Pkg 5D [CNS+ + 5D Heart Color with Dongle + 5D LimbVol. + 5D NT]",
+     "nota": "5D Package"
+    }
+   ],
+   "LV": [],
+   "CV": [],
+   "OPCIONAL": []
+  },
+  "HERA W10 Elite": {
+   "EX": [
+    {
+     "codigo": "USS-SHRW1G4EBR",
+     "descricao": "HERA W10 V1.04 4P BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UW1EU00/WR",
+     "descricao": "Monitor OLED de 27 polegadas",
+     "nota": "Deve ser solcitado ativação do S/W por serviços (HQ)"
+    },
+    {
+     "codigo": "USP-C017FSE/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA1-7A",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USP-C03AF5C/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA3-10A",
+     "nota": "S-Vue / OB 1Tri & pediatria"
+    },
+    {
+     "codigo": "USP-V018FSE/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO CV1-8A",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USP-L02EF5B/WR",
+     "descricao": "TRANSDUTOR LINEAR LA2-14A",
+     "nota": "S-Vue / 50 mm / 256e"
+    },
+    {
+     "codigo": "USP-VF2CF1A/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-12 (120°)",
+     "nota": "S-Vue / (Substitui a EV2-10A)"
+    },
+    {
+     "codigo": "USO-UW15P00/WR",
+     "descricao": "S/W 5D Premium OB Pkg 5D [CNS+ + 5D Heart Color with Dongle + 5D LimbVol. + 5D NT]",
+     "nota": "5D Package"
+    }
+   ],
+   "LV": [],
+   "CV": [],
+   "OPCIONAL": []
+  },
+  "R20": {
+   "EX": [
+    {
+     "codigo": "USS-R20NB004BR",
+     "descricao": "R20 27\" OLED Monitor, KBD, v1.03",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-C017F6A/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA1-7S",
+     "nota": "S-Vue / Shearwave"
+    },
+    {
+     "codigo": "USP-L02EF5B/WR",
+     "descricao": "TRANSDUTOR LINEAR LA2-14A",
+     "nota": "S-Vue / 50 mm / 256e / Shearwave"
+    },
+    {
+     "codigo": "USP-EN2BF1B/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AV (Base Curva)",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-L029FSA/WR",
+     "descricao": "TRANSDUTOR LINEAR LA2-9S",
+     "nota": "S-Vue / 44 mm/ Vascular"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-V018FSE/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO CV1-8A",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-UR2BLP0/WR",
+     "descricao": "[SW] R20 LV KIT BR",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-P015FSB/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-UR2BCP0/WR",
+     "descricao": "[HW/SW] R20 CV KIT BR",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "RS85 PRESTIGE": {
+   "EX": [
+    {
+     "codigo": "USS-SRS85G4TBR",
+     "descricao": "RS85 Prestige 2.09 BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-L02EF5B/WR",
+     "descricao": "TRANSDUTOR LINEAR LA2-14A",
+     "nota": "S-Vue / 50 mm / 256e / Shearwave"
+    },
+    {
+     "codigo": "USP-L04IF3A/WR",
+     "descricao": "TRANSDUTOR LINEAR LA4-18A",
+     "nota": "37 mm / 288e"
+    },
+    {
+     "codigo": "USP-C017F6A/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA1-7S",
+     "nota": "S-Vue / Shearwave"
+    },
+    {
+     "codigo": "USP-EF2BF1B/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AR (Base Reta)",
+     "nota": "179 graus / 192e / Shearwave"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-V018FSE/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO CV1-8A",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-U8PBLP0/WR",
+     "descricao": "[SW] RS85 PRESTIGE LV KIT BR",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-P015FSB/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-U8PBCP0/WR",
+     "descricao": "[HW/SW] RS85 PRESTIGE CV KIT BR",
+     "nota": "Requer visita técnica"
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "V8": {
+   "EX": [
+    {
+     "codigo": "USS-V8NHFBT4BR",
+     "descricao": "V8 4P CW Keyboard SWE V1.07 BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-C017F6A/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA1-7S",
+     "nota": "S-Vue / Shearwave"
+    },
+    {
+     "codigo": "USP-EN2BF1B/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AV (Base Curva)",
+     "nota": "192e / 210 graus"
+    },
+    {
+     "codigo": "USP-L02EF5B/WR",
+     "descricao": "TRANSDUTOR LINEAR LA2-14A",
+     "nota": "S-Vue / 50 mm / 256e / Shearwave"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-V018FSE/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO CV1-8A",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-UV8BLP0/WR",
+     "descricao": "V8 LV KIT BR",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-P015FSB/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-UV8BCP0/WR",
+     "descricao": "[HW/SW] V8 CV KIT BR",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "V7": {
+   "EX": [
+    {
+     "codigo": "USS-V7NHFMT4BR",
+     "descricao": "V7 4P CW Keyboard SWE V1.07 BR",
+     "nota": "Não inclui MV-Flow & LumiFlow"
+    },
+    {
+     "codigo": "USP-CF17F6A/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA1-7SD",
+     "nota": "S-Vue / Shearwave"
+    },
+    {
+     "codigo": "USP-EH2BF1B/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AVD",
+     "nota": "192e / 210 graus (Base Curva)"
+    },
+    {
+     "codigo": "USP-L02EF5B/WR",
+     "descricao": "TRANSDUTOR LINEAR LA2-14A",
+     "nota": "S-Vue / 50 mm / 256e / Shearwave"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-V018FSE/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO CV1-8A",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-UV7BLP0/WR",
+     "descricao": "V7 LV KIT BR",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-PF15FSB/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A PE",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-UV7BCP0/WR",
+     "descricao": "[HW/SW] V7 CV KIT BR",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "V6": {
+   "EX": [
+    {
+     "codigo": "USS-V6NHFBT4BR",
+     "descricao": "V6 4P CW KBD SWE V1.07 BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-CF17F6A/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA1-7SD",
+     "nota": "S-Vue / Shearwave"
+    },
+    {
+     "codigo": "USP-EK2BF1B/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AVE",
+     "nota": "128e / 180 graus ( Base Curva - Incompatível com MV-Flow)"
+    },
+    {
+     "codigo": "USP-LF3EF5A/WR",
+     "descricao": "TRANSDUTOR LINEAR LA3-14AD",
+     "nota": "50mm / 256e"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-VN18FSC/WR",
+     "descricao": "Transdutor Convexo Volumétrico CV1-8AE",
+     "nota": "S-Vue 128e (Incompatível com MV-Flow)"
+    },
+    {
+     "codigo": "USO-UV6BLP0/WR",
+     "descricao": "V6 LV KIT BR",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-PF15FSB/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A PE",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-UV6BCP0/WR",
+     "descricao": "[HW/SW] V6 CV KIT BR",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "V5": {
+   "EX": [
+    {
+     "codigo": "USS-V5NBF0B4BR",
+     "descricao": "V5 4P CW KBD SWE V1.01 BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-CF17N6A/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA1-7SD",
+     "nota": "S-Vue / Shearwave"
+    },
+    {
+     "codigo": "USP-EK2BN1B/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AVE",
+     "nota": "128e / 180 graus ( Base Curva - Incompatível com MV-Flow)"
+    },
+    {
+     "codigo": "USP-LF3EN5A/WR",
+     "descricao": "TRANSDUTOR LINEAR LA3-14AD",
+     "nota": "50mm / 256e"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-VN18NSC/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMÉTRICO CV1-8AE",
+     "nota": "S-Vue 128e (Incompatível com MV-Flow)"
+    },
+    {
+     "codigo": "USO-UV5BLP0/WR",
+     "descricao": "V5 LV KIT BRA",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-PF15N0A/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5AE",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UV5BCP0/WR",
+     "descricao": "[HW/SW] V5 CV KIT BRA",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "V4": {
+   "EX": [
+    {
+     "codigo": "USS-V4NKF0E4BR",
+     "descricao": "V4 4P 3D KBD CW V2.00",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-C028N7B/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+     "nota": "192e / Incompatível com MV-Flow"
+    },
+    {
+     "codigo": "USP-EK2BN1B/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AVE",
+     "nota": "128e / 180 graus ( Base Curva - Incompatível com MV-Flow)"
+    },
+    {
+     "codigo": "USP-L03GN4B/WR",
+     "descricao": "TRANSDUTOR LINEAR LA3-16AD",
+     "nota": "40 mm (192e)"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-VN18NSC/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMÉTRICO CV1-8AE",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UV4BLP0/WR",
+     "descricao": "[SW] V4 LV KIT BR",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-PN15N0A/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5AED",
+     "nota": "Exclusivo V4 e Q10"
+    },
+    {
+     "codigo": "USO-UV4BCP0/WR",
+     "descricao": "[HW/SW] V4 CV KIT BR",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "HS40 PREMIUM": {
+   "EX": [
+    {
+     "codigo": "USS-SHS4NF4GBR",
+     "descricao": "HS40 V1.06 4P CW BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-C028N7B/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+     "nota": "192e"
+    },
+    {
+     "codigo": "USP-GN49N0C/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EVN4-9",
+     "nota": "148 graus / 128e"
+    },
+    {
+     "codigo": "USP-L03GN4B/WR",
+     "descricao": "TRANSDUTOR LINEAR LA3-16AD",
+     "nota": "40 mm (192e)"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-VN48N0B/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO VN4-8",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-US4BLP1/WR",
+     "descricao": "[SW]HS40 LV SKU, 4D, 3DXI, REALISTIC VUE",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-P015NSA/WR",
+     "descricao": "TRANSDUTOR SETORIAL PA1-5A",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-US4BCP0/WR",
+     "descricao": "[HW/SW]HS40 CV SKU,ECG,CARDIAC MEAS",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "HS40": {
+   "EX": [
+    {
+     "codigo": "USS-SHS4NF4GBR",
+     "descricao": "HS40 V1.06 4P CW BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-C028N7B/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+     "nota": "192e"
+    },
+    {
+     "codigo": "USP-GN49N0C/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EVN4-9",
+     "nota": "148 graus / 128e"
+    },
+    {
+     "codigo": "USP-L05CN5B/WR",
+     "descricao": "TRANSDUTOR LINEAR  L5-12/50",
+     "nota": "50 mm / 128e"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-VN48N0B/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO VN4-8",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-US4BLP1/WR",
+     "descricao": "[SW]HS40 LV SKU, 4D, 3DXI, REALISTIC VUE",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-P015NSA/WR",
+     "descricao": "TRANSDUTOR SETORIAL PA1-5A",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-US4BCP0/WR",
+     "descricao": "[HW/SW]HS40 CV SKU,ECG,CARDIAC MEAS",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "Q10 T.Ball SWI": {
+   "EX": [
+    {
+     "codigo": "USS-Q1N0FCA1BR",
+     "descricao": "EVO Q10 CW BALL 3D WF/BT SWI 1P V1.00",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-CF17N6A/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA1-7SD",
+     "nota": "S-Vue / Shearwave"
+    },
+    {
+     "codigo": "USP-L03GN4B/WR",
+     "descricao": "TRANSDUTOR LINEAR LA3-16AD",
+     "nota": "40mm / 192e"
+    },
+    {
+     "codigo": "USP-EK2BN1B/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AVE",
+     "nota": "180 graus / 128e ( Base Curva - Incompatível com MV-Flow)"
+    },
+    {
+     "codigo": "USO-EQ1BA00/WR",
+     "descricao": "BOLSA MATERIAL TEXTIL COM COMPARTIMENTOS",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-CQ1CN00/WR",
+     "descricao": "H/W Carro Suporte Q10",
+     "nota": "Aquecedor de Gel somente no Equipamento"
+    },
+    {
+     "codigo": "USO-UQ13P00/WR",
+     "descricao": "H/W Conector Triplo",
+     "nota": "PSA 3P"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-VN18NSC/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMÉTRICO CV1-8AE",
+     "nota": "S-Vue 128e (Incompatível com MV-Flow)"
+    },
+    {
+     "codigo": "USO-UQ1BLP0/WR",
+     "descricao": "[SW] Q10 LV KIT BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UQ1XS00/WR",
+     "descricao": "S/W XI STIC",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-PN15N0A/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5AED",
+     "nota": "Exclusivo V4 e Q10"
+    },
+    {
+     "codigo": "USO-UQ1BCP0/WR",
+     "descricao": "[HW/SW] Q10 CV KIT BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UQ1HAA0/KR",
+     "descricao": "S/W HeartAssist for Adult",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "Q10 T.Pad": {
+   "EX": [
+    {
+     "codigo": "USS-Q1N0FDB1BR",
+     "descricao": "EVO Q10 CW PAD 3D WF/BT NO-SWI v1.00",
+     "nota": "Sistema sem SWE"
+    },
+    {
+     "codigo": "USP-CF17N6A/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA1-7SD",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USP-L03GN4B/WR",
+     "descricao": "TRANSDUTOR LINEAR LA3-16AD",
+     "nota": "40mm / 192e"
+    },
+    {
+     "codigo": "USP-EK2BN1B/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AVE",
+     "nota": "180 graus / 128e ( Base Curva - Incompatível com MV-Flow)"
+    },
+    {
+     "codigo": "USO-EQ1BA00/WR",
+     "descricao": "BOLSA MATERIAL TEXTIL COM COMPARTIMENTOS",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-CQ1CN00/WR",
+     "descricao": "H/W Carro Suporte Q10",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UQ13P00/WR",
+     "descricao": "H/W Conector Triplo",
+     "nota": "PSA 3P"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-VN18NSC/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMÉTRICO CV1-8AE",
+     "nota": "S-Vue 128e (Incompatível com MV-Flow)"
+    },
+    {
+     "codigo": "USO-UQ1BLP0/WR",
+     "descricao": "[SW] Q10 LV KIT BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UQ1XS00/WR",
+     "descricao": "S/W XI STIC",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-PN15N0A/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5AED",
+     "nota": "Exclusivo V4 e Q10"
+    },
+    {
+     "codigo": "USO-UQ1BCP0/WR",
+     "descricao": "[HW/SW] Q10 CV KIT BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UQ1HAA0/KR",
+     "descricao": "S/W HeartAssist for Adult",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "HM70 EVO PREMIUM": {
+   "EX": [
+    {
+     "codigo": "USS-SM7ENF1DBR",
+     "descricao": "HM70 EVO V1.03 3D/4D, CW",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-C028N7B/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+     "nota": "192e"
+    },
+    {
+     "codigo": "USP-GN49N0C/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EVN4-9",
+     "nota": "148 graus / 128e"
+    },
+    {
+     "codigo": "USP-L03GN4B/WR",
+     "descricao": "TRANSDUTOR LINEAR LA3-16AD",
+     "nota": "40 mm / 192e"
+    },
+    {
+     "codigo": "USO-EM7BA00/WR",
+     "descricao": "BOLSA MATERIAL TEXTIL COM COMPARTIMENTOS",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-CM7CN30/BR",
+     "descricao": "CARRO SUPORTE UGEO HM70 EVO 3P CART OPT EXP",
+     "nota": "3 Portas / Ajuste de altura"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-VN48N0B/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO VN4-8",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UM73D00/WR",
+     "descricao": "S/W 3DXI",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UM7RV00/WR",
+     "descricao": "S/W Realistic Vue(Lite)",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-P015NSA/WR",
+     "descricao": "TRANSDUTOR SETORIAL PA1-5A",
+     "nota": "S-Vue (Requer 1.01)"
+    },
+    {
+     "codigo": "USO-UM7CA00/WR",
+     "descricao": "S/W Cardiac Measurement",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UM7EA00/WR",
+     "descricao": "H/W ECG Module (American Standard)",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "HM70 EVO STD": {
+   "EX": [
+    {
+     "codigo": "USS-SM7ENF1DBR",
+     "descricao": "HM70 EVO V1.03 3D/4D, CW",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-C028N7B/WR",
+     "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+     "nota": "192e"
+    },
+    {
+     "codigo": "USP-GN49N0C/WR",
+     "descricao": "TRANSDUTOR ENDOCAVITARIO EVN4-9",
+     "nota": "148 graus / 128e"
+    },
+    {
+     "codigo": "USP-L05CN4A/WR",
+     "descricao": "TRANSDUTOR LINEAR LN5-12",
+     "nota": "40 mm / 128e"
+    },
+    {
+     "codigo": "USO-EM7BA00/WR",
+     "descricao": "BOLSA MATERIAL TEXTIL COM COMPARTIMENTOS",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-CM7CN30/BR",
+     "descricao": "CARRO SUPORTE UGEO HM70 EVO 3P CART OPT EXP",
+     "nota": "3 Portas / Ajuste de altura"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-VN48N0B/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO VN4-8",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UM73D00/WR",
+     "descricao": "S/W 3DXI",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UM7RV00/WR",
+     "descricao": "S/W Realistic Vue(Lite)",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-P015NSA/WR",
+     "descricao": "TRANSDUTOR SETORIAL PA1-5A",
+     "nota": "S-Vue (Requer 1.01)"
+    },
+    {
+     "codigo": "USO-UM7CA00/WR",
+     "descricao": "S/W Cardiac Measurement",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UM7EA00/WR",
+     "descricao": "H/W ECG Module (American Standard)",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  },
+  "V8 Echo": {
+   "EX": [
+    {
+     "codigo": "USS-V8NGFBT4BR",
+     "descricao": "V8 4P CW Keyboard V1.06 BR",
+     "nota": "Configuração com Battery Assist"
+    },
+    {
+     "codigo": "USO-EVSCVK0/WR",
+     "descricao": "H/W Personalização CV",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-P015FSB/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-UV8BCP0/WR",
+     "descricao": "[HW/SW] V8 CV KIT BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UV8SRR0/WR",
+     "descricao": "S/W Strain+ RV (Ventrículo Direito)",
+     "nota": "Requer Versão 1.06 ou superior"
+    },
+    {
+     "codigo": "USO-UV8SRL0/WR",
+     "descricao": "S/W Strain+ LA (Atrío Esquerdo)",
+     "nota": "Requer Versão 1.06 ou superior"
+    },
+    {
+     "codigo": "USO-UV8CS0U/WR",
+     "descricao": "S/W CEUS+",
+     "nota": ""
+    }
+   ],
+   "LV": [],
+   "CV": [],
+   "OPCIONAL": []
+  },
+  "V7 Echo": {
+   "EX": [
+    {
+     "codigo": "USS-V7NGFMT4BR",
+     "descricao": "V7 4P CW Keyboard V1.06 BR",
+     "nota": "Configuração com Battery Assist (Não inclui MV-Flow & LumiFlow)"
+    },
+    {
+     "codigo": "USO-EVSCVK0/WR",
+     "descricao": "H/W Personalização CV",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-PF15FSB/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A PE",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-UV7BCP0/WR",
+     "descricao": "[HW/SW] V7 CV KIT BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UC7SRL0/WR",
+     "descricao": "S/W Strain+ LA",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UC7SRR0/WR",
+     "descricao": "S/W Strain+ RV",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UV7LF00/WR",
+     "descricao": "S/W LumiFlow",
+     "nota": ""
+    }
+   ],
+   "LV": [],
+   "CV": [],
+   "OPCIONAL": []
+  },
+  "V6 Echo": {
+   "EX": [
+    {
+     "codigo": "USS-V6NGFBT4BR",
+     "descricao": "V6 4P CW KBD V1.06 BR",
+     "nota": "Configuração com Battery Assist (Não inclui MV-Flow & LumiFlow)"
+    },
+    {
+     "codigo": "USO-EVSCVK0/WR",
+     "descricao": "H/W Personalização CV",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-PF15FSB/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A PE",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-UV6BCP0/WR",
+     "descricao": "[HW/SW] V6 CV KIT BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UC6SRL0/WR",
+     "descricao": "S/W Strain+ LA",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UV6LF00/WR",
+     "descricao": "S/W LumiFlow",
+     "nota": ""
+    }
+   ],
+   "LV": [],
+   "CV": [],
+   "OPCIONAL": []
+  },
+  "V5 Echo": {
+   "EX": [
+    {
+     "codigo": "USS-V5NBF0B4BR",
+     "descricao": "V5 4P CW KBD V1.00 BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-EVSCVK0/WR",
+     "descricao": "H/W Personalização CV",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-PF15N0A/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5AE",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UV5BCP0/WR",
+     "descricao": "[HW/SW] V5 CV KIT BRA",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UV5HAA0/WR",
+     "descricao": "S/W Heartassist (For Adult)",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UV5LF00/WR",
+     "descricao": "S/W LumiFlow",
+     "nota": ""
+    }
+   ],
+   "LV": [],
+   "CV": [],
+   "OPCIONAL": []
+  },
+  "V4 Echo": {
+   "EX": [
+    {
+     "codigo": "USS-V4NKF0E4BR",
+     "descricao": "V4 4P 3D KBD CW V2.00",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-PN15N0A/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5AED",
+     "nota": "Exclusivo V4 e Q10"
+    },
+    {
+     "codigo": "USO-UV4BCP0/WR",
+     "descricao": "[HW/SW] V4 CV KIT BR",
+     "nota": ""
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-VN18NSC/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMÉTRICO CV1-8AE",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UV4BLP0/WR",
+     "descricao": "[SW] V4 LV KIT BR",
+     "nota": ""
+    }
+   ],
+   "CV": [],
+   "OPCIONAL": []
+  },
+  "Q10 T.Pad Echo": {
+   "EX": [
+    {
+     "codigo": "USS-Q1N0FDB1BR",
+     "descricao": "EVO Q10 CW PAD 3D WF/BT NO-SWI v1.00",
+     "nota": "Sistema sem SWE"
+    },
+    {
+     "codigo": "USP-PN15N0A/WR",
+     "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5AED",
+     "nota": "S-Vue"
+    },
+    {
+     "codigo": "USO-UQ1BCP0/WR",
+     "descricao": "[HW/SW] Q10 CV KIT BR",
+     "nota": "40mm / 192e"
+    },
+    {
+     "codigo": "USO-UQ1HAA0/KR",
+     "descricao": "S/W HeartAssist for Adult",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-EQ1BA00/WR",
+     "descricao": "BOLSA MATERIAL TEXTIL COM COMPARTIMENTOS",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-CQ1CN00/WR",
+     "descricao": "H/W Carro Suporte Q10",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UQ13P00/WR",
+     "descricao": "H/W Conector Triplo",
+     "nota": "PSA 3P"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-VN18NSC/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMÉTRICO CV1-8AE",
+     "nota": "S-Vue 128e (Incompatível com MV-Flow)"
+    },
+    {
+     "codigo": "USO-UQ1BLP0/WR",
+     "descricao": "[SW] Q10 LV KIT BR",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UQ1XS00/WR",
+     "descricao": "S/W XI STIC",
+     "nota": ""
+    }
+   ],
+   "CV": [],
+   "OPCIONAL": []
+  },
+  "HM70 EVO Echo": {
+   "EX": [
+    {
+     "codigo": "USS-SM7ENF1DBR",
+     "descricao": "HM70 EVO V1.03 3D/4D, CW",
+     "nota": ""
+    },
+    {
+     "codigo": "USP-P015NSA/WR",
+     "descricao": "TRANSDUTOR SETORIAL PA1-5A",
+     "nota": "S-Vue (Requer 1.01)"
+    },
+    {
+     "codigo": "USO-UM7CA00/WR",
+     "descricao": "S/W Cardiac Measurement",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UM7EA00/WR",
+     "descricao": "H/W ECG Module (American Standard)",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-EM7BA00/WR",
+     "descricao": "BOLSA MATERIAL TEXTIL COM COMPARTIMENTOS",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-CM7CN30/BR",
+     "descricao": "CARRO SUPORTE UGEO HM70 EVO 3P CART OPT EXP",
+     "nota": "3 Portas / Ajuste de altura"
+    }
+   ],
+   "LV": [
+    {
+     "codigo": "USP-VN48N0B/WR",
+     "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO VN4-8",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UM73D00/WR",
+     "descricao": "S/W 3DXI",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UM7RV00/WR",
+     "descricao": "S/W Realistic Vue(Lite)",
+     "nota": ""
+    }
+   ],
+   "CV": [
+    {
+     "codigo": "USP-P015NSA/WR",
+     "descricao": "TRANSDUTOR SETORIAL PA1-5A",
+     "nota": "S-Vue (Requer 1.01)"
+    },
+    {
+     "codigo": "USO-UM7CA00/WR",
+     "descricao": "S/W Cardiac Measurement",
+     "nota": ""
+    },
+    {
+     "codigo": "USO-UM7EA00/WR",
+     "descricao": "H/W ECG Module (American Standard)",
+     "nota": ""
+    }
+   ],
+   "OPCIONAL": []
+  }
+ },
+ "listas": {
+  "meio": [
+   "Visita",
+   "Site",
+   "Evento",
+   "Escola",
+   "Contato",
+   "Demo"
+  ],
+  "especialidade": [
+   "Radiologia",
+   "Cardiologia",
+   "Imagem Geral",
+   "Ginecologia",
+   "Obstetrícia",
+   "Ortopedia",
+   "Vascular",
+   "Anestesia",
+   "Veterinária",
+   "Cardio Dedicado (Echo2D)",
+   "Dermatologia",
+   "Gastroenterologia",
+   "Hepatologia",
+   "Músculo Esquelético"
+  ],
+  "local": [
+   "Hospital Particular",
+   "Clínica Particular",
+   "Hospital Público",
+   "Clínica Pública",
+   "Outros"
+  ],
+  "formaPagamento": [
+   "ANTECIPADO",
+   "ANTECIPADO + DLL",
+   "100% DLL",
+   "ANTECIPADO + UNICRED",
+   "100% UNICRED",
+   "ANTECIPADO + SANTANDER",
+   "100% PLATAFORMA SANTANDER",
+   "ANTECIPADO + BB",
+   "100% BANCO DO BRASIL",
+   "ANTECIPADO + BRADESCO",
+   "100% BRADESCO",
+   "ANTECIPADO + BNB",
+   "100% BNB",
+   "100% BANCO PROPRIO",
+   "OUTROS",
+   "CREDITO SAMSUNG"
+  ],
+  "contribuinte": [
+   "Sim",
+   "Não",
+   "Pessoa Física"
+  ],
+  "opcional": [
+   "SIM",
+   "NÃO",
+   "FUSION"
+  ],
+  "garantia": [
+   "GARANTIA 5 ANOS",
+   "GARANTIA 4 ANOS",
+   "GARANTIA 3 ANOS",
+   "GARANTIA 2 ANOS",
+   "GARANTIA 1 ANO"
+  ]
+ }
+}

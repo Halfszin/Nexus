@@ -25,3 +25,34 @@ contextBridge.exposeInMainWorld('nexus', {
   onStatus: cb => ipcRenderer.on('status', (_, s) => cb(s)),
   onReset: cb => ipcRenderer.on('reset', () => cb())
 });
+
+// TARGET (validar pedido, empréstimos, novo pedido): roda num quadro dentro do painel e usa os canais "target:"
+const call = canal => (...args) => ipcRenderer.invoke('target:' + canal, ...args);
+contextBridge.exposeInMainWorld('target', {
+  cep: call('cep'),
+  lerEmprestimos: call('emprestimos:ler'),
+  gravarEmprestimos: call('emprestimos:gravar'),
+  excluirEmprestimo: call('emprestimos:excluir'),
+  escolherPasta: call('pasta:escolher'),
+  usarPasta: call('pasta:usar'),
+  guardarNF: call('nf:guardar'),
+  abrirNF: call('nf:abrir'),
+  apagarNF: call('nf:apagar'),
+  ajustes: call('ajustes:ler'),
+  salvarAjustes: call('ajustes:gravar'),
+  ocr: call('ocr'),
+  escolherPlanilha: call('planilha:escolher'),
+  guardarPlanilha: call('planilha:guardar'),
+  lerDados: call('dados:ler'),
+  gravarDados: call('dados:gravar'),
+  salvarRascunho: call('rascunho:salvar'),
+  abrirRascunho: call('rascunho:abrir'),
+  gerar: call('gerar'),
+  abrir: call('abrir'),
+  confirmar: call('confirmar'),
+  avisar: call('avisar'),
+  // a atualização é a do Nexus (botão "Reiniciar e atualizar" na barra lateral)
+  versao: () => ipcRenderer.invoke('status').then(s => s.versao),
+  atualizarAgora: () => ipcRenderer.invoke('app:atualizar'),
+  aoAtualizar: () => {}
+});

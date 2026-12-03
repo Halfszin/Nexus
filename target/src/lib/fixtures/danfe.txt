@@ -1,0 +1,21 @@
+RECEBEMOS DE EMPRESA EMITENTE LTDA OS PRODUTOS CONSTANTES DA NOTA FISCAL INDICADA AO LADO          NF-e
+                                                                                          Nº 000.012.345
+DATA DE RECEBIMENTO          IDENTIFICAÇÃO E ASSINATURA DO RECEBEDOR                      SÉRIE 001
+                                    DANFE                             CHAVE DE ACESSO
+EMPRESA EMITENTE LTDA               DOCUMENTO AUXILIAR DA             3526 1111 2223 3300 0181 5500 1000 0123 4510 0001 2342
+                                    NOTA FISCAL ELETRÔNICA
+NATUREZA DA OPERAÇÃO                                        PROTOCOLO DE AUTORIZAÇÃO DE USO
+REMESSA EM COMODATO                                         135260000000000 - 02/11/2026 10:22:11
+DESTINATÁRIO / REMETENTE
+NOME / RAZÃO SOCIAL                                   CNPJ / CPF               DATA DA EMISSÃO
+CLINICA EXEMPLO LTDA                                  11.222.333/0001-81       03/11/2026
+ENDEREÇO                           BAIRRO / DISTRITO       CEP          DATA DA SAÍDA/ENTRADA
+AV PAULISTA, 1000                  BELA VISTA              01310-100    04/11/2026
+MUNICÍPIO                          FONE / FAX              UF    INSCRIÇÃO ESTADUAL    HORA DA SAÍDA
+SÃO PAULO                          1133334444              SP    ISENTO                10:30:00
+CÁLCULO DO IMPOSTO
+BASE DE CÁLCULO DO ICMS   VALOR DO ICMS   VALOR TOTAL DOS PRODUTOS   VALOR DO FRETE   VALOR TOTAL DA NOTA
+0,00                      0,00            350.000,00                 0,00             350.000,00
+DADOS DOS PRODUTOS / SERVIÇOS
+CÓDIGO PRODUTO   DESCRIÇÃO DO PRODUTO / SERVIÇO      NCM/SH     CST   CFOP   UN   QUANT
+USS-V4NKF0E4BR   APARELHO DE ULTRASSOM V4 SN 12345   90181210   000   5908   UN   1,0000

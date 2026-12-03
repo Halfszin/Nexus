@@ -43,9 +43,11 @@ function toast(msg) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => el.classList.remove('visivel'), 2600);
 }
-function irPara(tela) {
-  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('ativo', b.dataset.tela === tela));
+function irPara(tela, paginaTarget) {
+  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('ativo',
+    tela === 'target' ? b.dataset.target === paginaTarget : b.dataset.tela === tela));
   document.querySelectorAll('.tela').forEach(s => s.classList.toggle('ativa', s.id === 'tela-' + tela));
+  document.querySelector('main').classList.toggle('sem-margem', tela === 'target');
   if (tela === 'backups') carregarBackups();
   if (tela === 'agenda') checarChaveAgenda();
 }
@@ -366,12 +368,26 @@ $('btnApagarChave').addEventListener('click', async () => {
   toast('Chave removida');
 });
 
+// ---------- pedidos e empréstimos (TARGET, no quadro): ele avisa a página aberta e o que mostrar no menu
+window.addEventListener('message', ev => {
+  const d = ev.data;
+  if (ev.source !== $('quadroTarget').contentWindow || d?.tipo !== 'target') return;
+  $('navNovoPedido').hidden = !d.criarPedidos;
+  $('seloEmprestimos').hidden = !d.emAberto;
+  $('seloEmprestimos').textContent = d.emAberto || '';
+  if ($('tela-target').classList.contains('ativa')) irPara('target', d.pagina);
+});
+
 // ---------- ligações
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button, input[type="checkbox"]');
   if (!t) return;
 
   if (t.dataset.tela) irPara(t.dataset.tela);
+  if (t.dataset.target) {
+    $('quadroTarget').src = '../target/dist/index.html?embutido#/' + t.dataset.target;   // só troca a página (sem recarregar)
+    irPara('target', t.dataset.target);
+  }
   if (t.dataset.ir) irPara(t.dataset.ir);
   if (t.dataset.abrir) {
     const r = await api.abrir(t.dataset.abrir);

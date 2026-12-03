@@ -1,0 +1,3927 @@
+{
+ "versao": "10.26",
+ "modelos": {
+  "Z20": [
+   {
+    "codigo": "USS-HZ2NBF04BR",
+    "descricao": "HERA Z20 V1.03",
+    "nota": "",
+    "secao": "HERA Z20"
+   },
+   {
+    "codigo": "USP-C017F6A/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA1-7S",
+    "nota": "S-Vue",
+    "secao": "HERA Z20"
+   },
+   {
+    "codigo": "USP-C03AF5C/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA3-10A",
+    "nota": "S-Vue / OB 1Tri & pediatria",
+    "secao": "HERA Z20"
+   },
+   {
+    "codigo": "USP-V01AFBA/WR",
+    "descricao": "TRANSDUTOR CONVEXO MATRICIAL CMV1-10",
+    "nota": "S-Vue",
+    "secao": "HERA Z20"
+   },
+   {
+    "codigo": "USP-L02EF5B/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-14A",
+    "nota": "S-Vue / 50 mm / 256e (Requer Versão 1.01)",
+    "secao": "HERA Z20"
+   },
+   {
+    "codigo": "USP-VF2CF1A/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-12 (120°)",
+    "nota": "S-Vue / 210 graus / 192e",
+    "secao": "HERA Z20"
+   },
+   {
+    "codigo": "USO-UZ25P00/WR",
+    "descricao": "S/W 5D Premium OB Pkg 5D [CNS+ + 5D Heart Color with Dongle + 5D LimbVol. + 5D NT]",
+    "nota": "5D Package",
+    "secao": "HERA Z20"
+   },
+   {
+    "codigo": "USP-C02DFSA/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA2-13M",
+    "nota": "S-Vue / 192e (Requer Versão 1.01)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-EN2BF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AV (Base Curva)",
+    "nota": "179 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-E02BFAA/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO miniER7",
+    "nota": "128e / 180 graus (Requer Versão 1.01)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L02IFXA/WR",
+    "descricao": "TRANSDUTOR MATRICIAL LM2-18",
+    "nota": "S-Vue / 50 mm / 1008e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L029FSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9S",
+    "nota": "S-Vue / 44 mm/ Vascular (Requer Versão 1.01)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF3MF2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK / 25.5mm / 192e (Requer Versão 1.01)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03MF2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermato / MSK / Botinha / 25.5mm / 192e (Requer Versão 1.01)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P015FSB/WR",
+    "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A",
+    "nota": "S-Vue (Requer Versão 1.01)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P029FSA/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA2-9S",
+    "nota": "S-Vue (Requer Versão 1.02)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-UZ2FV00/WR",
+    "descricao": "S/W FibroidVue",
+    "nota": "IA - Mapeamento volumétrico de miomas",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2PL00/WR",
+    "descricao": "S/W PelvicAssist",
+    "nota": "IA - Avaliação volumétrica do assoalho pélvico",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ22F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "Reprodução Humana",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ25L00/WR",
+    "descricao": "S/W 5D LB",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2CS00/WR",
+    "descricao": "S/W CEUS+",
+    "nota": "Contraste: abdomen, mama, carótidas, LVO e HyCosy",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2LA00/WR",
+    "descricao": "S/W LaborAssist",
+    "nota": "IA - Assistente de progressão do parto",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2NT00/WR",
+    "descricao": "S/W NerveTrack",
+    "nota": "IA - Detecção de nervos periféricos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2BA00/WR",
+    "descricao": "S/W Live BreastAssist",
+    "nota": "IA - Detecção de lesões mamárias",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2IB00/WR",
+    "descricao": "S/W S-Detect for Breast",
+    "nota": "IA - Classificação de lesões mamárias (BIRADS)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2IT00/WR",
+    "descricao": "S/W S-Detect for Thyroid",
+    "nota": "IA - Classificação de lesões tireoidinas",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2ER00/WR",
+    "descricao": "S/W EzHRI",
+    "nota": "IA - Índice Hepato-renal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2QU00/WR",
+    "descricao": "S/W QUS",
+    "nota": "Quantificação de Gordura (TAI, TSI)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ22P00/WR",
+    "descricao": "S/W S-Shearwave Imaging",
+    "nota": "Elastografia Shearwave 2D Imaging (CA1-7S e LM2-18)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2HAA0/WR",
+    "descricao": "S/W HeartAssist for Adult",
+    "nota": "IA - Automatização de cálculos cardíacos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2SR00/WR",
+    "descricao": "S/W Strain+",
+    "nota": "Cardiologia (Ventrículo esquerdo)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2SRL0/WR",
+    "descricao": "S/W Strain+ LA",
+    "nota": "Cardiologia (Atrio esquerdo)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2SRR0/WR",
+    "descricao": "S/W Strain+ RV",
+    "nota": "Cardiologia (Ventriculo Direito)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2SO00/WR",
+    "descricao": "S/W StressEcho",
+    "nota": "Cardiologia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2AE00/WR",
+    "descricao": "S/W AutoEF",
+    "nota": "Cardiologia - Fração de ejeção automática",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UZ2EA02/WR",
+    "descricao": "H/W ECG Module - AHA",
+    "nota": "Mandatório para Strain",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UC8EAC0/WR",
+    "descricao": "H/W Pediatric ECG-AHA Cable Only",
+    "nota": "ECG pediátrico (somente cabo - sem o módulo)",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH7FS00/WR",
+    "descricao": "H/W Pedal [Foot Switch]",
+    "nota": "Pedal",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UZ2EH00/WR",
+    "descricao": "EC Probe holder",
+    "nota": "Suporte de sonda endocavitária",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "HERA W10 Elite": [
+   {
+    "codigo": "USS-SHRW1G4EBR",
+    "descricao": "HERA W10 V1.04 4P BR",
+    "nota": "",
+    "secao": "HERA W10 Elite"
+   },
+   {
+    "codigo": "USO-UW1EU00/WR",
+    "descricao": "Monitor OLED de 27 polegadas",
+    "nota": "Deve ser solcitado ativação do S/W por serviços (HQ)",
+    "secao": "HERA W10 Elite"
+   },
+   {
+    "codigo": "USP-C017FSE/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA1-7A",
+    "nota": "S-Vue",
+    "secao": "HERA W10 Elite"
+   },
+   {
+    "codigo": "USP-C03AF5C/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA3-10A",
+    "nota": "S-Vue / OB 1Tri & pediatria",
+    "secao": "HERA W10 Elite"
+   },
+   {
+    "codigo": "USP-V018FSE/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO CV1-8A",
+    "nota": "S-Vue",
+    "secao": "HERA W10 Elite"
+   },
+   {
+    "codigo": "USP-L02EF5B/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-14A",
+    "nota": "S-Vue / 50 mm / 256e",
+    "secao": "HERA W10 Elite"
+   },
+   {
+    "codigo": "USP-VF2CF1A/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-12 (120°)",
+    "nota": "S-Vue / (Substitui a EV2-10A)",
+    "secao": "HERA W10 Elite"
+   },
+   {
+    "codigo": "USO-UW15P00/WR",
+    "descricao": "S/W 5D Premium OB Pkg 5D [CNS+ + 5D Heart Color with Dongle + 5D LimbVol. + 5D NT]",
+    "nota": "5D Package",
+    "secao": "HERA W10 Elite"
+   },
+   {
+    "codigo": "USP-EN2BF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AV (Base Curva)",
+    "nota": "150 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-V02AF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A",
+    "nota": "179 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P015FSB/WR",
+    "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A",
+    "nota": "S-Vue (Requer CW Function)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P04CF0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL NEONATAL PA4-12B",
+    "nota": "(Requer CW Function)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-PF38F0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA3-8B",
+    "nota": "(Requer CW Function)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-UW15L00/WR",
+    "descricao": "S/W 5D LB",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UW1CS00/WR",
+    "descricao": "S/W CEUS+",
+    "nota": "Reprodução Humana - HyCosy",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UW1IA00/WR",
+    "descricao": "S/W IOTA-ADNEX",
+    "nota": "GYN - Classif. tumores ovarianos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UW1SL00/WR",
+    "descricao": "S/W Slice A",
+    "nota": "Composição paralela de imagens (Requer CV1-8A)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UW12M00/WR",
+    "descricao": "S/W MPI+",
+    "nota": "Cardio fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UW1VA00/WR",
+    "descricao": "S/W ViewAssist",
+    "nota": "Inteligência Artificial (AI) para biometria fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UW1IB00/WR",
+    "descricao": "S/W S-Detect for Breast",
+    "nota": "IA: Classificação de lesões mamárias (BIRADS)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UW1IT00/WR",
+    "descricao": "S/W S-Detect for Thyroid",
+    "nota": "IA: Classificação de lesões tireoidinas",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UW1HA00/WR",
+    "descricao": "S/W W10 HeartAssist",
+    "nota": "Inteligência Artificial (AI) - Pacote Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UW1CW00/WR",
+    "descricao": "S/W CW Function",
+    "nota": "Cardio - Pré-requisito para vender cardiologia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UW9EA00/WR",
+    "descricao": "H/W ECG Module",
+    "nota": "Cardio",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH7FS00/WR",
+    "descricao": "H/W Pedal [Foot Switch]",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "R20": [
+   {
+    "codigo": "USS-R20NB004BR",
+    "descricao": "R20 27\" OLED Monitor, KBD, v1.03",
+    "nota": "",
+    "secao": "R20"
+   },
+   {
+    "codigo": "USP-C017F6A/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA1-7S",
+    "nota": "S-Vue / Shearwave",
+    "secao": "R20"
+   },
+   {
+    "codigo": "USP-L02EF5B/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-14A",
+    "nota": "S-Vue / 50 mm / 256e / Shearwave",
+    "secao": "R20"
+   },
+   {
+    "codigo": "USP-EN2BF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AV (Base Curva)",
+    "nota": "",
+    "secao": "R20"
+   },
+   {
+    "codigo": "USP-L029FSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9S",
+    "nota": "S-Vue / 44 mm/ Vascular",
+    "secao": "R20"
+   },
+   {
+    "codigo": "USP-V018FSE/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO CV1-8A",
+    "nota": "S-Vue",
+    "secao": "R20 LV KIT"
+   },
+   {
+    "codigo": "USO-UR2BLP0/WR",
+    "descricao": "[SW] R20 LV KIT BR",
+    "nota": "",
+    "secao": "R20 LV KIT"
+   },
+   {
+    "codigo": "USP-P015FSB/WR",
+    "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A",
+    "nota": "S-Vue",
+    "secao": "R20 CV KIT"
+   },
+   {
+    "codigo": "USO-UR2BCP0/WR",
+    "descricao": "[HW/SW] R20 CV KIT BR",
+    "nota": "",
+    "secao": "R20 CV KIT"
+   },
+   {
+    "codigo": "USP-C03AF5C/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA3-10A",
+    "nota": "S-Vue",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-C02DFSA/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA2-13M",
+    "nota": "S-Vue",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-VF2CF1A/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-12 (120°)",
+    "nota": "S-Vue / 210 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-E02BFAA/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO miniER7",
+    "nota": "128e / 180 graus (Requer Versão 2.06)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF3MF2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03MF2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermato / MSK / Botinha / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L02IFXA/WR",
+    "descricao": "TRANSDUTOR MATRICIAL LM2-18",
+    "nota": "S-Vue / 50 mm / 1008e / Shearwave",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P029FSA/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA2-9S",
+    "nota": "S-Vue",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-UR2GP00/WR",
+    "descricao": "S/W Advanced GYN Report PKG",
+    "nota": "IDEA, IETA, MUSA e Enzian",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR2IA00/WR",
+    "descricao": "S/W IOTA-ADNEX",
+    "nota": "GYN - Classif. tumores ovarianos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR2IPP0/WR",
+    "descricao": "S/W IOTA Pkg.",
+    "nota": "GYN - Classif. tumores ovarianos (IOTA-ADNEX + IOTA-SRrisk)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR2UA00/WR",
+    "descricao": "S/W UterineAssist",
+    "nota": "IA - Medidas uterinas - GYN",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR22F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "Gyn: Contagem de folículos 2D (Reprodução humana)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR2EX00/WR",
+    "descricao": "S/W E-Cervix",
+    "nota": "Elastografia de colo",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR2LA00/WR",
+    "descricao": "S/W LaborAssist",
+    "nota": "IA - Assistente de progressão do parto",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR2VA00/WR",
+    "descricao": "S/W ViewAssist",
+    "nota": "IA para biometria fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR22M00/WR",
+    "descricao": "S/W MPI+",
+    "nota": "Cardio fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR2SL00/WR",
+    "descricao": "S/W Slice A",
+    "nota": "Composição paralela de imagens (Requer CV1-8A)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR25N00/WR",
+    "descricao": "S/W 5D NT",
+    "nota": "OB: Medida da TN em 3D",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR25BP0/WR",
+    "descricao": "S/W 5D CNS+",
+    "nota": "OB: Neurossonografia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR25L00/WR",
+    "descricao": "S/W 5D LB",
+    "nota": "OB: Volume ossos longos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR25V00/WR",
+    "descricao": "S/W 5D Limb Vol",
+    "nota": "OB: Volume dos membros",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR25F00/WR",
+    "descricao": "S/W 5D Follicle",
+    "nota": "Gyn: Contagem de folículos 3D (Reprodução humana)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR25HP0/WR",
+    "descricao": "S/W 5D Heart Color",
+    "nota": "OB: IA Detecção planos do coração fetal 3D (Ativação por dongle)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR2SRL0/WR",
+    "descricao": "S/W Strain+ LA",
+    "nota": "Cardiologia (Atrio esquerdo)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR2SRR0/WR",
+    "descricao": "S/W Strain+ RV",
+    "nota": "Cardiologia (Ventriculo Direito)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UR22A00/WR",
+    "descricao": "S/W ArterialAnalysis",
+    "nota": "Vascular",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-EZ2RC00/WR",
+    "descricao": "H/W Rubber Chart (Side Bag)",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH7FS00/WR",
+    "descricao": "H/W Pedal [Foot Switch]",
+    "nota": "Pedal",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UC8EAC0/WR",
+    "descricao": "H/W Pediatric ECG-AHA Cable Only",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "RS85 Prestige": [
+   {
+    "codigo": "USS-SRS85G4TBR",
+    "descricao": "RS85 Prestige 2.09 BR",
+    "nota": "",
+    "secao": "RS85"
+   },
+   {
+    "codigo": "USP-L02EF5B/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-14A",
+    "nota": "S-Vue / 50 mm / 256e / Shearwave",
+    "secao": "RS85"
+   },
+   {
+    "codigo": "USP-L04IF3A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA4-18A",
+    "nota": "37 mm / 288e",
+    "secao": "RS85"
+   },
+   {
+    "codigo": "USP-C017F6A/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA1-7S",
+    "nota": "S-Vue / Shearwave",
+    "secao": "RS85"
+   },
+   {
+    "codigo": "USP-EF2BF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AR (Base Reta)",
+    "nota": "179 graus / 192e / Shearwave",
+    "secao": "RS85"
+   },
+   {
+    "codigo": "USP-V018FSE/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO CV1-8A",
+    "nota": "S-Vue",
+    "secao": "RS85 LV KIT"
+   },
+   {
+    "codigo": "USO-U8PBLP0/WR",
+    "descricao": "[SW] RS85 PRESTIGE LV KIT BR",
+    "nota": "",
+    "secao": "RS85 LV KIT"
+   },
+   {
+    "codigo": "USP-P015FSB/WR",
+    "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A",
+    "nota": "S-Vue",
+    "secao": "RS85 CV KIT"
+   },
+   {
+    "codigo": "USO-U8PBCP0/WR",
+    "descricao": "[HW/SW] RS85 PRESTIGE CV KIT BR",
+    "nota": "Requer visita técnica",
+    "secao": "RS85 CV KIT"
+   },
+   {
+    "codigo": "USO-U8P2T00/WR",
+    "descricao": "H/W Fusion & Track HW Pkg. (Field Installation)",
+    "nota": "Hardware, Braço e Sensor",
+    "secao": "RS85 FUSION KIT"
+   },
+   {
+    "codigo": "USO-V85SA00/WR",
+    "descricao": "H/W Additional Storage(512GB)_Field Upgrade",
+    "nota": "",
+    "secao": "RS85 FUSION KIT"
+   },
+   {
+    "codigo": "USO-U8PSF00/WR",
+    "descricao": "S/W S-Fusion",
+    "nota": "",
+    "secao": "RS85 FUSION KIT"
+   },
+   {
+    "codigo": "USO-U8PCR00/WR",
+    "descricao": "S/W Clear Track",
+    "nota": "",
+    "secao": "RS85 FUSION KIT"
+   },
+   {
+    "codigo": "USO-U8PVL00/WR",
+    "descricao": "S/W Virtual Track",
+    "nota": "",
+    "secao": "RS85 FUSION KIT"
+   },
+   {
+    "codigo": "USO-B0NK950/WR",
+    "descricao": "H/W Bracket para Transdutor CA1-7S",
+    "nota": "",
+    "secao": "RS85 FUSION KIT"
+   },
+   {
+    "codigo": "USO-B0K1000/WR",
+    "descricao": "H/W Bracket para Transdutor EA2-11AR",
+    "nota": "",
+    "secao": "RS85 FUSION KIT"
+   },
+   {
+    "codigo": "USP-C03AF5C/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA3-10A",
+    "nota": "S-Vue / OB 1Tri & pediatria",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-C04AF2A/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA4-10M",
+    "nota": "Transfontanela / Pediatria",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-V02AF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A",
+    "nota": "150 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-EN2BF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AV (Base Curva)",
+    "nota": "179 graus / 192e / Shearwave",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-E02BFAA/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO miniER7",
+    "nota": "128e / 180 graus (Requer Versão 2.06)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L029FSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9S",
+    "nota": "S-Vue / 44 mm/ Vascular (Requer Versão 2.05)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF3MF2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03MF2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermato / MSK / Botinha / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L02IFXA/WR",
+    "descricao": "TRANSDUTOR MATRICIAL LM2-18",
+    "nota": "S-Vue / 50 mm / 1008e / Shearwave (Requer Versão 2.06)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P04CF0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL NEONATAL PA4-12B",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-PF38F0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA3-8B",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M037FMB/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO MMPT3-7",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-U8PBT00/WR",
+    "descricao": "S/W Biometry Assist",
+    "nota": "Inteligência Artificial OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-U8PST00/WR",
+    "descricao": "S/W STIC",
+    "nota": "Cardio Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-U8PME00/WR",
+    "descricao": "S/W Mobile Export",
+    "nota": "Requer versão 2.07 + ADVR, roteador e adaptador USB RJ45",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-U8PBA00/WR",
+    "descricao": "S/W Live BreastAssist",
+    "nota": "Requer S-Detect Mama",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-U8PDU00/WR",
+    "descricao": "S/W DeepUSFF (RS85P)",
+    "nota": "Quantificação de gordura",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-U8PIB00/WR",
+    "descricao": "S/W S-Detect for Breast",
+    "nota": "IA: Classificação de lesões mamárias (BIRADS)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-U8PIT00/WR",
+    "descricao": "S/W S-Detect for Thyroid",
+    "nota": "IA: Classificação de lesões tireoidinas",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-U8PVBP0/WR",
+    "descricao": "S/W Live BreastAssist + S-Detect for Breast",
+    "nota": "IA - Classificação de lesões mamárias",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-U8PNT00/WR",
+    "descricao": "S/W NerveTrack",
+    "nota": "IA - Detecção de nervos periféricos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-U0NAU0U/WR",
+    "descricao": "H/W Dongle ADVR 2.0",
+    "nota": "Gravação em tempo real",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH7FS00/WR",
+    "descricao": "H/W Pedal [Foot Switch]",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "V8": [
+   {
+    "codigo": "USS-V8NHFBT4BR",
+    "descricao": "V8 4P CW Keyboard SWE V1.07 BR",
+    "nota": "",
+    "secao": "V8 EX"
+   },
+   {
+    "codigo": "USP-C017F6A/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA1-7S",
+    "nota": "S-Vue / Shearwave",
+    "secao": "V8 EX"
+   },
+   {
+    "codigo": "USP-EN2BF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AV (Base Curva)",
+    "nota": "192e / 210 graus",
+    "secao": "V8 EX"
+   },
+   {
+    "codigo": "USP-L02EF5B/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-14A",
+    "nota": "S-Vue / 50 mm / 256e / Shearwave",
+    "secao": "V8 EX"
+   },
+   {
+    "codigo": "USP-V018FSE/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO CV1-8A",
+    "nota": "S-Vue",
+    "secao": "V8 LV KIT"
+   },
+   {
+    "codigo": "USO-UV8BLP0/WR",
+    "descricao": "V8 LV KIT BR",
+    "nota": "",
+    "secao": "V8 LV KIT"
+   },
+   {
+    "codigo": "USP-P015FSB/WR",
+    "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A",
+    "nota": "S-Vue",
+    "secao": "V8 CV KIT"
+   },
+   {
+    "codigo": "USO-UV8BCP0/WR",
+    "descricao": "[HW/SW] V8 CV KIT BR",
+    "nota": "",
+    "secao": "V8 CV KIT"
+   },
+   {
+    "codigo": "USO-UV82T00/WR",
+    "descricao": "S/W Fusion Track Pkg.",
+    "nota": "",
+    "secao": "V8 FUSION KIT"
+   },
+   {
+    "codigo": "USO-UV8SF00/WR",
+    "descricao": "S/W S-Fusion",
+    "nota": "",
+    "secao": "V8 FUSION KIT"
+   },
+   {
+    "codigo": "USO-VV8SA00/WR",
+    "descricao": "H/W Expanded Storage (1TB SSD)",
+    "nota": "",
+    "secao": "V8 FUSION KIT"
+   },
+   {
+    "codigo": "USO-B0K1000/WR",
+    "descricao": "H/W Bracket para Transdutor EA2-11AR",
+    "nota": "",
+    "secao": "V8 FUSION KIT"
+   },
+   {
+    "codigo": "USO-B0NK950/WR",
+    "descricao": "H/W Bracket para Transdutor CA1-7S",
+    "nota": "",
+    "secao": "V8 FUSION KIT"
+   },
+   {
+    "codigo": "USP-C03AF5C/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA3-10A",
+    "nota": "S-Vue / OB 1Tri & pediatria",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-C04AF2A/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA4-10M",
+    "nota": "Transfontanela / Pediatria",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-EF2BF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AR (Base Reta)",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-V02AF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A",
+    "nota": "180 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-E02BFAA/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO miniER7",
+    "nota": "128e / 180 graus   (Requer Versão 1.03)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L029FSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9S",
+    "nota": "S-Vue / 44 mm/ Vascular (Requer Versão 1.03)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L04IF3A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA4-18A",
+    "nota": "37 mm / 288e / MSK / Dermato",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF3MF2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03MF2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermato / MSK / Botinha / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-PF38F0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA3-8B",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P04CF0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL NEONATAL PA4-12B",
+    "nota": "Requer Versão 1.03",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M037FMB/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO MMPT3-7",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M029FMA/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO TA2-9",
+    "nota": "Transesofágico Pediátrico",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-B02EF1A/WR",
+    "descricao": "TRANSDUTOR BIPLANAR BCL2-14",
+    "nota": "Biplanar (Biópsia transperineal)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-UV8OGP0/BR",
+    "descricao": "[SW] PKG IA V8 Ob/Gyn",
+    "nota": "Pacote Inteligência Artificial - OB/Gyn",
+    "secao": "PACOTE IA"
+   },
+   {
+    "codigo": "USO-UV8GEP2/BR",
+    "descricao": "[SW] PKG IA V8 Rad/GI",
+    "nota": "Pacote Inteligência Artificial - Rad/GI",
+    "secao": "PACOTE IA"
+   },
+   {
+    "codigo": "USO-UV82F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "Reprodução Humana",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV85BP0/WR",
+    "descricao": "S/W 5D CNS+",
+    "nota": "OB - Neurossonografia fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV85F00/WR",
+    "descricao": "S/W 5D Follicle",
+    "nota": "Fertilidade - Contagem de folículos (requer endo volumétrico)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV85HP0/WR",
+    "descricao": "S/W 5D Heart Color",
+    "nota": "Cardio Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV85L00/WR",
+    "descricao": "S/W 5D LB",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV85V00/WR",
+    "descricao": "S/W 5D Limb Vol.",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV85N00/WR",
+    "descricao": "S/W 5D NT",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8CS0U/WR",
+    "descricao": "S/W CEUS+",
+    "nota": "Contraste: abdomen, mama, carótidas, LVO e HyCosy",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8EX00/WR",
+    "descricao": "S/W E-Cervix",
+    "nota": "Elastografia de colo",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8HA00/WR",
+    "descricao": "S/W HeartAssist for Fetus",
+    "nota": "IA Coração Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8IA00/WR",
+    "descricao": "S/W IOTA-ADNEX",
+    "nota": "GYN - Classif. tumores ovarianos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8LA00/WR",
+    "descricao": "S/W LaborAssist",
+    "nota": "IA - Assistente de progressão do parto",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8ME00/WR",
+    "descricao": "S/W Mobile Export",
+    "nota": "",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV82M00/WR",
+    "descricao": "S/W MPI+",
+    "nota": "Cardio Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8UA00/WR",
+    "descricao": "S/W UterineAssist",
+    "nota": "IA - Medidas uterinas - GYN",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8VA00/WR",
+    "descricao": "S/W ViewAssist",
+    "nota": "Inteligência Artificial (AI) para biometria fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8ER00/WR",
+    "descricao": "S/W EzHRI",
+    "nota": "IA - Índice Hepato-renal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8QU00/WR",
+    "descricao": "S/W V8 QUS (TAI, TSI, USFF)",
+    "nota": "Quantificação de Gordura",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8NT00/WR",
+    "descricao": "S/W NerveTrack",
+    "nota": "IA - Detecção de nervos periféricos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8BA00/WR",
+    "descricao": "S/W Live BreastAssist",
+    "nota": "IA - Detecção de lesões mamárias",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8IB00/WR",
+    "descricao": "S/W S-Detect for Breast",
+    "nota": "IA: Classificação de lesões mamárias (BIRADS)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8IT00/WR",
+    "descricao": "S/W S-Detect for Thyroid",
+    "nota": "IA: Classificação de lesões tireoidinas",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8SRL0/WR",
+    "descricao": "S/W Strain+ LA",
+    "nota": "",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8SRR0/WR",
+    "descricao": "S/W Strain+ RV",
+    "nota": "",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV8CH00/WR",
+    "descricao": "H/W Battery Assist",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UC8EAC0/WR",
+    "descricao": "H/W Pediatric ECG-AHA Cable Only",
+    "nota": "ECG pediátrico (somente cabo - sem o módulo)",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-VV8SA00/WR",
+    "descricao": "H/W Expanded Storage (1TB SSD)",
+    "nota": "1TB SSD",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "V7": [
+   {
+    "codigo": "USS-V7NHFMT4BR",
+    "descricao": "V7 4P CW Keyboard SWE V1.07 BR",
+    "nota": "Não inclui MV-Flow & LumiFlow",
+    "secao": "V7 EX"
+   },
+   {
+    "codigo": "USP-CF17F6A/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA1-7SD",
+    "nota": "S-Vue / Shearwave",
+    "secao": "V7 EX"
+   },
+   {
+    "codigo": "USP-EH2BF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AVD",
+    "nota": "192e / 210 graus (Base Curva)",
+    "secao": "V7 EX"
+   },
+   {
+    "codigo": "USP-L02EF5B/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-14A",
+    "nota": "S-Vue / 50 mm / 256e / Shearwave",
+    "secao": "V7 EX"
+   },
+   {
+    "codigo": "USP-V018FSE/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO CV1-8A",
+    "nota": "S-Vue",
+    "secao": "V7 LV KIT"
+   },
+   {
+    "codigo": "USO-UV7BLP0/WR",
+    "descricao": "V7 LV KIT BR",
+    "nota": "",
+    "secao": "V7 LV KIT"
+   },
+   {
+    "codigo": "USP-PF15FSB/WR",
+    "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A PE",
+    "nota": "S-Vue",
+    "secao": "V7 CV KIT"
+   },
+   {
+    "codigo": "USO-UV7BCP0/WR",
+    "descricao": "[HW/SW] V7 CV KIT BR",
+    "nota": "",
+    "secao": "V7 CV KIT"
+   },
+   {
+    "codigo": "USP-C03AF5C/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA3-10A",
+    "nota": "S-Vue / OB 1Tri & pediatria",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-C04AF2A/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA4-10M",
+    "nota": "Transfontanela / Pediatria",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-EE2BF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11ARD",
+    "nota": "Base reta",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-V02AF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A",
+    "nota": "180 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-E02BFAA/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO miniER7",
+    "nota": "128e / 180 graus   (Requer Versão 1.03)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L029FSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9S",
+    "nota": "S-Vue / 44 mm/ Vascular (Requer Versão 1.03)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LN4IF3A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA4-18AD",
+    "nota": "37 mm / 288e / MSK / Dermato (Requer Versão 1.03)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF3MF2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03MF2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermato / MSK / Botinha / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-PF38F0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA3-8B",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P04CF0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL NEONATAL PA4-12B",
+    "nota": "Requer Versão 1.03",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M037FMB/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO MMPT3-7",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M029FMA/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO TA2-9",
+    "nota": "Transesofágico Pediátrico",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-B02EF1A/WR",
+    "descricao": "TRANSDUTOR BIPLANAR BCL2-14",
+    "nota": "Biplanar (Biópsia transperineal)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-UV7OGP0/BR",
+    "descricao": "[SW] PKG IA V7 Ob/Gyn",
+    "nota": "Pacote Inteligência Artificial - OB/Gyn",
+    "secao": "PACOTE IA"
+   },
+   {
+    "codigo": "USO-UV7GEP2/BR",
+    "descricao": "[SW] PKG IA V7 Rad/GI",
+    "nota": "Pacote Inteligência Artificial - Rad/GI",
+    "secao": "PACOTE IA"
+   },
+   {
+    "codigo": "USO-UV72F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "Reprodução Humana",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV75BP0/WR",
+    "descricao": "S/W 5D CNS+",
+    "nota": "OB - Neurossonografia fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV75F00/WR",
+    "descricao": "S/W 5D Follicle",
+    "nota": "Fertilidade - Contagem de folículos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV75HP0/WR",
+    "descricao": "S/W 5D Heart Color",
+    "nota": "Cardio Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV75L00/WR",
+    "descricao": "S/W 5D LB",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV75V00/WR",
+    "descricao": "S/W 5D Limb Vol.",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV75N00/WR",
+    "descricao": "S/W 5D NT",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7CS00/WR",
+    "descricao": "S/W CEUS+",
+    "nota": "Contraste: abdomen, mama, carótidas, LVO e HyCosy",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7EX00/WR",
+    "descricao": "S/W E-Cervix",
+    "nota": "Elastografia de colo",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7HA00/WR",
+    "descricao": "S/W HeartAssist for Fetus",
+    "nota": "IA Coração Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7IA00/WR",
+    "descricao": "S/W IOTA-ADNEX",
+    "nota": "GYN - Classif. tumores ovarianos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7LA00/WR",
+    "descricao": "S/W LaborAssist",
+    "nota": "Inteligência Artificial OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7ME00/WR",
+    "descricao": "S/W Mobile Export",
+    "nota": "",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV72M00/WR",
+    "descricao": "S/W MPI+",
+    "nota": "Cardio Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7UA00/WR",
+    "descricao": "S/W UterineAssist",
+    "nota": "IA - Medidas uterinas - GYN",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7VA00/WR",
+    "descricao": "S/W ViewAssist",
+    "nota": "Inteligência Artificial (AI) para biometria fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7ER00/WR",
+    "descricao": "S/W EzHRI",
+    "nota": "Inteligência Artificial - Índice Hepato-renal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7QU00/WR",
+    "descricao": "S/W V7 QUS (TAI, TSI e USFF)",
+    "nota": "Quantificação de Gordura",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7ML00/WR",
+    "descricao": "S/W MV-Flow & LumiFlow PKG",
+    "nota": "Pacote MV Flow + Lumi Flow",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7NT00/WR",
+    "descricao": "S/W NerveTrack",
+    "nota": "IA - Detecção de nervos periféricos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7BA00/WR",
+    "descricao": "S/W Live BreastAssist",
+    "nota": "IA - Detecção de lesões mamárias",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7IB00/WR",
+    "descricao": "S/W S-Detect for Breast",
+    "nota": "IA: Classificação de lesões mamárias (BIRADS)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7IT00/WR",
+    "descricao": "S/W S-Detect for Thyroid",
+    "nota": "IA: Classificação de lesões tireoidinas",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV7CH01/WR",
+    "descricao": "H/W Battery Pack",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UC7EAC0/WR",
+    "descricao": "H/W Pediatric ECG-AHA Cable Only",
+    "nota": "ECG pediátrico (somente cabo - sem o módulo)",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-VV7SA00/WR",
+    "descricao": "H/W Expanded Storage (1TB SSD)",
+    "nota": "1TB SSD",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "V6": [
+   {
+    "codigo": "USS-V6NHFBT4BR",
+    "descricao": "V6 4P CW KBD SWE V1.07 BR",
+    "nota": "",
+    "secao": "V6 EX"
+   },
+   {
+    "codigo": "USP-CF17F6A/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA1-7SD",
+    "nota": "S-Vue / Shearwave",
+    "secao": "V6 EX"
+   },
+   {
+    "codigo": "USP-EK2BF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AVE",
+    "nota": "128e / 180 graus ( Base Curva - Incompatível com MV-Flow)",
+    "secao": "V6 EX"
+   },
+   {
+    "codigo": "USP-LF3EF5A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-14AD",
+    "nota": "50mm / 256e",
+    "secao": "V6 EX"
+   },
+   {
+    "codigo": "USP-VN18FSC/WR",
+    "descricao": "Transdutor Convexo Volumétrico CV1-8AE",
+    "nota": "S-Vue 128e (Incompatível com MV-Flow)",
+    "secao": "V6 LV KIT"
+   },
+   {
+    "codigo": "USO-UV6BLP0/WR",
+    "descricao": "V6 LV KIT BR",
+    "nota": "",
+    "secao": "V6 LV KIT"
+   },
+   {
+    "codigo": "USP-PF15FSB/WR",
+    "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5A PE",
+    "nota": "S-Vue",
+    "secao": "V6 CV KIT"
+   },
+   {
+    "codigo": "USO-UV6BCP0/WR",
+    "descricao": "[HW/SW] V6 CV KIT BR",
+    "nota": "",
+    "secao": "V6 CV KIT"
+   },
+   {
+    "codigo": "USP-C03AF5C/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA3-10A",
+    "nota": "S-Vue",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-C04AF2A/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA4-10M",
+    "nota": "Transfontanela / Pediatria",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L029FSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9S",
+    "nota": "S-Vue / 44 mm/ Vascular (Requer Versão 1.03)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF3MF2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03MF2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermatologia / MSK / Botinha / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-EG2BF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11ARE",
+    "nota": "128e / 180 graus ( Base reta - Incompatível com MV-Flow)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-V02AF1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A",
+    "nota": "180 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-E02BFAA/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO miniER7",
+    "nota": "128e / 180 graus   (Requer Versão 1.03)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-PF38F0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA3-8B",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P04CF0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL NEONATAL PA4-12B",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M037FMB/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO MMPT3-7",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M029FMA/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO TA2-9",
+    "nota": "Transesofágico Pediátrico",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-B02EF1A/WR",
+    "descricao": "TRANSDUTOR BIPLANAR BCL2-14",
+    "nota": "Biplanar (Biópsia transperineal)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-UV6OGP0/BR",
+    "descricao": "[SW] PKG IA V6 Ob/Gyn",
+    "nota": "Pacote Inteligência Artificial - OB/Gyn",
+    "secao": "PACOTE IA"
+   },
+   {
+    "codigo": "USO-UV6GEP2/BR",
+    "descricao": "[SW] PKG IA V6 Rad/GI",
+    "nota": "Pacote Inteligência Artificial - Rad/GI",
+    "secao": "PACOTE IA"
+   },
+   {
+    "codigo": "USO-UV62F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV65BP0/WR",
+    "descricao": "S/W 5D CNS+",
+    "nota": "OB - Neurossonografia fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV65F00/WR",
+    "descricao": "S/W 5D Follicle",
+    "nota": "Fertilidade - Contagem de folículos (requer endo volumétrico)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV65HP0/WR",
+    "descricao": "S/W 5D Heart Color",
+    "nota": "Cardio Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV65L00/WR",
+    "descricao": "S/W 5D LB",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV65V00/WR",
+    "descricao": "S/W 5D Limb Vol.",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV65N00/WR",
+    "descricao": "S/W 5D NT",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6CS00/WR",
+    "descricao": "S/W CEUS+",
+    "nota": "Contraste: abdomen, LVO e HyCosy",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6HA00/WR",
+    "descricao": "S/W HeartAssist for Fetus",
+    "nota": "IA Coração Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6IA00/WR",
+    "descricao": "S/W IOTA-ADNEX",
+    "nota": "GYN - Classif. tumores ovarianos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6LA00/WR",
+    "descricao": "S/W LaborAssist",
+    "nota": "IA - Assistente de progressão do parto",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6ME00/WR",
+    "descricao": "S/W Mobile Export",
+    "nota": "",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6UA00/WR",
+    "descricao": "S/W UterineAssist",
+    "nota": "IA - Medidas uterinas - GYN",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6VA00/WR",
+    "descricao": "S/W ViewAssist",
+    "nota": "Inteligência Artificial (AI) para biometria fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6ER00/WR",
+    "descricao": "S/W EzHRI",
+    "nota": "IA - Índice Hepato-renal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6QU00/WR",
+    "descricao": "S/W V6 QUS (TAI, TSI e USFF)",
+    "nota": "Quantificação de Gordura",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6ML00/WR",
+    "descricao": "S/W MV-Flow + LumiFlow PKG",
+    "nota": "Pacote MV Flow + Lumi Flow",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6NT00/WR",
+    "descricao": "S/W NerveTrack",
+    "nota": "IA - Detecção de nervos periféricos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6BA00/WR",
+    "descricao": "S/W Live BreastAssist",
+    "nota": "IA - Detecção de lesões mamárias",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6IB00/WR",
+    "descricao": "S/W S-Detect for Breast",
+    "nota": "IA: Classificação de lesões mamárias (BIRADS)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6IT00/WR",
+    "descricao": "S/W S-Detect for Thyroid",
+    "nota": "IA: Classificação de lesões tireoidinas",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV6CH01/WR",
+    "descricao": "H/W Battery Pack",
+    "nota": "IA - Detecção de lesões mamárias",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-VV6SA00/WR",
+    "descricao": "H/W Expanded Storage (1TB SSD)",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UC6EAC0/WR",
+    "descricao": "H/W Pediatric ECG-AHA Cable Only",
+    "nota": "ECG pediátrico (somente cabo - sem o módulo)",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH7FS00/WR",
+    "descricao": "H/W Pedal [Foot Switch]",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "V5": [
+   {
+    "codigo": "USS-V5NBF0B4BR",
+    "descricao": "V5 4P CW KBD SWE V1.01 BR",
+    "nota": "",
+    "secao": "V5 EX"
+   },
+   {
+    "codigo": "USP-CF17N6A/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA1-7SD",
+    "nota": "S-Vue / Shearwave",
+    "secao": "V5 EX"
+   },
+   {
+    "codigo": "USP-EK2BN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AVE",
+    "nota": "128e / 180 graus ( Base Curva - Incompatível com MV-Flow)",
+    "secao": "V5 EX"
+   },
+   {
+    "codigo": "USP-LF3EN5A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-14AD",
+    "nota": "50mm / 256e",
+    "secao": "V5 EX"
+   },
+   {
+    "codigo": "USP-VN18NSC/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMÉTRICO CV1-8AE",
+    "nota": "S-Vue 128e (Incompatível com MV-Flow)",
+    "secao": "V5 LV KIT"
+   },
+   {
+    "codigo": "USO-UV5BLP0/WR",
+    "descricao": "V5 LV KIT BRA",
+    "nota": "",
+    "secao": "V5 LV KIT"
+   },
+   {
+    "codigo": "USP-PF15N0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5AE",
+    "nota": "",
+    "secao": "V5 CV KIT"
+   },
+   {
+    "codigo": "USO-UV5BCP0/WR",
+    "descricao": "[HW/SW] V5 CV KIT BRA",
+    "nota": "",
+    "secao": "V5 CV KIT"
+   },
+   {
+    "codigo": "USP-C028N7B/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+    "nota": "192e - Incompatível com SWE (HS40 / HM70EVO)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-C04AN2A/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA4-10M",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-V02AN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A (Mini DLP)",
+    "nota": "180 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-EG2BN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11ARE",
+    "nota": "128e / 180 graus ( Base Reta - Incompatível com MV-Flow)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-E02BNAA/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO miniER7",
+    "nota": "128e / 180 graus  (Requer Versão 1.01)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L029NSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9S",
+    "nota": "S-Vue / 44 mm/ Vascular",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF3MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermatologia / MSK / Botinha / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M037NMB/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO MMPT3-7",
+    "nota": "(Requer Versão 1.01)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M029NMA/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO TA2-9",
+    "nota": "Transesofágico Pediátrico (Requer Versão 1.01)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-UV5OGP0/BR",
+    "descricao": "[SW] PKG IA V5 Ob/Gyn",
+    "nota": "Pacote Inteligência Artificial - OB/Gyn",
+    "secao": "PACOTE IA"
+   },
+   {
+    "codigo": "USO-UV5GEP2/BR",
+    "descricao": "[SW] PKG IA V5 Rad/GI",
+    "nota": "Pacote Inteligência Artificial - Rad/GI",
+    "secao": "PACOTE IA"
+   },
+   {
+    "codigo": "USO-UV52F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "Reprodução Humana",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV55BP0/WR",
+    "descricao": "S/W 5D CNS+",
+    "nota": "OB - Neurossonografia fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV55F00/WR",
+    "descricao": "S/W 5D Follicle",
+    "nota": "Fertilidade - Contagem de folículos (requer endo volumétrico)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV55HP0/WR",
+    "descricao": "S/W 5D Heart Color",
+    "nota": "Cardio Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV55L00/WR",
+    "descricao": "S/W 5D LB",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV55V00/WR",
+    "descricao": "S/W 5D Limb Vol.",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5CS00/WR",
+    "descricao": "S/W CEUS+",
+    "nota": "Contraste: abdomen e HyCosy",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5CV00/WR",
+    "descricao": "S/W CrystalVue",
+    "nota": "Renderização volumétrica",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5HA00/WR",
+    "descricao": "S/W HeartAssist for Fetus",
+    "nota": "IA Coração Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5IA00/WR",
+    "descricao": "S/W IOTA-ADNEX",
+    "nota": "GYN - Classif. tumores ovarianos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5LA00/WR",
+    "descricao": "S/W Laborassist",
+    "nota": "IA - Assistente de progressão do parto",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5UA00/WR",
+    "descricao": "S/W Uterineassist",
+    "nota": "IA - Medidas uterinas - GYN",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5VA00/WR",
+    "descricao": "S/W Viewassist",
+    "nota": "Inteligência Artificial (AI) para biometria fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5ER00/WR",
+    "descricao": "S/W EzHRI",
+    "nota": "IA - Índice Hepato-renal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5QU00/WR",
+    "descricao": "S/W V5 QUS (TAI, TSI e USFF)",
+    "nota": "Quantificação de Gordura",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5ML00/WR",
+    "descricao": "S/W MV-Flow & LumiFlow Pkg",
+    "nota": "Pacote MV Flow + Lumi Flow",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5NT00/WR",
+    "descricao": "S/W Nervetrack",
+    "nota": "IA - Detecção de nervos periféricos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5BA00/WR",
+    "descricao": "S/W Live BreastAssist",
+    "nota": "IA - Detecção de lesões mamárias",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5IB00/WR",
+    "descricao": "S/W S-Detect For Breast",
+    "nota": "IA: Classificação de lesões mamárias (BIRADS)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5IT00/WR",
+    "descricao": "S/W S-Detect For Thyroid",
+    "nota": "IA: Classificação de lesões tireoidinas",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5HAA0/WR",
+    "descricao": "S/W Heartassist (For Adult)",
+    "nota": "IA - Automatização de cálculos cardíacos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5SO00/WR",
+    "descricao": "S/W StressEcho",
+    "nota": "Cardiologia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV5CH01/WR",
+    "descricao": "H/W Battery Pack",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-VV5SA00/WR",
+    "descricao": "H/W Expanded Storage (1TB)",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UC5EAC0/WR",
+    "descricao": "H/W Pediatric ECG-AHA Cable Only",
+    "nota": "ECG pediátrico (somente cabo - sem o módulo)",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH7FS00/WR",
+    "descricao": "H/W Pedal [Foot Switch]",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "V4": [
+   {
+    "codigo": "USS-V4NKF0E4BR",
+    "descricao": "V4 4P 3D KBD CW V2.00",
+    "nota": "",
+    "secao": "V4 EX"
+   },
+   {
+    "codigo": "USP-C028N7B/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+    "nota": "192e / Incompatível com MV-Flow",
+    "secao": "V4 EX"
+   },
+   {
+    "codigo": "USP-EK2BN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AVE",
+    "nota": "128e / 180 graus ( Base Curva - Incompatível com MV-Flow)",
+    "secao": "V4 EX"
+   },
+   {
+    "codigo": "USP-L03GN4B/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-16AD",
+    "nota": "40 mm (192e)",
+    "secao": "V4 EX"
+   },
+   {
+    "codigo": "USP-VN18NSC/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMÉTRICO CV1-8AE",
+    "nota": "",
+    "secao": "V4 LV KIT"
+   },
+   {
+    "codigo": "USO-UV4BLP0/WR",
+    "descricao": "[SW] V4 LV KIT BR",
+    "nota": "",
+    "secao": "V4 LV KIT"
+   },
+   {
+    "codigo": "USP-PN15N0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5AED",
+    "nota": "Exclusivo V4 e Q10",
+    "secao": "V4 CV KIT"
+   },
+   {
+    "codigo": "USO-UV4BCP0/WR",
+    "descricao": "[HW/SW] V4 CV KIT BR",
+    "nota": "",
+    "secao": "V4 CV KIT"
+   },
+   {
+    "codigo": "USP-CF17N6A/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA1-7SD",
+    "nota": "S-Vue / Shearwave (Requer versão 2.01)",
+    "secao": "V4 SWE KIT"
+   },
+   {
+    "codigo": "USO-UV42P00/WR",
+    "descricao": "S/W S-Shearwave Imaging (+CBD)",
+    "nota": "S/W S-Shearwave Imaging + H/W (CBD) (Requer versão 2.01)",
+    "secao": "V4 SWE KIT"
+   },
+   {
+    "codigo": "USP-C04AN2A/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA4-10M",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-V02AN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A (Mini DLP)",
+    "nota": "180 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-EG2BN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11ARE",
+    "nota": "128e / 180 graus ( Base Reta - Incompatível com MV-Flow)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-E02BNAA/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO miniER7",
+    "nota": "128e / 180 graus",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF29NSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9SD",
+    "nota": "S-Vue / 44 mm/ Vascular (Requer versão 2.01)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03GNCB/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-16ADc  (Button Probe)",
+    "nota": "Botão de comando no transdutor (Requer versão 2.01)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF3MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermatologia / MSK / Botinha / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M037NMB/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO MMPT3-7",
+    "nota": "Adulto",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M029NMA/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO TA2-9",
+    "nota": "Pediátrico",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P039N0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA3-9B",
+    "nota": "VET",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P029NSA/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA2-9S",
+    "nota": "S-Vue",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-UV4OGP0/BR",
+    "descricao": "[SW] PKG IA V4 Ob/Gyn",
+    "nota": "Pacote Inteligência Artificial - OB/Gyn",
+    "secao": "PACOTE IA"
+   },
+   {
+    "codigo": "USO-UV4GEP2/BR",
+    "descricao": "[SW] PKG IA V4 Rad/GI",
+    "nota": "Pacote Inteligência Artificial - Rad/GI",
+    "secao": "PACOTE IA"
+   },
+   {
+    "codigo": "USO-UV42F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "Gyn: Contagem de folículos 2D (Reprodução humana)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV45BP0/WR",
+    "descricao": "S/W 5D CNS+",
+    "nota": "OB: Neurossonografia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV45F00/WR",
+    "descricao": "S/W 5D Follicle",
+    "nota": "Gyn: Contagem de folículos 3D (Reprodução humana)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV45HP0/WR",
+    "descricao": "S/W 5D Heart Color",
+    "nota": "OB: IA Detecção planos do coração fetal 3D",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV45L00/WR",
+    "descricao": "S/W 5D LB",
+    "nota": "OB: Volume ossos longos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV45V00/WR",
+    "descricao": "S/W 5D Limb Vol.",
+    "nota": "OB: Volume dos membros",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4CS00/WR",
+    "descricao": "S/W CEUS+",
+    "nota": "Contraste: somente HyCosy",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4CV00/WR",
+    "descricao": "S/W CrystalVue",
+    "nota": "Renderização volumétrica",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4IA00/WR",
+    "descricao": "S/W IOTA-ADNEX",
+    "nota": "GYN - Classif. tumores ovarianos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4LA00/WR",
+    "descricao": "S/W LaborAssist",
+    "nota": "IA - Assistente de progressão do parto",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4UA00/WR",
+    "descricao": "S/W UterineAssist",
+    "nota": "IA - Medidas uterinas - GYN",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4VA00/WR",
+    "descricao": "S/W ViewAssist",
+    "nota": "IA para biometria fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4ER00/WR",
+    "descricao": "S/W EzHRI",
+    "nota": "IA - Índice Hepato-renal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4QU00/WR",
+    "descricao": "S/W QUS",
+    "nota": "Quantificação de Gordura (Requer versão 2.01)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4ML00/WR",
+    "descricao": "S/W MV-Flow + LumiFlow PKG",
+    "nota": "Pacote",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4NT00/WR",
+    "descricao": "S/W NerveTrack",
+    "nota": "IA - Detecção de nervos periféricos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4ASP0/WR",
+    "descricao": "S/W Assist Pkg.",
+    "nota": "IA - AbdomenAssist, BladderAssist, ProstateAssist e BowelAssist",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4BA00/WR",
+    "descricao": "S/W Live BreastAssist",
+    "nota": "IA - Detecção de lesões mamárias",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4IB00/WR",
+    "descricao": "S/W S-Detect for Breast",
+    "nota": "IA: Classificação de lesões mamárias (BIRADS)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4IT00/WR",
+    "descricao": "S/W S-Detect for Thyroid",
+    "nota": "IA: Classificação de lesões tireoidinas",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4SO00/WR",
+    "descricao": "S/W StressEcho",
+    "nota": "Cardiologia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UV4HAA0/WR",
+    "descricao": "S/W HeartAssist for Adult",
+    "nota": "IA - Automatização de cálculos cardíacos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-VV5SA00/WR",
+    "descricao": "H/W Expanded Storage (1TB)",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH7FS00/WR",
+    "descricao": "H/W Pedal [Foot Switch]",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "HS40 P": [
+   {
+    "codigo": "USS-SHS4NF4GBR",
+    "descricao": "HS40 V1.06 4P CW BR",
+    "nota": "",
+    "secao": "HS40 EX P"
+   },
+   {
+    "codigo": "USP-C028N7B/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+    "nota": "192e",
+    "secao": "HS40 EX P"
+   },
+   {
+    "codigo": "USP-GN49N0C/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EVN4-9",
+    "nota": "148 graus / 128e",
+    "secao": "HS40 EX P"
+   },
+   {
+    "codigo": "USP-L03GN4B/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-16AD",
+    "nota": "40 mm (192e)",
+    "secao": "HS40 EX P"
+   },
+   {
+    "codigo": "USP-VN48N0B/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO VN4-8",
+    "nota": "",
+    "secao": "HS40 LV KIT"
+   },
+   {
+    "codigo": "USO-US4BLP1/WR",
+    "descricao": "[SW]HS40 LV SKU, 4D, 3DXI, REALISTIC VUE",
+    "nota": "",
+    "secao": "HS40 LV KIT"
+   },
+   {
+    "codigo": "USP-P015NSA/WR",
+    "descricao": "TRANSDUTOR SETORIAL PA1-5A",
+    "nota": "S-Vue",
+    "secao": "HS40 CV KIT"
+   },
+   {
+    "codigo": "USO-US4BCP0/WR",
+    "descricao": "[HW/SW]HS40 CV SKU,ECG,CARDIAC MEAS",
+    "nota": "",
+    "secao": "HS40 CV KIT"
+   },
+   {
+    "codigo": "USP-C04AN2A/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA4-10M",
+    "nota": "Transfontanela / Pediatria (Requer Versão 1.04)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-V02AN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A (Mini DLP)",
+    "nota": "Versão 1.03 ou superior / 150 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L05CN5B/WR",
+    "descricao": "TRANSDUTOR LINEAR  L5-12/50",
+    "nota": "50mm 128e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L029NSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9S",
+    "nota": "S-Vue / 44 mm/ Vascular (Requer Versão 1.05)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L029N6A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9R Vet",
+    "nota": "Veterinário / Bovinos (Linear endo retal)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF3MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermato / MSK / Botinha / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P039N0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA3-9B",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-US4EZ00/WR",
+    "descricao": "S/W EZ EXAM+",
+    "nota": "",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US42F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "Reprodução Humana",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US42N00/WR",
+    "descricao": "S/W 2D NT",
+    "nota": "OB Medida semiautomática da TN",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US45F00/WR",
+    "descricao": "S/W 5D Follicle",
+    "nota": "Fertilidade - Contagem de folículos (requer endo volumétrico)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US45N00/WR",
+    "descricao": "S/W 5D NT",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4CV00/WR",
+    "descricao": "S/W CrystalVue",
+    "nota": "Renderização volumétrica - Requer ativação da licença \"ACE\"",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4LA00/WR",
+    "descricao": "S/W LaborAssist",
+    "nota": "Inteligência Artificial OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4ME00/WR",
+    "descricao": "S/W Mobile Export",
+    "nota": "Requer 1.03.01a ou superior, roteador e adaptador RJ45",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4UA00/WR",
+    "descricao": "S/W UterineAssist",
+    "nota": "IA - Medidas uterinas - GYN",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4XS00/WR",
+    "descricao": "S/W XI STIC",
+    "nota": "Cardio-Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4ET00/WR",
+    "descricao": "S/W E-Strain",
+    "nota": "Elastografia por compressão",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4NM00/WR",
+    "descricao": "S/W Needle Mate+",
+    "nota": "Procedimento Guiado (Item avulso)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4NT00/WR",
+    "descricao": "S/W NerveTrack",
+    "nota": "IA - Detecção de nervos periféricos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4IB00/WR",
+    "descricao": "S/W S-Detect for Breast",
+    "nota": "IA: Classificação de lesões mamárias (BIRADS)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4SO00/WR",
+    "descricao": "S/W StressEcho",
+    "nota": "Cardiologia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-VS4SA00/WR",
+    "descricao": "H/W Expanded Storage (1TB SSD)",
+    "nota": "Requer Licença \"Expanded Storage\"",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH4CH00/WR",
+    "descricao": "H/W Battery Assist",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-AH4AL00/WR",
+    "descricao": "H/W Battery Pack",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH7FS00/WR",
+    "descricao": "H/W Pedal [Foot Switch]",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-US4GW00/WR",
+    "descricao": "H/W Aquecedor de Gel",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "HS40 STD": [
+   {
+    "codigo": "USS-SHS4NF4GBR",
+    "descricao": "HS40 V1.06 4P CW BR",
+    "nota": "",
+    "secao": "HS40 EX STD"
+   },
+   {
+    "codigo": "USP-C028N7B/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+    "nota": "192e",
+    "secao": "HS40 EX STD"
+   },
+   {
+    "codigo": "USP-GN49N0C/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EVN4-9",
+    "nota": "148 graus / 128e",
+    "secao": "HS40 EX STD"
+   },
+   {
+    "codigo": "USP-L05CN5B/WR",
+    "descricao": "TRANSDUTOR LINEAR  L5-12/50",
+    "nota": "50 mm / 128e",
+    "secao": "HS40 EX STD"
+   },
+   {
+    "codigo": "USP-VN48N0B/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO VN4-8",
+    "nota": "",
+    "secao": "HS40 LV KIT"
+   },
+   {
+    "codigo": "USO-US4BLP1/WR",
+    "descricao": "[SW]HS40 LV SKU, 4D, 3DXI, REALISTIC VUE",
+    "nota": "",
+    "secao": "HS40 LV KIT"
+   },
+   {
+    "codigo": "USP-P015NSA/WR",
+    "descricao": "TRANSDUTOR SETORIAL PA1-5A",
+    "nota": "S-Vue",
+    "secao": "HS40 CV KIT"
+   },
+   {
+    "codigo": "USO-US4BCP0/WR",
+    "descricao": "[HW/SW]HS40 CV SKU,ECG,CARDIAC MEAS",
+    "nota": "",
+    "secao": "HS40 CV KIT"
+   },
+   {
+    "codigo": "USP-C04AN2A/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA4-10M",
+    "nota": "Transfontanela / Pediatria (Requer Versão 1.04)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-V02AN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A (Mini DLP)",
+    "nota": "Versão 1.03 ou superior / 150 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L029NSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9S",
+    "nota": "S-Vue / 44 mm/ Vascular (Requer Versão 1.05)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L029N6A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9R Vet",
+    "nota": "Veterinário / Bovinos (Linear endo retal)",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF3MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermato / MSK / Botinha / 25.5mm / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P039N0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA3-9B",
+    "nota": "",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-US4EZ00/WR",
+    "descricao": "S/W EZ EXAM+",
+    "nota": "",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US42F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "Reprodução Humana",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US42N00/WR",
+    "descricao": "S/W 2D NT",
+    "nota": "OB Medida semiautomática da TN",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US45F00/WR",
+    "descricao": "S/W 5D Follicle",
+    "nota": "Fertilidade - Contagem de folículos (requer endo volumétrico)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US45N00/WR",
+    "descricao": "S/W 5D NT",
+    "nota": "OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4CV00/WR",
+    "descricao": "S/W CrystalVue",
+    "nota": "Renderização volumétrica - Requer ativação da licença \"ACE\"",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4LA00/WR",
+    "descricao": "S/W LaborAssist",
+    "nota": "Inteligência Artificial OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4ME00/WR",
+    "descricao": "S/W Mobile Export",
+    "nota": "Requer 1.03.01a ou superior, roteador e adaptador RJ45",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4UA00/WR",
+    "descricao": "S/W UterineAssist",
+    "nota": "IA - Medidas uterinas - GYN",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4XS00/WR",
+    "descricao": "S/W XI STIC",
+    "nota": "Cardio-Fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4ET00/WR",
+    "descricao": "S/W E-Strain",
+    "nota": "Elastografia por compressão",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4NM00/WR",
+    "descricao": "S/W Needle Mate+",
+    "nota": "Procedimento Guiado (Item avulso)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4NT00/WR",
+    "descricao": "S/W NerveTrack",
+    "nota": "IA - Detecção de nervos periféricos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4IB00/WR",
+    "descricao": "S/W S-Detect for Breast",
+    "nota": "IA: Classificação de lesões mamárias (BIRADS)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-US4SO00/WR",
+    "descricao": "S/W StressEcho",
+    "nota": "Cardiologia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-VS4SA00/WR",
+    "descricao": "H/W Expanded Storage (1TB SSD)",
+    "nota": "Requer Licença \"Expanded Storage\"",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH4CH00/WR",
+    "descricao": "H/W Battery Assist",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-AH4AL00/WR",
+    "descricao": "H/W Battery Pack",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH7FS00/WR",
+    "descricao": "H/W Pedal [Foot Switch]",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-US4GW00/WR",
+    "descricao": "H/W Aquecedor de Gel",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "Q10 T.Ball SWI": [
+   {
+    "codigo": "USS-Q1N0FCA1BR",
+    "descricao": "EVO Q10 CW BALL 3D WF/BT SWI 1P V1.00",
+    "nota": "",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USP-CF17N6A/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA1-7SD",
+    "nota": "S-Vue / Shearwave",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USP-L03GN4B/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-16AD",
+    "nota": "40mm / 192e",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USP-EK2BN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AVE",
+    "nota": "180 graus / 128e ( Base Curva - Incompatível com MV-Flow)",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USO-EQ1BA00/WR",
+    "descricao": "BOLSA MATERIAL TEXTIL COM COMPARTIMENTOS",
+    "nota": "",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USO-CQ1CN00/WR",
+    "descricao": "H/W Carro Suporte Q10",
+    "nota": "Aquecedor de Gel somente no Equipamento",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USO-UQ13P00/WR",
+    "descricao": "H/W Conector Triplo",
+    "nota": "PSA 3P",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USP-VN18NSC/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMÉTRICO CV1-8AE",
+    "nota": "S-Vue 128e (Incompatível com MV-Flow)",
+    "secao": "Q10 LV KIT"
+   },
+   {
+    "codigo": "USO-UQ1BLP0/WR",
+    "descricao": "[SW] Q10 LV KIT BR",
+    "nota": "",
+    "secao": "Q10 LV KIT"
+   },
+   {
+    "codigo": "USO-UQ1XS00/WR",
+    "descricao": "S/W XI STIC",
+    "nota": "",
+    "secao": "Q10 LV KIT"
+   },
+   {
+    "codigo": "USP-PN15N0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5AED",
+    "nota": "Exclusivo V4 e Q10",
+    "secao": "Q10 CV KIT"
+   },
+   {
+    "codigo": "USO-UQ1BCP0/WR",
+    "descricao": "[HW/SW] Q10 CV KIT BR",
+    "nota": "",
+    "secao": "Q10 CV KIT"
+   },
+   {
+    "codigo": "USP-LF3MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermato / MSK",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-C028N7B/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+    "nota": "192e / Incompatível com MV-Flow e Shearwave",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03GNCB/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-16ADc  (Button Probe)",
+    "nota": "Botão de comando no transdutor",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-C04AN2A/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA4-10M",
+    "nota": "Transfontanela / Pediatria",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-V02AN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A (Mini DLP)",
+    "nota": "180 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF29NSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9SD",
+    "nota": "S-Vue / 44 mm/ Vascular",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P029NSA/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA2-9S",
+    "nota": "S-Vue",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M037NMB/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO MMPT3-7",
+    "nota": "Adulto",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M029NMA/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO TA2-9",
+    "nota": "Pediátrico",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-UQ12F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "Gyn: Contagem de folículos 2D",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ15F00/WR",
+    "descricao": "S/W 5D Follicle",
+    "nota": "Gyn: Contagem de folículos 3D",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1UA00/WR",
+    "descricao": "S/W UterineAssist",
+    "nota": "GYN: IA para medição uterina",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1CS00/WR",
+    "descricao": "S/W CEUS+",
+    "nota": "Contraste: abdomen e HyCosy",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ15N00/WR",
+    "descricao": "S/W 5D NT",
+    "nota": "OB: Medida semiautomática da TN em imagem 3D",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ15BP0/WR",
+    "descricao": "S/W 5D CNS+",
+    "nota": "OB: Neurossonografia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ15HP0/WR",
+    "descricao": "S/W 5D Heart Color",
+    "nota": "OB: IA Detecção planos do coração fetal 3D",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ15V00/WR",
+    "descricao": "S/W 5D Limb Vol.",
+    "nota": "OB: Volume dos membros",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1VA00/WR",
+    "descricao": "S/W ViewAssist",
+    "nota": "OB: IA para biometria fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1CVU0/WR",
+    "descricao": "S/W CrystalVue Flow Upgrade",
+    "nota": "Renderizão volumétrica",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1IA00/WR",
+    "descricao": "S/W IOTA Pkg.",
+    "nota": "Relatório estruturado para tumor ovariano",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1IPP0/WR",
+    "descricao": "S/W IOTA Pkg.",
+    "nota": "(IOTA-ADNEX, IOTA-SRrisk)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1LA00/WR",
+    "descricao": "S/W LaborAssist",
+    "nota": "IA Ferramenta para trabalho de parto",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1BW00/WR",
+    "descricao": "S/W BowelAssist",
+    "nota": "IA para medida da parede do intestino",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1QU00/WR",
+    "descricao": "S/W QUS (TAI, TSI)",
+    "nota": "Quantificação de gordura",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1ER00/WR",
+    "descricao": "S/W EzHRI",
+    "nota": "IA índice hepato-renal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1NT00/WR",
+    "descricao": "S/W NerveTrack",
+    "nota": "IA detecção nervos periféricos em tempo real",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1IB00/WR",
+    "descricao": "S/W S-Detect for Breast",
+    "nota": "IA Classificação de lesões de mama",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1IT00/WR",
+    "descricao": "S/W S-Detect for Thyroid",
+    "nota": "IA Classificação de lesões de tireoide",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1SO00/WR",
+    "descricao": "S/W StressEcho",
+    "nota": "Cardiologia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1AS00/WR",
+    "descricao": "S/W EzAssist",
+    "nota": "Ferramenta de assistência a iniciantes",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-AQ1ML00/WR",
+    "descricao": "H/W Battery Pack",
+    "nota": "Bateria Extra (Carrinho); Necessario comprar os 2 SKUs",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-AQ1AL00/WR",
+    "descricao": "H/W Extended Power Pack",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-VQ1SA00/WR",
+    "descricao": "H/W Expanded Storage (1TB)",
+    "nota": "Expansão SSD",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-VQ1SB00/WR",
+    "descricao": "H/W Expanded Storage 2TB",
+    "nota": "Expansão SSD",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UC5EAC0/WR",
+    "descricao": "H/W Pediatric ECG-AHA Cable Only",
+    "nota": "Expansão SSD",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UQ1GW00/WR",
+    "descricao": "H/W Aquecedor de Gel",
+    "nota": "Aquecedor de Gel somente no Equipamento",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-CQ1ST00/WR",
+    "descricao": "H/W Bandeja Q10",
+    "nota": "Bandeja apoio no Carrinho",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-CQ1CN00/WR",
+    "descricao": "H/W Carro Suporte Q10",
+    "nota": "PSA 3P",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UQ13P00/WR",
+    "descricao": "H/W Conector Triplo",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "Q10 T.Pad": [
+   {
+    "codigo": "USS-Q1N0FDB1BR",
+    "descricao": "EVO Q10 CW PAD 3D WF/BT NO-SWI v1.00",
+    "nota": "Sistema sem SWE",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USP-CF17N6A/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA1-7SD",
+    "nota": "S-Vue",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USP-L03GN4B/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-16AD",
+    "nota": "40mm / 192e",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USP-EK2BN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EA2-11AVE",
+    "nota": "180 graus / 128e ( Base Curva - Incompatível com MV-Flow)",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USO-EQ1BA00/WR",
+    "descricao": "BOLSA MATERIAL TEXTIL COM COMPARTIMENTOS",
+    "nota": "",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USO-CQ1CN00/WR",
+    "descricao": "H/W Carro Suporte Q10",
+    "nota": "",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USO-UQ13P00/WR",
+    "descricao": "H/W Conector Triplo",
+    "nota": "PSA 3P",
+    "secao": "Q10 EX"
+   },
+   {
+    "codigo": "USP-VN18NSC/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMÉTRICO CV1-8AE",
+    "nota": "S-Vue 128e (Incompatível com MV-Flow)",
+    "secao": "Q10 LV KIT"
+   },
+   {
+    "codigo": "USO-UQ1BLP0/WR",
+    "descricao": "[SW] Q10 LV KIT BR",
+    "nota": "",
+    "secao": "Q10 LV KIT"
+   },
+   {
+    "codigo": "USO-UQ1XS00/WR",
+    "descricao": "S/W XI STIC",
+    "nota": "",
+    "secao": "Q10 LV KIT"
+   },
+   {
+    "codigo": "USP-PN15N0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL ADULTO PA1-5AED",
+    "nota": "",
+    "secao": "Q10 CV KIT"
+   },
+   {
+    "codigo": "USO-UQ1BCP0/WR",
+    "descricao": "[HW/SW] Q10 CV KIT BR",
+    "nota": "",
+    "secao": "Q10 CV KIT"
+   },
+   {
+    "codigo": "USP-LF3MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermato / MSK",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-C028N7B/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+    "nota": "192e / Incompatível com MV-Flow e Shearwave",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-L03GNCB/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-16ADc  (Button Probe)",
+    "nota": "Botão de comando no transdutor",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-C04AN2A/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA4-10M",
+    "nota": "Transfontanela / Pediatria",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-V02AN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A (Mini DLP)",
+    "nota": "180 graus / 192e",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-LF29NSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9SD",
+    "nota": "S-Vue / 44 mm/ Vascular",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-P029NSA/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA2-9S",
+    "nota": "S-Vue",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M037NMB/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO MMPT3-7",
+    "nota": "Adulto",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USP-M029NMA/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO TA2-9",
+    "nota": "Pediátrico",
+    "secao": "TRANSDUTORES"
+   },
+   {
+    "codigo": "USO-UQ12F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "Gyn: Contagem de folículos 2D",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ15F00/WR",
+    "descricao": "S/W 5D Follicle",
+    "nota": "Gyn: Contagem de folículos 3D",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1UA00/WR",
+    "descricao": "S/W UterineAssist",
+    "nota": "GYN: IA para medição uterina",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1CS00/WR",
+    "descricao": "S/W CEUS+",
+    "nota": "Contraste: abdomen e HyCosy",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ15N00/WR",
+    "descricao": "S/W 5D NT",
+    "nota": "OB: Medida semiautomática da TN em imagem 3D",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ15BP0/WR",
+    "descricao": "S/W 5D CNS+",
+    "nota": "OB: Neurossonografia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ15HP0/WR",
+    "descricao": "S/W 5D Heart Color",
+    "nota": "OB: IA Detecção planos do coração fetal 3D",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ15V00/WR",
+    "descricao": "S/W 5D Limb Vol.",
+    "nota": "OB: Volume dos membros",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1VA00/WR",
+    "descricao": "S/W ViewAssist",
+    "nota": "OB: IA para biometria fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1CVU0/WR",
+    "descricao": "S/W CrystalVue Flow Upgrade",
+    "nota": "Renderizão volumétrica",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1IA00/WR",
+    "descricao": "S/W IOTA Pkg.",
+    "nota": "Relatório estruturado para tumor ovariano",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1IPP0/WR",
+    "descricao": "S/W IOTA Pkg.",
+    "nota": "(IOTA-ADNEX, IOTA-SRrisk)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1LA00/WR",
+    "descricao": "S/W LaborAssist",
+    "nota": "IA Ferramenta para trabalho de parto",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1BW00/WR",
+    "descricao": "S/W BowelAssist",
+    "nota": "IA para medida da parede do intestino",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1QU00/WR",
+    "descricao": "S/W QUS (TAI, TSI)",
+    "nota": "Quantificação de gordura",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1ER00/WR",
+    "descricao": "S/W EzHRI",
+    "nota": "IA índice hepato-renal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1NT00/WR",
+    "descricao": "S/W NerveTrack",
+    "nota": "IA detecção nervos periféricos em tempo real",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1IB00/WR",
+    "descricao": "S/W S-Detect for Breast",
+    "nota": "IA Classificação de lesões de mama",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1IT00/WR",
+    "descricao": "S/W S-Detect for Thyroid",
+    "nota": "IA Classificação de lesões de tireoide",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1SO00/WR",
+    "descricao": "S/W StressEcho",
+    "nota": "Cardiologia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UQ1AS00/WR",
+    "descricao": "S/W EzAssist",
+    "nota": "Ferramenta de assistência a iniciantes",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-AQ1ML00/WR",
+    "descricao": "H/W Battery Pack",
+    "nota": "Bateria Extra (Carrinho); Necessario comprar os 2 SKUs",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-AQ1AL00/WR",
+    "descricao": "H/W Extended Power Pack",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-VQ1SA00/WR",
+    "descricao": "H/W Expanded Storage (1TB)",
+    "nota": "Expansão SSD",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-VQ1SB00/WR",
+    "descricao": "H/W Expanded Storage 2TB",
+    "nota": "Expansão SSD",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UC5EAC0/WR",
+    "descricao": "H/W Pediatric ECG-AHA Cable Only",
+    "nota": "Expansão SSD",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UQ1GW00/WR",
+    "descricao": "H/W Aquecedor de Gel",
+    "nota": "Aquecedor de Gel somente no Equipamento",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-CQ1ST00/WR",
+    "descricao": "H/W Bandeja Q10",
+    "nota": "Bandeja apoio no Carrinho",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-CQ1CN00/WR",
+    "descricao": "H/W Carro Suporte Q10",
+    "nota": "PSA 3P",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UQ13P00/WR",
+    "descricao": "H/W Conector Triplo",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "HM70 EVO P": [
+   {
+    "codigo": "USS-SM7ENF1DBR",
+    "descricao": "HM70 EVO V1.03 3D/4D, CW",
+    "nota": "",
+    "secao": "HM70 EVO EX P"
+   },
+   {
+    "codigo": "USP-C028N7B/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+    "nota": "192e",
+    "secao": "HM70 EVO EX P"
+   },
+   {
+    "codigo": "USP-GN49N0C/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EVN4-9",
+    "nota": "148 graus / 128e",
+    "secao": "HM70 EVO EX P"
+   },
+   {
+    "codigo": "USP-L03GN4B/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-16AD",
+    "nota": "40 mm / 192e",
+    "secao": "HM70 EVO EX P"
+   },
+   {
+    "codigo": "USO-EM7BA00/WR",
+    "descricao": "BOLSA MATERIAL TEXTIL COM COMPARTIMENTOS",
+    "nota": "",
+    "secao": "HM70 EVO EX P"
+   },
+   {
+    "codigo": "USO-CM7CN30/BR",
+    "descricao": "CARRO SUPORTE UGEO HM70 EVO 3P CART OPT EXP",
+    "nota": "3 Portas / Ajuste de altura",
+    "secao": "HM70 EVO EX P"
+   },
+   {
+    "codigo": "USP-VN48N0B/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO VN4-8",
+    "nota": "",
+    "secao": "HM70 EVO KIT LV"
+   },
+   {
+    "codigo": "USO-UM73D00/WR",
+    "descricao": "S/W 3DXI",
+    "nota": "",
+    "secao": "HM70 EVO KIT LV"
+   },
+   {
+    "codigo": "USO-UM7RV00/WR",
+    "descricao": "S/W Realistic Vue(Lite)",
+    "nota": "",
+    "secao": "HM70 EVO KIT LV"
+   },
+   {
+    "codigo": "USP-P015NSA/WR",
+    "descricao": "TRANSDUTOR SETORIAL PA1-5A",
+    "nota": "S-Vue (Requer 1.01)",
+    "secao": "HM70 EVO KIT CV"
+   },
+   {
+    "codigo": "USO-UM7CA00/WR",
+    "descricao": "S/W Cardiac Measurement",
+    "nota": "",
+    "secao": "HM70 EVO KIT CV"
+   },
+   {
+    "codigo": "USO-UM7EA00/WR",
+    "descricao": "H/W ECG Module (American Standard)",
+    "nota": "",
+    "secao": "HM70 EVO KIT CV"
+   },
+   {
+    "codigo": "USP-C04AN2A/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA4-10M",
+    "nota": "Transfontanela / Pediatria",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-V02AN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A (Mini DLP)",
+    "nota": "Versão 1.03 / 150 graus / 192e",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-L05CN4A/WR",
+    "descricao": "TRANSDUTOR LINEAR LN5-12",
+    "nota": "40 mm / 128e",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-L029NSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9S",
+    "nota": "S-Vue / 44 mm/ Vascular (Requer Versão 1.01.01)",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-L029N6A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9R Vet",
+    "nota": "Veterinário / Bovinos (Linear endo retal)",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-L03MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermato / MSK / Botinha / 25.5mm / 192e",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-LF3MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK / 25.5mm / 192e",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-P039N0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA3-9B",
+    "nota": "",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-M037NMB/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO MMPT3-7",
+    "nota": "",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USO-UM7EZ00/WR",
+    "descricao": "S/W EZ-Exam+",
+    "nota": "",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM72F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "Reprodução Humana",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM72N00/WR",
+    "descricao": "S/W 2D NT",
+    "nota": "OB Medida semiautomática da TN",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM75F00/WR",
+    "descricao": "S/W 5D Follicle",
+    "nota": "Fertilidade - Contagem de folículos (requer endo volumétrico)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7CV00/WR",
+    "descricao": "S/W CrystalVue",
+    "nota": "Renderização volumétrica",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7LA00/WR",
+    "descricao": "S/W LaborAssist",
+    "nota": "Inteligência Artificial OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7ME00/WR",
+    "descricao": "S/W Mobile Export",
+    "nota": "Requer 1.01 ou superior, roteador e adaptador RJ45",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7XS00/WR",
+    "descricao": "S/W XI STIC",
+    "nota": "Cardio fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7ET00/WR",
+    "descricao": "S/W E-Strain",
+    "nota": "Elastografia por compressão",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7NT00/WR",
+    "descricao": "S/W NerveTrack",
+    "nota": "IA - Detecção de nervos periféricos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7SO00/WR",
+    "descricao": "S/W StressEcho",
+    "nota": "Cardiologia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7SR00/WR",
+    "descricao": "S/W Strain+",
+    "nota": "Cardiologia (Ventrículo esquerdo)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-AM7AL00/WR",
+    "descricao": "H/W Extended Power Pack:  6 hours. (after Full-Charge)",
+    "nota": "Bateria Extra (Carrinho)",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH7FS00/WR",
+    "descricao": "H/W Pedal [Foot Switch]",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UM7GW00/WR",
+    "descricao": "H/W Aquecedor de Gel",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ],
+  "HM70 EVO STD": [
+   {
+    "codigo": "USS-SM7ENF1DBR",
+    "descricao": "HM70 EVO V1.03 3D/4D, CW",
+    "nota": "",
+    "secao": "HM70 EVO EX STD"
+   },
+   {
+    "codigo": "USP-C028N7B/WR",
+    "descricao": "TRANSDUTOR CONVEXO CA2-8AD",
+    "nota": "192e",
+    "secao": "HM70 EVO EX STD"
+   },
+   {
+    "codigo": "USP-GN49N0C/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO EVN4-9",
+    "nota": "148 graus / 128e",
+    "secao": "HM70 EVO EX STD"
+   },
+   {
+    "codigo": "USP-L05CN4A/WR",
+    "descricao": "TRANSDUTOR LINEAR LN5-12",
+    "nota": "40 mm / 128e",
+    "secao": "HM70 EVO EX STD"
+   },
+   {
+    "codigo": "USO-EM7BA00/WR",
+    "descricao": "BOLSA MATERIAL TEXTIL COM COMPARTIMENTOS",
+    "nota": "",
+    "secao": "HM70 EVO EX STD"
+   },
+   {
+    "codigo": "USO-CM7CN30/BR",
+    "descricao": "CARRO SUPORTE UGEO HM70 EVO 3P CART OPT EXP",
+    "nota": "3 Portas / Ajuste de altura",
+    "secao": "HM70 EVO EX STD"
+   },
+   {
+    "codigo": "USP-VN48N0B/WR",
+    "descricao": "TRANSDUTOR CONVEXO VOLUMETRICO VN4-8",
+    "nota": "",
+    "secao": "HM70 EVO KIT LV"
+   },
+   {
+    "codigo": "USO-UM73D00/WR",
+    "descricao": "S/W 3DXI",
+    "nota": "",
+    "secao": "HM70 EVO KIT LV"
+   },
+   {
+    "codigo": "USO-UM7RV00/WR",
+    "descricao": "S/W Realistic Vue(Lite)",
+    "nota": "",
+    "secao": "HM70 EVO KIT LV"
+   },
+   {
+    "codigo": "USP-P015NSA/WR",
+    "descricao": "TRANSDUTOR SETORIAL PA1-5A",
+    "nota": "S-Vue (Requer 1.01)",
+    "secao": "HM70 EVO KIT CV"
+   },
+   {
+    "codigo": "USO-UM7CA00/WR",
+    "descricao": "S/W Cardiac Measurement",
+    "nota": "",
+    "secao": "HM70 EVO KIT CV"
+   },
+   {
+    "codigo": "USO-UM7EA00/WR",
+    "descricao": "H/W ECG Module (American Standard)",
+    "nota": "",
+    "secao": "HM70 EVO KIT CV"
+   },
+   {
+    "codigo": "USP-C04AN2A/WR",
+    "descricao": "TRANSDUTOR MICRO CONVEXO CA4-10M",
+    "nota": "Transfontanela / Pediatria",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-V02AN1B/WR",
+    "descricao": "TRANSDUTOR ENDOCAVITARIO VOLUMETRICO EV2-10A (Mini DLP)",
+    "nota": "Versão 1.03 / 150 graus / 192e",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-L029NSA/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9S",
+    "nota": "S-Vue / 44 mm/ Vascular (Requer Versão 1.01.01)",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-L029N6A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA2-9R Vet",
+    "nota": "Veterinário / Bovinos (Linear endo retal)",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-L03MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR LA3-22AI",
+    "nota": "Dermato / MSK / Botinha / 25.5mm / 192e",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-LF3MN2A/WR",
+    "descricao": "TRANSDUTOR LINEAR L3-22",
+    "nota": "Dermato / MSK / 25.5mm / 192e",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-P039N0A/WR",
+    "descricao": "TRANSDUTOR SETORIAL PEDIATRICO PA3-9B",
+    "nota": "",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USP-M037NMB/WR",
+    "descricao": "TRANSDUTOR TRANSESOFÁGICO MMPT3-7",
+    "nota": "",
+    "secao": "HM70 EVO OTHERS"
+   },
+   {
+    "codigo": "USO-UM7EZ00/WR",
+    "descricao": "S/W EZ-Exam+",
+    "nota": "",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM72F00/WR",
+    "descricao": "S/W 2D Follicle",
+    "nota": "Reprodução Humana",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM72N00/WR",
+    "descricao": "S/W 2D NT",
+    "nota": "OB Medida semiautomática da TN",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM75F00/WR",
+    "descricao": "S/W 5D Follicle",
+    "nota": "Fertilidade - Contagem de folículos (requer endo volumétrico)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7CV00/WR",
+    "descricao": "S/W CrystalVue",
+    "nota": "Renderização volumétrica",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7LA00/WR",
+    "descricao": "S/W LaborAssist",
+    "nota": "Inteligência Artificial OB",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7ME00/WR",
+    "descricao": "S/W Mobile Export",
+    "nota": "Requer 1.01 ou superior, roteador e adaptador RJ45",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7XS00/WR",
+    "descricao": "S/W XI STIC",
+    "nota": "Cardio fetal",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7ET00/WR",
+    "descricao": "S/W E-Strain",
+    "nota": "Elastografia por compressão",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7NT00/WR",
+    "descricao": "S/W NerveTrack",
+    "nota": "IA - Detecção de nervos periféricos",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7SO00/WR",
+    "descricao": "S/W StressEcho",
+    "nota": "Cardiologia",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-UM7SR00/WR",
+    "descricao": "S/W Strain+",
+    "nota": "Cardiologia (Ventrículo esquerdo)",
+    "secao": "FUNÇÕES"
+   },
+   {
+    "codigo": "USO-AM7AL00/WR",
+    "descricao": "H/W Extended Power Pack:  6 hours. (after Full-Charge)",
+    "nota": "Bateria Extra (Carrinho)",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UH7FS00/WR",
+    "descricao": "H/W Pedal [Foot Switch]",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   },
+   {
+    "codigo": "USO-UM7GW00/WR",
+    "descricao": "H/W Aquecedor de Gel",
+    "nota": "",
+    "secao": "ACESSÓRIOS / HW Adicionais"
+   }
+  ]
+ },
+ "promocao": {
+  "Z20": {
+   "EX": 450000
+  },
+  "W10 ELITE": {
+   "EX": 380000
+  },
+  "W10": {
+   "EX": 330000
+  },
+  "R20": {
+   "EX": 380000,
+   "LV": 50000,
+   "CV": 40000
+  },
+  "RS85 PRESTIGE": {
+   "EX": 270000,
+   "LV": 50000,
+   "CV": 40000
+  },
+  "V8": {
+   "EX": 240000,
+   "LV": 45000,
+   "CV": 35000
+  },
+  "V7": {
+   "EX": 190000,
+   "LV": 40000,
+   "CV": 30000
+  },
+  "V6": {
+   "EX": 170000,
+   "LV": 35000,
+   "CV": 25000
+  },
+  "V5": {
+   "EX": 150000,
+   "LV": 30000,
+   "CV": 20000
+  },
+  "V4": {
+   "EX": 130000,
+   "LV": 30000,
+   "CV": 20000
+  },
+  "HS40 PREMIUM": {
+   "EX": 120000,
+   "LV": 30000,
+   "CV": 20000
+  },
+  "HS40": {
+   "EX": 110000,
+   "LV": 30000,
+   "CV": 20000
+  },
+  "Q10 T.BALL SWI": {
+   "EX": 155000,
+   "LV": 35000,
+   "CV": 35000
+  },
+  "Q10 T.PAD": {
+   "EX": 135000,
+   "LV": 35000,
+   "CV": 35000
+  },
+  "HM70 EVO PREMIUM": {
+   "EX": 120000,
+   "LV": 30000,
+   "CV": 20000
+  },
+  "HM70 EVO": {
+   "EX": 110000,
+   "LV": 30000,
+   "CV": 20000
+  }
+ }
+}

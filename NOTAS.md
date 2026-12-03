@@ -3,10 +3,10 @@
 ## Contexto
 - Usuário: Rafael, backoffice de vendas. Windows (Dell, usuário `rafae`), Outlook **clássico**, conta corporativa.
 - Planilha: `C:\Users\rafae\OneDrive\Documentos\TRABALHO\0 PLANILHAS IMPORTANTES\FATURAMENTO` (extensão presumida .xlsx; o motor tenta .xlsx/.xlsm/.xls). Às vezes aberta no Excel.
-- Código no GitHub (`Halfszin/Nexus`, **público** desde 01/12/2026). Instalador gerado pelo GitHub Actions; o app instalado se atualiza sozinho pelas Releases.
+- Código no GitHub (`Halfszin/Nexus`, **público** desde 01/12/2026; continua público com o TARGET dentro, decisão do usuário em 03/12/2026 — se precisar fechar, publicar instaladores num repositório público à parte, como o TARGET-atualizacoes). Instalador gerado pelo GitHub Actions; o app instalado se atualiza sozinho pelas Releases.
 - Claude via `claude -p` logado na assinatura (sem chave de API), modelo Haiku.
 
-## Arquitetura (v0.6)
+## Arquitetura (v0.8)
 - **Motor** `motor/nexus.ps1` (Windows PowerShell 5.1, sem dependências; arquivo em UTF-8 com BOM e CRLF):
   - Vigia **todas as contas/caixas** do Outlook: `Connect-Outlook` percorre `NS.Stores` e guarda em `$script:Pastas` a Caixa de Entrada e os Itens Enviados de cada uma (Conta, Pasta, Items, Direcao). Stores sem essas pastas são ignorados.
   - Evento `ItemAdd` em cada pasta (`Nexus.recebido.N` / `Nexus.enviado.N`, N = índice em `$script:Pastas`) + varredura a cada N min em todas as pastas + recuperação ao iniciar. Deduplicação por EntryID.
@@ -18,7 +18,12 @@
   - Cada e-mail tem um `ref` em todas as suas linhas do JSONL (`email`, `resultado` com `dados` lidos, `erro`); e-mails sem regra viram `sem_regra`. O painel junta pelo `ref` num cartão.
   - `-Painel` desliga o ícone/balões próprios. Sai com código 3 se já houver outro motor rodando.
 - **Agenda Samsung** (`agenda.js`, tela Agenda): consulta só leitura à API da e2Medical (`https://agenda.efsistemas.com.br/api/v1/agenda-samsung`), filtros de/até/técnico/chamado/tipo, junta todas as páginas (200 por página). A chave (`e2a_...`) fica em `<dados>\agenda.chave`, criptografada pelo Windows (Electron `safeStorage`); nunca vai para o config.json, para a tela nem para o Git. A consulta roda no processo principal. Teste: `npm test`.
-- **Painel** Electron (`main.js`, `preload.js`, `ui/`), menu por área (Outlook → Planilha, Ferramentas, Geral; o Target entra como nova área): inicia/para o motor como processo filho, lê o JSONL a cada 1 s, notificações do Windows, bandeja, edição do config (salvar reinicia o motor), backups, iniciar com o Windows.
+- **Pedidos e empréstimos (TARGET)**, pasta `target/` (desde 0.8.0): o app TARGET inteiro (React + TypeScript, Vite) trazido para dentro do Nexus: validar pedido (Excel/PDF/imagem com OCR), empréstimos pela NF (prazo de 30 dias, aviso do Windows), painel, novo pedido (TANGO pelo Excel, desligado por padrão) e ajustes (template, LP, vendedores, pasta compartilhada). Regras e células: `target/README.md`.
+  - `npm run target` compila para `target/dist` (o `npm start` e o `npm run dist` já fazem isso). O painel abre `target/dist/index.html?embutido` num quadro (`#quadroTarget`), carregado desde o início para os avisos de vencimento rodarem; com `?embutido` o TARGET esconde o menu próprio e manda ao Nexus (postMessage) a página aberta, se "Novo pedido" está ligado e quantos empréstimos estão fora.
+  - Processo principal: `target/electron/target.cjs` (veio do `electron/main.cjs` do TARGET), canais IPC `target:*`; o `preload.js` expõe `window.target` e roda também no quadro (`nodeIntegrationInSubFrames`).
+  - Dados: empréstimos/NFs/planilhas continuam em `Documentos\TARGET` (ou na pasta compartilhada). Ajustes deste computador em `%APPDATA%\Nexus\target`; na 1ª vez copia `ajustes.json`, `catalogo.json` e `lp.json` do TARGET instalado (`%APPDATA%\TARGET`).
+  - Testes: `npm test` roda os do TARGET (regras, leitura, NF, validação, caixas, dados) junto com o da agenda.
+- **Painel** Electron (`main.js`, `preload.js`, `ui/`), menu por área (Outlook → Planilha, Pedidos e empréstimos, Ferramentas, Geral): inicia/para o motor como processo filho, lê o JSONL a cada 1 s, notificações do Windows, bandeja, edição do config (salvar reinicia o motor), backups, iniciar com o Windows.
 
 ## Regras pedidas
 1. Assunto "PEDIDO NOVO" → adicionar cliente na aba Faturamento.
@@ -54,3 +59,4 @@
 - 0.7.5 (02/12/2026): Excel escondido que o motor abre tem o processo anotado (`estado\excel_nexus.txt`) e é fechado no fim, mesmo com erro; ao iniciar e quando a planilha está travada, fecha os que sobraram (só EXCEL sem janela). Causa provável do "planilha em uso" depois dos erros anteriores.
 - 0.7.6 (02/12/2026): VENDEDOR lido da célula M9 (aba Pedido de Vendas) da planilha do pedido anexada, com tradução para o nome curto; campos `anexo` e `traduzir`; `New-ExcelEscondido` reaproveitado.
 - 0.7.7 / 0.7.8 (02/12/2026): VENDEDOR = só o primeiro nome do pedido (`primeiro_nome`), com `excecoes` (Jose Escani = ESCANI).
+- 0.8.0 (03/12/2026): TARGET dentro do Nexus (pasta `target/`): área "Pedidos e empréstimos" no menu com Painel de empréstimos, Empréstimos, Validar pedido, Novo pedido e Ajustes de pedidos. Ajustes do TARGET instalado são trazidos uma vez. Motor sem mudança de lógica.

@@ -1,20 +1,30 @@
 {
   "name": "nexus",
   "productName": "Nexus",
-  "version": "0.7.8",
+  "version": "0.8.0",
   "description": "Painel do Nexus: monitor do Outlook que atualiza a planilha de faturamento",
   "author": "Rafael",
   "main": "main.js",
   "private": true,
   "scripts": {
-    "start": "electron .",
-    "test": "node --test agenda.test.js",
-    "dist": "electron-builder --win nsis --publish never",
-    "pasta": "electron-builder --win dir"
+    "start": "npm run target && electron .",
+    "target": "tsc -b target && vite build target",
+    "test": "node --test agenda.test.js target/src/lib/*.test.ts target/electron/*.test.cjs",
+    "dist": "npm run target && electron-builder --win nsis --publish never",
+    "pasta": "npm run target && electron-builder --win dir"
   },
   "devDependencies": {
+    "@types/react": "19.1.2",
+    "@types/react-dom": "19.1.2",
+    "@vitejs/plugin-react": "4.4.1",
     "electron": "^45.5.0",
-    "electron-builder": "^26.0.0"
+    "electron-builder": "^26.0.0",
+    "motion": "12.43.0",
+    "pdfjs-dist": "4.10.38",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "typescript": "5.8.3",
+    "vite": "6.3.5"
   },
   "build": {
     "appId": "br.rafael.nexus",
@@ -26,9 +36,20 @@
       "main.js",
       "preload.js",
       "agenda.js",
+      "target/dist/**",
+      "target/electron/target.cjs",
+      "target/electron/caixas.cjs",
+      "target/electron/dados.cjs",
+      "target/electron/excel-fill.ps1",
       "ui/**",
       "assets/**",
       "package.json"
+    ],
+    "asarUnpack": [
+      "target/electron/excel-fill.ps1",
+      "node_modules/tesseract.js/**",
+      "node_modules/tesseract.js-core/**",
+      "node_modules/@tesseract.js-data/**"
     ],
     "extraResources": [
       {
@@ -57,6 +78,9 @@
     ]
   },
   "dependencies": {
-    "electron-updater": "6.3.9"
+    "@tesseract.js-data/por": "1.0.0",
+    "electron-updater": "6.3.9",
+    "fflate": "0.8.2",
+    "tesseract.js": "5.1.1"
   }
 }

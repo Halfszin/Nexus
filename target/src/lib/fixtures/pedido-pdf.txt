@@ -1,0 +1,114 @@
+                                                                                                                     PEDIDO DE VENDA Versão Padrão 10.26_TANGO                                                                                  11/16/2026
+                                                                                                                                                                                                                                                                                 TARGET
+
+
+
+
+                                                                                                                                                                                         BO_20260000416692
+
+
+                      HME (HEALTH & MEDICAL EQUIPAMENT)                                                                    REP:      TARGET                   TARGET                                             REGIONAL:BRUNA LOPES
+             CNPJ FINANCEIRO: CNPJ 00.280.273/0007-22 I.E. 116.810.684.110                                            MEIO DE
+                                                                                                               CONHECIMENTO:        Visita                      Visita                                   ESPECIALIDADE: CardiologiaImagem Geral
+ Av Doutor Chucri Zaidan, 1240, Bairro: Vila São Francisco Zona Sul, CEP.: 04711-130 São
+                                                                                                                        NOME
+ Paulo, SP - BRASIL TEL.: 11 56446400 Contact Center: 11 4004-5047                                             ESCOLA/EVENTO:                                  VISITA                                          VENDEDOR:                                   Jose Escani
+          CNPJ DE FATURAMENTO: CNPJ 00.280.273/0010-28 I.E. : 257.541.608                                        INTENÇÃO: Consumo                           Consumo                                                   LOCAL: Clínica Particular
+                                                                                                                                                                                                                                        Clínica Particular
+   Rod Contorno Sul de Garuva Sidney Pensky, 2201, Bairro: Palmital, CEP.:89248-000 -
+                                   Garuva, SC - BRASIL                                                                  DEMO: Não                                Não                                                      USO: Humano                        Humano
+1. DADOS PARA FATURAMENTO
+*RAZÃO SOCIAL / NOME:            CLINICA DE DIAGNOSTICO POR IMAGEM                                                                                                                   SAO FRANCISCO DE ASSIS
+                   *CNPJ:              11222333000181                                                                                                           *CPF:
+                      *IE :         ISENTO          Contribuinte de ICMS:
+                                                                                                             Pessoa Física
+                                                                                                            Não                                                  RG:
+             *ENDEREÇO: AV. PAULISTA                                                                                                  E-MAIL:                                                                          A@B.COM
+        *COMPLEMENTO: SALA 12                                                                                                           *Nº:             1000
+                 *BAIRRO: BELA VISTA                                                                                                   *CEP:             01310100
+                 *CIDADE: SAO PAULO                                                                                                     *UF:             SP
+              *CONTATO: ANA                                                                                                            *PAÍS:                                                                            BRASIL
+                *DDD-TEL: 1133334444                                                                                                 *DDD-CEL:           11912345678
+2. DADOS PARA ENTREGA (PREENCHER CASO SEJA DIFERENTE DOS DADOS PARA FATURAMENTO OU INFORMAR "O MESMO DE FATURAMENTO")
+*RAZÃO SOCIAL / NOME:
+                     *CNPJ:                                                                                            *CPF:
+                                                                                      Pessoa Física
+                    *IE / RG:                             Contribuinte de ICMS:     p6                                  RG:
+                *ENDEREÇO:O MESMO DE FATURAMENTO                                                      E-MAIL:
+          *COMPLEMENTO:                                                                                 *Nº:
+                   *BAIRRO:                                                                            *CEP:
+                   *CIDADE:                                                                             *UF:
+                 *CONTATO:                                                                             *PAÍS:
+                  *DDD-TEL:                                                                          *DDD-CEL:
+Atenção: Por favor conferir o endereço de entrega, pois após a emissão da nota fiscal, não será mais possível a alteração dos endereços.
+                                                                     INCLUSO NO SISTEMA:                                            H/W Physical Keyboard                       S/W UterineContour, H/W Gel Warmer TYPE2
+                                                                     V4                                                             H/W SSD 512GB                               H/W Cable Hook, S/W AutoIMT+
+                                                                     V4 4P CW Keyboard V2.00 BR                                     H/W 3D Motor Board                          S/W DICOM
+                                                                     21.5" LED Monitor                                              S/W BiometryAssist                          S/W ElastoScan + E-Strain
+             DESCRIÇÃO DO EQUIPAMENTO:                               14" Wide LED Touch Screen                                      S/W ClearVision                             S/W Needle Mate+
+                                                                     4P-Probe Port BD                                               S/W CW Function, S/W EzExam+                S/W Panoramic+
+                                                                     5 Probe Holders                                                S/W HQ-Vision                               S/W Mobile Export
+                                                                     Articulated Arm, H/W CW Board                                  S/W MultiVision
+
+    MODELO:       V8V4                    EX: SIMSIM                          1                   KIT LV: SIMNÃO                   QTDE                             KIT CV: SIMSIM                                 1                      OPCIONAL: NÃO
+                                                                                                                                                                                                                                                      NÃO
+                     QTDE.                                                                                                  DESCRIÇÃO                                                                                                        PREÇO
+                        1                                           V4 4P 3D KBD CW V2.00
+                        1                                           TRANSDUTOR CONVEXO CA2-8AD
+                        1                                           TRANSDUTOR ENDOCAVITARIO EA2-11AVE
+                        1                                           TRANSDUTOR LINEAR LA3-16AD
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+CONFIGURAÇÃO DE KIT LV: NÃO
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+CONFIGURAÇÃO DE KIT CV: SIM
+                        1                                           TRANSDUTOR SETORIAL ADULTO PA1-5AED
+                        1                                           [HW/SW] V4 CV KIT BR
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+CONFIGURAÇÃO DE OPCIONAL: NÃO
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                        -                                           -
+                                                                                                                                                                      *VALOR TOTAL (R$): R$                                                                                         300,000.00
+3. FORMAS E CONDIÇÕES PARA PAGAMENTO
+              *FORMAS DE PAGAMENTO:ANTECIPADO
+                                    ANTECIPADO                                                                                                              *VALOR FINANCIADO (R$): R$                                                                                                          -
+                 *VALOR ANTECIPADO (R$): R$                                                                                            300,000.00                                         *SINAL: R$                                                                                            -
+                                   *OUTROS: R$                                                                                                       -                 *FINANCIADO POR: -
+                                              SAMSUNG ELETRÔNICA DA AMAZÔNIA LTDA. CNPJ 00.280.273/0007-22 - Banco: Santander Agência: 3689- Conta Corrente: 13002369-0 Cód. Identificador: CPF e CNPJ do comprador, igual ao deste pedido de vendas. Para OCT: No campo Finalidade o CNPJ do
+      DADOS BANCÁRIOS SAMSUNG:                depositante; Para OCT: No campo Remetente o CPF do depositante.
+
+4. CONTRA-PARTIDA                              SIM ( )             NÃO ( )
+                      EQUIPAMENTO:                                                                                                       MODELO:                                                                       MARCA:
+5. AUTORIZAÇÃO DE CONTATO                                            SIM ( )                NÃO ( )
+Ao selecionar "sim", declaro que aceito que a SAMSUNG faça envio de comunicações sobre ofertas de produtos e serviços, Lançamentos, informações sobre EOL / EOS.
+
+    *OBS:                                                                                                      Entrega agendada com o cliente
+
+
+
+               ***Por favor, conferir o endereço de entrega. Após a emissão da Nota Fiscal, não será mais possível a alteração dos endereços.***
+                                                      Declaro que li e aceito os termos acima descritos: Comprador. x
+                                                                                                                                                                                                                                                                  1/2
+

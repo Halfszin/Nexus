@@ -59,6 +59,16 @@ O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem a
 
 Sem o painel, o motor também roda sozinho: `motor\iniciar.bat` e `motor\testar.bat`.
 
+## Pedidos e empréstimos (TARGET)
+
+O TARGET agora faz parte do Nexus (área **Pedidos e empréstimos** do menu):
+- **Validar pedido**: arraste o Excel do TANGO, o PDF ou a foto do pedido e veja o que está errado, o que conferir e o que está certo.
+- **Empréstimos** e **Painel de empréstimos**: anexe a NF e o Nexus preenche os dados; prazo de 30 dias com aviso do Windows.
+- **Novo pedido**: aparece no menu quando ligado em **Ajustes de pedidos**.
+- **Ajustes de pedidos**: template de pedido, lista de preços (LP), vendedores, pasta compartilhada da equipe e tema.
+
+Os empréstimos e as NFs continuam em `Documentos\TARGET` (ou na pasta compartilhada). Quem já usava o TARGET instalado não perde nada: os ajustes dele são trazidos na primeira vez que o Nexus abre. Detalhes das regras: `target/README.md`.
+
 ## Agenda Samsung
 
 Tela **Agenda**: consulta os atendimentos de aplicação e serviço da agenda Samsung da e2Medical (data, hora, chamado, técnico, situação). Só leitura.

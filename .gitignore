@@ -6,3 +6,4 @@ motor/backups/
 motor/agenda.chave
 *.xlsx
 *.xlsm
+!target/src/lib/fixtures/*.xlsx
