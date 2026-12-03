@@ -60,3 +60,4 @@
 - 0.7.6 (02/12/2026): VENDEDOR lido da célula M9 (aba Pedido de Vendas) da planilha do pedido anexada, com tradução para o nome curto; campos `anexo` e `traduzir`; `New-ExcelEscondido` reaproveitado.
 - 0.7.7 / 0.7.8 (02/12/2026): VENDEDOR = só o primeiro nome do pedido (`primeiro_nome`), com `excecoes` (Jose Escani = ESCANI).
 - 0.8.0 (03/12/2026): TARGET dentro do Nexus (pasta `target/`): área "Pedidos e empréstimos" no menu com Painel de empréstimos, Empréstimos, Validar pedido, Novo pedido e Ajustes de pedidos. Ajustes do TARGET instalado são trazidos uma vez. Motor sem mudança de lógica.
+- 0.8.1 (03/12/2026): Agenda Samsung com duas formas de ver: Lista (como antes) e Calendário (um quadro por mês, atendimentos por dia com hora · técnico, cor por tipo, ✓ realizado); a escolha fica lembrada.

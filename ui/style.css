@@ -270,3 +270,28 @@ main.sem-margem { padding: 0; overflow: hidden; }
 #tela-target.ativa { height: 100%; }
 #quadroTarget { width: 100%; height: 100%; border: 0; display: block; }
 .nav .selo { float: right; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--acento); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+
+/* agenda: lista ou calendário */
+.visao-agenda { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.alternar { display: inline-flex; border: 1px solid var(--borda); border-radius: 8px; overflow: hidden; }
+.alternar button { background: transparent; color: var(--suave); border: 0; padding: 6px 14px; cursor: pointer; font: inherit; font-size: 13px; }
+.alternar button.ativo { background: rgba(79, 140, 255, 0.18); color: var(--texto); }
+.legenda { color: var(--suave); font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.legenda .marca { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-left: 8px; }
+.marca.aplicacao, .mes .item.aplicacao { --cor: var(--acento); }
+.marca.servico, .mes .item.servico { --cor: var(--aviso); }
+.legenda .marca { background: var(--cor); }
+.legenda .feito { margin-left: 8px; }
+.mes { margin-bottom: 20px; }
+.mes h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.mes .grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.mes .sem { color: var(--suave); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 2px 6px; }
+.mes .dia { background: var(--painel); border: 1px solid var(--borda); border-radius: 8px; min-height: 92px; max-height: 160px; overflow-y: auto; padding: 4px 5px; }
+.mes .dia.fora { background: transparent; border-color: transparent; }
+.mes .dia.fora .item { opacity: .5; }
+.mes .dia.hoje { border-color: var(--acento); }
+.mes .num { display: flex; justify-content: space-between; font-size: 12px; color: var(--suave); margin-bottom: 3px; }
+.mes .num b { background: var(--painel-2); color: var(--texto); border-radius: 8px; padding: 0 6px; font-weight: 600; font-size: 11px; }
+.mes .item { font-size: 11px; line-height: 1.3; padding: 2px 5px; margin-bottom: 2px; border-radius: 4px; border-left: 3px solid var(--cor, var(--suave));
+  background: color-mix(in srgb, var(--cor, var(--suave)) 14%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mes .item.feito { opacity: .6; }

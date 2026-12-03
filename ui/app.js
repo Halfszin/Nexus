@@ -329,10 +329,24 @@ async function consultarAgenda() {
   b.textContent = 'Consultar';
   if (r.erro) { $('agendaErro').textContent = r.erro; return; }
 
+  ultimaAgenda = r;
+  mostrarAgenda();
+}
+
+let ultimaAgenda = null;
+let visaoAgenda = (() => { try { return localStorage.getItem('visaoAgenda') || 'lista'; } catch { return 'lista'; } })();
+
+function mostrarAgenda() {
+  const r = ultimaAgenda;
   const lista = r.atendimentos;
+  const cal = visaoAgenda === 'calendario';
+  document.querySelectorAll('[data-visao]').forEach(b => b.classList.toggle('ativo', b.dataset.visao === visaoAgenda));
+  $('visaoAgenda').hidden = lista.length === 0;
+  $('calendarioAgenda').hidden = !cal || lista.length === 0;
+  if (cal) $('calendarioAgenda').innerHTML = calendario(lista, r.de, r.ate);
   $('agendaResumo').textContent = `${lista.length} dia(s) de atendimento de ${dataBr(r.de)} a ${dataBr(r.ate)}` +
     (r.incompleto ? ` (mostrando os primeiros; o total é ${r.total}, diminua o período)` : '') + '.';
-  $('tabelaAgendaWrap').hidden = lista.length === 0;
+  $('tabelaAgendaWrap').hidden = cal || lista.length === 0;
   $('vazioAgenda').hidden = lista.length > 0;
   $('vazioAgenda').textContent = 'Nenhum atendimento nesse período com esses filtros.';
   let diaAnterior = null;
@@ -351,6 +365,42 @@ async function consultarAgenda() {
   }).join('');
 }
 
+// um quadro por mês do período; cada dia lista os atendimentos (hora · técnico), cor pelo tipo
+function calendario(lista, de, ate) {
+  const porDia = {};
+  for (const a of lista) (porDia[a.data] ||= []).push(a);
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const hoje = iso(new Date());
+  const inicio = new Date((de || lista[0].data) + 'T12:00:00');
+  const fim = new Date((ate || lista[lista.length - 1].data) + 'T12:00:00');
+  let html = '';
+  for (let m = new Date(inicio.getFullYear(), inicio.getMonth(), 1, 12); m <= fim; m = new Date(m.getFullYear(), m.getMonth() + 1, 1, 12)) {
+    let nome = m.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    nome = nome[0].toUpperCase() + nome.slice(1);
+    let cel = '';
+    for (let i = 0; i < m.getDay(); i++) cel += '<div class="dia fora"></div>';   // semana começa no domingo
+    for (let d = new Date(m); d.getMonth() === m.getMonth(); d.setDate(d.getDate() + 1)) {
+      const k = iso(d);
+      const doPeriodo = (!de || k >= de) && (!ate || k <= ate);
+      const itens = (porDia[k] || []).map(a => `
+        <div class="item ${esc(a.tipo)} ${a.situacao === 'realizado' ? 'feito' : ''}"
+             title="${esc(`${TIPOS[a.tipo] || a.tipo} · chamado ${a.chamado} · ${SITUACOES[a.situacao] || a.situacao}`)}">
+          ${a.situacao === 'realizado' ? '✓ ' : ''}${esc(a.hora || '—')} · ${esc(a.tecnico || 'sem técnico')}
+        </div>`).join('');
+      cel += `<div class="dia ${doPeriodo ? '' : 'fora'} ${k === hoje ? 'hoje' : ''}">
+        <span class="num">${d.getDate()}${porDia[k] ? `<b>${porDia[k].length}</b>` : ''}</span>${itens}</div>`;
+    }
+    html += `<div class="mes"><h3>${esc(nome)}</h3><div class="grade">
+      ${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map(s => `<div class="sem">${s}</div>`).join('')}${cel}</div></div>`;
+  }
+  return html;
+}
+
+document.querySelectorAll('[data-visao]').forEach(b => b.addEventListener('click', () => {
+  visaoAgenda = b.dataset.visao;
+  try { localStorage.setItem('visaoAgenda', visaoAgenda); } catch { /* só não lembra da escolha */ }
+  if (ultimaAgenda) mostrarAgenda();
+}));
 $('formAgenda').addEventListener('submit', e => { e.preventDefault(); consultarAgenda(); });
 
 $('btnSalvarChave').addEventListener('click', async () => {

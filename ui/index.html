@@ -167,6 +167,14 @@
         <button class="btn primario" id="btnAgenda">Consultar</button>
       </form>
       <p class="erro-texto" id="agendaErro"></p>
+      <div class="visao-agenda" id="visaoAgenda" hidden>
+        <div class="alternar" role="group" aria-label="Forma de ver">
+          <button type="button" data-visao="lista" class="ativo">Lista</button>
+          <button type="button" data-visao="calendario">Calendário</button>
+        </div>
+        <span class="legenda"><i class="marca aplicacao"></i>Aplicação <i class="marca servico"></i>Serviço <span class="feito">✓ realizado</span></span>
+      </div>
+      <div id="calendarioAgenda" hidden></div>
       <table class="tabela tabela-agenda" id="tabelaAgendaWrap" hidden>
         <thead><tr><th>Data</th><th>Hora</th><th>Chamado</th><th>Técnico</th><th>Tipo</th><th>Situação</th></tr></thead>
         <tbody id="tabelaAgenda"></tbody>
