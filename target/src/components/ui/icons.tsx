@@ -32,3 +32,9 @@ export const IconSetaEsquerda = (p: P) => <Icon {...p}><path d="M15 6l-6 6l6 6" 
 /** Ícone de situação de uma conferência: erro, conferir, correto. */
 export const IconStatus = ({ s, className }: { s: Status; className?: string }) =>
   s === "erro" ? <IconErro className={className} /> : s === "aviso" ? <IconAlerta className={className} /> : <IconOk className={className} />
+export const IconMaleta = (p: P) => <Icon {...p}><path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9z" /><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2" /><path d="M12 12l0 .01" /><path d="M3 13a20 20 0 0 0 18 0" /></Icon>
+export const IconRelogio = (p: P) => <Icon {...p}><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></Icon>
+export const IconDevolver = (p: P) => <Icon {...p}><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></Icon>
+export const IconCaixa = (p: P) => <Icon {...p}><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /><path d="M12 12l8 -4.5" /><path d="M12 12l0 9" /><path d="M12 12l-8 -4.5" /></Icon>
+export const IconRaio = (p: P) => <Icon {...p}><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></Icon>
+export const IconPulso = (p: P) => <Icon {...p}><path d="M3 12h4.5l1.5 -6l4 12l2 -9l1.5 3h4.5" /></Icon>

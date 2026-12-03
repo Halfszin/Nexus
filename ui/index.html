@@ -6,7 +6,7 @@
   <title>Nexus</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="inicio">
   <aside class="lateral">
     <div class="marca">
       <img src="../assets/icone.png" alt="">
@@ -15,29 +15,10 @@
         <span id="versao"></span>
       </div>
     </div>
-    <nav>
-      <button class="nav ativo" data-tela="inicio">Início</button>
-
-      <p class="grupo">Outlook → Planilha</p>
-      <button class="nav" data-tela="painel">Resumo</button>
-      <button class="nav" data-tela="atividade">E-mails tratados</button>
-      <button class="nav" data-tela="regras">Regras</button>
-      <button class="nav" data-tela="backups">Backups</button>
-
-      <p class="grupo">Pedidos e empréstimos</p>
-      <button class="nav" data-target="painel">Painel de empréstimos</button>
-      <button class="nav" data-target="emprestimos">Empréstimos <span class="selo" id="seloEmprestimos" hidden></span></button>
-      <button class="nav" data-target="validar">Validar pedido</button>
-      <button class="nav" data-target="pedido" id="navNovoPedido" hidden>Novo pedido</button>
-      <button class="nav" data-target="configuracoes">Ajustes de pedidos</button>
-
-      <p class="grupo">Ferramentas</p>
-      <button class="nav" data-tela="agenda">Agenda Samsung</button>
-      <button class="nav" data-tela="senhas">Senhas das máquinas <span class="selo alerta" id="seloSenhas" hidden></span></button>
-
-      <p class="grupo">Geral</p>
-      <button class="nav" data-tela="config">Configurações</button>
-    </nav>
+    <!-- o menu mostra só as funções do módulo aberto; no Início não há menu -->
+    <button class="nav inicio-btn" data-tela="inicio" title="Voltar aos módulos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5L12 4l8 7.5"/><path d="M6 10v9.5h4.5V15h3v4.5H18V10"/></svg><span>Início</span></button>
+    <div class="modulo-atual" id="moduloAtual"><span class="mini-icone" id="moduloIcone"></span><strong id="moduloNome"></strong></div>
+    <nav id="navModulo"></nav>
     <div class="rodape-lateral">
       <button class="btn primario atualizar" id="btnAtualizar" hidden>Reiniciar e atualizar</button>
       <div class="status-motor" id="statusMotor">
@@ -51,6 +32,10 @@
     <!-- ================= INÍCIO (MÓDULOS) ================= -->
     <section class="tela ativa" id="tela-inicio">
       <header class="inicio-topo">
+        <div class="inicio-acoes">
+          <button class="btn primario" id="btnAtualizarInicio" hidden>Reiniciar e atualizar</button>
+          <button class="icone-btn" data-tela="geral" title="Configurações gerais" aria-label="Configurações gerais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        </div>
         <p class="sobretitulo">Módulos</p>
         <h1>Acesse os módulos do sistema</h1>
         <p class="sub">Escolha uma opção abaixo para continuar</p>
@@ -214,9 +199,35 @@
         <button class="btn primario" type="submit">Salvar máquina</button>
         <button class="btn" type="button" id="btnCancelarMaquina">Cancelar</button>
       </form>
-      <div class="filtro-senhas"><input type="search" id="buscaSenhas" placeholder="Procurar equipamento, série ou senha"></div>
+      <div class="filtro-senhas" id="filtroSenhas"><input type="search" id="buscaSenhas" placeholder="Procurar equipamento, série ou senha"></div>
       <div id="listaMaquinas" class="maquinas"></div>
       <p class="vazio" id="vazioSenhas">Nenhuma máquina cadastrada. Clique em <strong>Nova máquina</strong>, informe o equipamento e o número de série, e depois adicione as senhas dela.</p>
+    </section>
+
+    <!-- ================= CONFIGURAÇÕES DA AGENDA ================= -->
+    <section class="tela" id="tela-agenda-config">
+      <header class="topo"><div><h1>Configurações da agenda</h1><p class="sub">Acesso à API da agenda Samsung (e2Medical).</p></div></header>
+      <div class="form">
+        <h2>Agenda Samsung</h2>
+        <label class="campo largo">Chave de acesso da e2Medical (começa com e2a_). Fica guardada criptografada só neste computador.
+          <div class="linha">
+            <input type="password" id="cfgChaveAgenda" autocomplete="off" placeholder="cole a chave aqui">
+            <button type="button" class="btn secundario" id="btnSalvarChave">Salvar chave</button>
+            <button type="button" class="btn fantasma" id="btnApagarChave">Remover</button>
+          </div>
+        </label>
+        <p class="sub" id="statusChaveAgenda"></p>
+
+      </div>
+    </section>
+
+    <!-- ================= CONFIGURAÇÕES GERAIS ================= -->
+    <section class="tela" id="tela-geral">
+      <header class="topo"><div><h1>Configurações gerais</h1><p class="sub">Valem para o Nexus inteiro.</p></div></header>
+      <div class="form">
+        <h2>Aplicativo</h2>
+        <label class="chave"><input type="checkbox" id="cfgAutostart"> Abrir o Nexus junto com o Windows (minimizado)</label>
+      </div>
     </section>
 
     <section class="tela" id="tela-agenda">
@@ -259,7 +270,7 @@
     <!-- ================= CONFIG ================= -->
     <section class="tela" id="tela-config">
       <header class="topo">
-        <div><h1>Configurações</h1><p class="sub">Salvar reinicia o motor automaticamente.</p></div>
+        <div><h1>Configurações do Outlook</h1><p class="sub">Planilha, monitoramento das contas e leitura dos e-mails. Salvar reinicia o motor automaticamente.</p></div>
         <div class="acoes"><button class="btn primario" id="btnSalvarConfig">Salvar</button></div>
       </header>
 
@@ -280,20 +291,11 @@
         <label class="campo">Recuperar e-mails das últimas (horas)<input type="number" id="cfgRecuperar" min="0"></label>
         <label class="chave"><input type="checkbox" id="cfgIgnorarRe"> Ignorar respostas e encaminhamentos (RE:, ENC:, FW:)</label>
         <label class="chave"><input type="checkbox" id="cfgNotif"> Mostrar notificações do Windows</label>
+        <label class="chave"><input type="checkbox" id="cfgAutoMotor"> Iniciar o motor ao abrir o painel</label>
 
         <h2>Contas vigiadas</h2>
         <label class="campo largo">Vigiar só estas contas (separadas por vírgula; vazio = todas)<input type="text" id="cfgContasIncluir" placeholder="ex.: vendas@empresa.com.br"></label>
         <label class="campo largo">Ignorar estas contas (separadas por vírgula)<input type="text" id="cfgContasIgnorar" placeholder="ex.: Arquivo Morto"></label>
-
-        <h2>Agenda Samsung</h2>
-        <label class="campo largo">Chave de acesso da e2Medical (começa com e2a_). Fica guardada criptografada só neste computador.
-          <div class="linha">
-            <input type="password" id="cfgChaveAgenda" autocomplete="off" placeholder="cole a chave aqui">
-            <button type="button" class="btn secundario" id="btnSalvarChave">Salvar chave</button>
-            <button type="button" class="btn fantasma" id="btnApagarChave">Remover</button>
-          </div>
-        </label>
-        <p class="sub" id="statusChaveAgenda"></p>
 
         <h2>Claude</h2>
         <label class="chave"><input type="checkbox" id="cfgClaudeAtivo"> Usar o Claude para ler os e-mails</label>
@@ -305,9 +307,6 @@
         </label>
         <label class="campo">Tempo limite (segundos)<input type="number" id="cfgTimeout" min="10"></label>
 
-        <h2>Aplicativo</h2>
-        <label class="chave"><input type="checkbox" id="cfgAutoMotor"> Iniciar o motor ao abrir o painel</label>
-        <label class="chave"><input type="checkbox" id="cfgAutostart"> Abrir o Nexus junto com o Windows (minimizado)</label>
       </div>
     </section>
 

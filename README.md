@@ -61,7 +61,7 @@ Sem o painel, o motor também roda sozinho: `motor\iniciar.bat` e `motor\testar.
 
 ## Início (módulos)
 
-O Nexus abre na tela **Início**, com um cartão por módulo: Empréstimo, Agenda, Senhas (em breve), Pedidos e Outlook. Clicar no cartão leva direto ao módulo; o menu da esquerda continua valendo.
+O Nexus abre na tela **Início**, com um cartão por módulo: Empréstimo, Agenda, Senhas, Pedidos e Outlook. Dentro de um módulo, o menu da esquerda mostra só as funções dele, inclusive as **Configurações** daquele módulo, e o botão **Início** volta aos cartões. A engrenagem do Início abre as configurações gerais (abrir com o Windows).
 
 ## Senhas das máquinas
 

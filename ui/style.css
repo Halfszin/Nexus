@@ -14,6 +14,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -297,7 +298,8 @@ main.sem-margem { padding: 0; overflow: hidden; }
 .mes .item.feito { opacity: .6; }
 
 /* ---------- início: cartões dos módulos */
-#tela-inicio { max-width: 1100px; }
+#tela-inicio { max-width: 1560px; margin: 0 auto; padding-top: 2vh; }
+#tela-inicio .modulo { min-height: clamp(210px, 28vh, 300px); }
 .inicio-topo { margin: 8px 0 28px; }
 .sobretitulo { color: var(--acento); font-size: 12px; letter-spacing: .3em; text-transform: uppercase; border-left: 2px solid var(--acento); padding-left: 12px; margin: 0 0 10px; }
 .inicio-topo h1 { font-size: 30px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 6px; }
@@ -380,3 +382,47 @@ main.sem-margem { padding: 0; overflow: hidden; }
 .barra.erro i { background: var(--erro); }
 .vazio.pequeno { font-size: 13px; padding: 6px 0; }
 .nav .selo.alerta { background: var(--erro); }
+
+/* ---------- menu por módulo: no Início não há menu; dentro de um módulo, só as funções dele */
+body.inicio .lateral { display: none; }
+body.inicio main { padding: 36px clamp(24px, 4vw, 64px); }
+.inicio-btn { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.inicio-btn svg { width: 18px; height: 18px; }
+.modulo-atual { display: flex; align-items: center; gap: 10px; padding: 12px 10px; margin-bottom: 8px; border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
+.modulo-atual strong { font-size: 15px; }
+.mini-icone { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, var(--c2), var(--c1)); }
+.mini-icone svg { width: 18px; height: 18px; }
+.modulo-atual { --c1: #2e6fe6; --c2: #4f8cff; }
+.modulo-atual.emprestimo { --c1: #1d4ed8; --c2: #3b82f6; }
+.modulo-atual.agenda { --c1: #6d28d9; --c2: #8b5cf6; }
+.modulo-atual.senhas { --c1: #0f766e; --c2: #2dd4bf; }
+.modulo-atual.pedidos { --c1: #c2410c; --c2: #f59e0b; }
+.modulo-atual.outlook { --c1: #3730a3; --c2: #6366f1; }
+.modulo-atual.geral { --c1: #374151; --c2: #6b7280; }
+.inicio-topo { position: relative; }
+.inicio-acoes { position: absolute; right: 0; top: 0; display: flex; gap: 10px; align-items: center; }
+.icone-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--borda); background: var(--painel); display: grid; place-items: center; color: var(--suave); }
+.icone-btn:hover { color: var(--texto); border-color: #3a4150; }
+.icone-btn svg { width: 20px; height: 20px; }
+
+/* senhas: um cartão por máquina; clicar abre as senhas dela */
+.maq-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.maq-cartao {
+  --c: 45 212 191;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 18px 20px; min-height: 170px;
+  border-radius: 14px; border: 1px solid var(--borda); color: var(--texto); font: inherit;
+  background: linear-gradient(155deg, rgb(var(--c) / 14%), transparent 60%), var(--painel);
+  transition: transform .15s ease, border-color .15s ease;
+}
+.maq-cartao:hover { transform: translateY(-2px); border-color: rgb(var(--c) / 70%); }
+.maq-cartao.aviso { --c: 241 180 76; border-color: rgb(241 180 76 / 45%); }
+.maq-cartao.erro { --c: 244 106 106; border-color: rgb(244 106 106 / 50%); }
+.maq-cartao-topo { display: flex; width: 100%; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.maq-cartao-icone { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, #2dd4bf, #0f766e); }
+.maq-cartao-icone svg { width: 22px; height: 22px; }
+.maq-cartao strong { font-size: 18px; }
+.maq-cartao-serie { color: var(--suave); font-size: 13px; }
+.maq-cartao-rodape { margin-top: auto; padding-top: 12px; display: flex; width: 100%; justify-content: space-between; gap: 8px; color: var(--suave); font-size: 12px; border-top: 1px solid var(--borda); }
+.maq-cartao .prazo { margin: 0; }
+.prazo:not(.ok):not(.aviso):not(.erro) { background: var(--painel-2); color: var(--suave); }
+.link.voltar { margin-bottom: 12px; }

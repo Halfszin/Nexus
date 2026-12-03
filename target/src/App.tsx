@@ -15,15 +15,18 @@ import Configuracoes from "./pages/Configuracoes"
 
 const PAGINAS = ["painel", "validar", "emprestimos", "pedido", "configuracoes"] as const
 type Pagina = (typeof PAGINAS)[number]
-const TITULOS: Record<Pagina, { nome: string; descricao: string }> = {
-  validar: { nome: "Validar pedido", descricao: "Confira o pedido pelas regras do manual, do template de pedido e da lista de preços" },
-  painel: { nome: "Painel", descricao: "Empréstimos que precisam de ação e a situação dos equipamentos emprestados" },
+const TITULOS: Record<Pagina, { nome: string; descricao: string; grupo?: string }> = {
+  validar: { nome: "Validar pedido", descricao: "Confira o pedido pelas regras do manual, do template de pedido e da lista de preços", grupo: "Pedidos" },
+  painel: { nome: "Empréstimos", descricao: "Empréstimos que precisam de ação e a situação dos equipamentos emprestados", grupo: "Painel" },
   emprestimos: { nome: "Empréstimos", descricao: `Prazo de até ${PRAZO_MAX} dias contado da emissão da nota · aviso ${AVISO_DIAS} dias antes de vencer` },
   pedido: { nome: "Novo pedido de venda", descricao: "Preenchimento do template de pedido (em desenvolvimento)" },
   configuracoes: { nome: "Configurações", descricao: "Planilhas de referência, vendedores, pasta compartilhada, aparência e módulos" },
 }
+// "#/configuracoes/emprestimos": a parte depois da barra escolhe as seções (no Nexus, as de cada módulo)
+const SECOES: Record<string, string[]> = { emprestimos: ["pasta"], pedidos: ["planilhas", "vendedores", "modulos"] }
+const secoesDaHash = () => SECOES[location.hash.replace(/^#\/?/, "").split("/")[1] ?? ""]
 const daHash = (): Pagina | "floating-dock" => {
-  const h = location.hash.replace(/^#\/?/, "")
+  const h = location.hash.replace(/^#\/?/, "").split("/")[0]
   return h === "floating-dock" ? h : (PAGINAS as readonly string[]).includes(h) ? (h as Pagina) : "painel"
 }
 
@@ -32,6 +35,7 @@ const EMBUTIDO = new URLSearchParams(location.search).has("embutido")
 
 export default function App() {
   const [pagina, setPagina] = useState(daHash)
+  const [hash, setHash] = useState(location.hash)
   const [emprestimos, setEmprestimos] = useState<Emprestimo[] | null>(null)
   const [erro, setErro] = useState("")
   const [ajustes, setAjustes] = useState<Ajustes>({})
@@ -46,7 +50,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const f = () => setPagina(daHash())
+    const f = () => (setPagina(daHash()), setHash(location.hash)) // a hash inteira: troca as seções de Configurações
     addEventListener("hashchange", f)
     return () => removeEventListener("hashchange", f)
   }, [])
@@ -61,7 +65,7 @@ export default function App() {
     )
   }, [])
   usarVendedores(ajustes.listaVendedores, ajustes.vendedores)
-  const tema = ajustes.tema ?? (EMBUTIDO ? "escuro" : "claro")
+  const tema = EMBUTIDO ? "escuro" : ajustes.tema ?? "claro" // no Nexus, sempre escuro como o resto do app
   useEffect(() => {
     document.documentElement.dataset.tema = tema
   }, [tema])
@@ -133,7 +137,10 @@ export default function App() {
   }, [atual, ajustes.criarPedidos, emAberto])
   if (pagina === "floating-dock") return <FloatingDockDemo />
 
-  const titulo = TITULOS[atual]
+  const secoes = secoesDaHash()
+  const titulo = atual === "configuracoes" && secoes
+    ? { nome: "Configurações", grupo: secoes.includes("pasta") ? "Empréstimos" : "Pedidos", descricao: secoes.includes("pasta") ? "Pasta onde a equipe guarda os empréstimos e as notas fiscais" : "Template de pedido, lista de preços, vendedores autorizados e criação de pedidos" }
+    : TITULOS[atual]
   const versao = (v: string) => v.match(/\d+\.\d+/)?.[0] ?? v
   return (
     <div className={EMBUTIDO ? "app embutido" : "app"}>
@@ -149,6 +156,7 @@ export default function App() {
       <div className="principal">
       <header className="topo">
         <div className="topo-pagina">
+          {EMBUTIDO && titulo.grupo && <small className="sobretitulo">{titulo.grupo}</small>}
           <h1>{titulo.nome}</h1>
           <p>{titulo.descricao}</p>
         </div>
@@ -172,7 +180,7 @@ export default function App() {
         {atual === "painel" && <Painel emprestimos={emprestimos ?? []} carregando={!emprestimos} salvar={salvarEmprestimos} abrir={id => (setFoco(id), (location.hash = "/emprestimos"))} />}
         {atual === "emprestimos" && <Emprestimos lista={emprestimos ?? []} carregando={!emprestimos} salvar={salvarEmprestimos} foco={foco} limparFoco={() => setFoco(null)} />}
         {atual === "pedido" && <PedidoPage preencher={!!ajustes.preencherTexto} />}
-        {atual === "configuracoes" && <Configuracoes ajustes={ajustes} salvar={salvarAjustes} />}
+        {atual === "configuracoes" && <Configuracoes key={hash} ajustes={ajustes} salvar={salvarAjustes} secoes={secoes} />}
       </main>
       </div>
     </div>

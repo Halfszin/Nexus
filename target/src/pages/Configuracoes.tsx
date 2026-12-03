@@ -12,12 +12,13 @@ type Previa = { tipo: Tipo; nome: string; bytes: Uint8Array; resumo: string; pro
 const itensDoCatalogo = (c: Catalogo) => Object.fromEntries(Object.entries(c.modelos).map(([m, b]) => [m, [...b.EX, ...b.LV, ...b.CV, ...b.OPCIONAL].map(i => i.codigo)]))
 const itensDaLP = (l: ListaLP) => Object.fromEntries(Object.entries(l.modelos).map(([m, l]) => [m, l.map(i => i.codigo)]))
 
-export default function Configuracoes({ ajustes, salvar }: { ajustes: Ajustes; salvar: (p: Partial<Ajustes>) => Promise<void> }) {
+export default function Configuracoes({ ajustes, salvar, secoes }: { ajustes: Ajustes; salvar: (p: Partial<Ajustes>) => Promise<void>; secoes?: string[] }) {
   const [erro, setErro] = useState("")
   const [previa, setPrevia] = useState<Previa | null>(null)
   const [, atualizar] = useState(0)
   const [novoVendedor, setNovoVendedor] = useState("")
-  const [aba, setAba] = useState<"pasta" | "planilhas" | "vendedores" | "aparencia" | "modulos">("planilhas")
+  type Aba = "pasta" | "planilhas" | "vendedores" | "aparencia" | "modulos"
+  const [aba, setAba] = useState<Aba>((secoes?.[0] as Aba) ?? "planilhas")
   const lista = vendedores() // todos editáveis, inclusive os que vieram do manual
   const incluirVendedor = (ev: React.FormEvent) => {
     ev.preventDefault()
@@ -97,7 +98,7 @@ export default function Configuracoes({ ajustes, salvar }: { ajustes: Ajustes; s
     { id: "pasta" as const, nome: "Pasta compartilhada" },
     { id: "aparencia" as const, nome: "Aparência" },
     { id: "modulos" as const, nome: "Módulos" },
-  ]
+  ].filter(a => !secoes || secoes.includes(a.id))
   return (
     <div className="com-nav">
       <NavSecoes rotulo="Configurações" itens={abas} valor={aba} onChange={setAba} />

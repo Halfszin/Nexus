@@ -414,3 +414,54 @@ label.falta > span:first-child { color: var(--erro-fg); }
 /* aviso de atualização baixada: canto inferior direito, acima do conteúdo */
 .atualizacao { position: fixed; right: calc(var(--e5) + env(safe-area-inset-right, 0px)); bottom: calc(var(--e5) + env(safe-area-inset-bottom, 0px)); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3); max-width: min(520px, calc(100vw - 2 * var(--e4))); padding: var(--e3) var(--e4); background: var(--painel); border: 1px solid var(--acento-borda); border-radius: var(--raio); box-shadow: var(--sombra-media); }
 .atualizacao span { flex: 1 1 220px; }
+
+/* ===== dentro do Nexus (?embutido): mesmas cores do Nexus e o visual do painel de empréstimos ===== */
+:root[data-tema="escuro"]:has(.app.embutido) {
+  --bg: #0f1115; --painel: #141822; --painel-2: #1b2130; --borda: #252c3d; --borda-forte: #34405a;
+  --acento: #4f8cff; --acento-hover: #2e6fe6; --mudo: #8b93a3;
+}
+.app.embutido {
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgb(79 140 255 / 10%), transparent 70%),
+    radial-gradient(700px 400px at 0% 100%, rgb(99 102 241 / 6%), transparent 70%);
+  min-height: 100svh;
+}
+.embutido .topo { background: color-mix(in srgb, var(--bg) 80%, transparent); min-height: 88px; padding-top: 18px; padding-bottom: 14px; }
+.embutido .topo-pagina { border-left: 3px solid var(--acento); padding-left: 14px; }
+.embutido .sobretitulo { display: block; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--acento); }
+.embutido .topo-pagina h1 { font-size: 24px; }
+.embutido .topo-pagina p { font-size: 13px; }
+.embutido .conteudo { max-width: 1500px; }
+
+/* indicadores em cartões coloridos (azul, roxo, verde, laranja) */
+.metricas.cartoes { background: none; border: 0; overflow: visible; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.metricas.cartoes .metrica {
+  --c: 79 140 255;
+  position: relative; overflow: hidden; flex-direction: row; align-items: flex-start; gap: 14px;
+  margin: 0; padding: 18px 20px; border: 1px solid rgb(var(--c) / 35%); border-radius: 14px;
+  background: linear-gradient(150deg, rgb(var(--c) / 26%), rgb(var(--c) / 6%) 65%), var(--painel);
+  box-shadow: 0 10px 26px rgb(0 0 0 / 28%), inset 0 1px 0 rgb(255 255 255 / 5%);
+  transition: transform .15s ease, border-color .15s ease;
+}
+.metricas.cartoes .metrica::after { content: ""; position: absolute; right: -40px; bottom: -60px; width: 160px; height: 160px; border-radius: 50%; background: rgb(var(--c) / 10%); }
+.metricas.cartoes button.metrica:hover:not(:disabled) { transform: translateY(-2px); border-color: rgb(var(--c) / 70%); background: linear-gradient(150deg, rgb(var(--c) / 32%), rgb(var(--c) / 8%) 65%), var(--painel); }
+.metricas.cartoes .metrica.azul { --c: 59 130 246; } .metricas.cartoes .metrica.roxo { --c: 139 92 246; } .metricas.cartoes .metrica.verde { --c: 20 184 166; } .metricas.cartoes .metrica.laranja { --c: 245 158 11; }
+.metrica-icone { flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(145deg, rgb(var(--c) / 95%), rgb(var(--c) / 55%)); box-shadow: 0 6px 16px rgb(var(--c) / 35%); }
+.metrica-icone .icone { width: 24px; height: 24px; }
+.metrica-texto { display: flex; flex-direction: column; gap: 2px; position: relative; z-index: 1; }
+.metricas.cartoes .metrica small { color: #c9cfdc; }
+.metricas.cartoes .metrica b { font-size: 30px; }
+
+/* painéis e linhas com mais respiro, ícone em cada equipamento */
+.embutido .painel { border-radius: 14px; border-color: rgb(79 140 255 / 22%); box-shadow: 0 10px 30px rgb(0 0 0 / 25%); }
+.embutido .painel-topo { min-height: 56px; }
+.embutido .painel-topo h2 { font-size: 15px; }
+.titulo-icone { color: var(--acento); }
+.embutido .linha { padding: 12px 18px; }
+.linha-icone { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--acento); background: rgb(79 140 255 / 12%); border: 1px solid rgb(79 140 255 / 20%); }
+.linha.erro .linha-icone { color: var(--erro-fg); background: rgb(248 113 113 / 10%); border-color: rgb(248 113 113 / 22%); }
+.linha.alerta .linha-icone { color: var(--alerta-fg); background: rgb(250 204 21 / 10%); border-color: rgb(250 204 21 / 22%); }
+.embutido button.contorno { background: transparent; border: 1px solid var(--borda-forte); }
+.embutido button.contorno:hover:not(:disabled) { border-color: var(--acento); color: var(--acento); }
+.embutido .linha-tempo li { padding: 9px 0; }

@@ -3,14 +3,18 @@ import { useEffect, useRef, type ReactNode } from "react"
 import { IconX } from "./icons"
 
 /** Faixa compacta de indicadores. */
-export function Metricas({ itens }: { itens: { rotulo: string; valor: number | string; detalhe?: string; tom?: "ok" | "alerta" | "erro"; onClick?: () => void }[] }) {
+export function Metricas({ itens }: { itens: { rotulo: string; valor: number | string; detalhe?: string; tom?: "ok" | "alerta" | "erro"; onClick?: () => void; icone?: ReactNode; cor?: string }[] }) {
+  // com ícone e cor (azul, roxo, verde, laranja): cartões separados, como no painel de empréstimos
+  const cartoes = itens.some(m => m.icone)
   return (
-    <div className="metricas">
+    <div className={cartoes ? "metricas cartoes" : "metricas"}>
       {itens.map(m => {
-        const corpo = (<><small>{m.rotulo}</small><b className={m.tom}>{m.valor}</b>{m.detalhe && <span>{m.detalhe}</span>}</>)
+        const texto = (<><small>{m.rotulo}</small><b className={m.tom}>{m.valor}</b>{m.detalhe && <span>{m.detalhe}</span>}</>)
+        const corpo = m.icone ? <><span className="metrica-icone">{m.icone}</span><span className="metrica-texto">{texto}</span></> : texto
+        const classe = ["metrica", m.cor].filter(Boolean).join(" ")
         return m.onClick
-          ? <button key={m.rotulo} type="button" className="metrica" onClick={m.onClick}>{corpo}</button>
-          : <div key={m.rotulo} className="metrica">{corpo}</div>
+          ? <button key={m.rotulo} type="button" className={classe} onClick={m.onClick}>{corpo}</button>
+          : <div key={m.rotulo} className={classe}>{corpo}</div>
       })}
     </div>
   )

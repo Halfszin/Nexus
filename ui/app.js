@@ -43,21 +43,69 @@ function toast(msg) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => el.classList.remove('visivel'), 2600);
 }
+// ---------- módulos: cada um tem o seu menu (e as suas configurações); o Início não tem menu
+// item com `tela` = tela do Nexus; com `alvo` = página do TARGET no quadro (#/alvo)
+const MODULOS = {
+  outlook: { nome: 'Outlook', cor: 'outlook', itens: [
+    { tela: 'painel', nome: 'Resumo' }, { tela: 'atividade', nome: 'E-mails tratados' }, { tela: 'regras', nome: 'Regras' },
+    { tela: 'backups', nome: 'Backups' }, { tela: 'config', nome: 'Configurações' }] },
+  emprestimo: { nome: 'Empréstimo', cor: 'emprestimo', itens: [
+    { alvo: 'painel', nome: 'Painel' }, { alvo: 'emprestimos', nome: 'Empréstimos', selo: () => estadoTarget.emAberto },
+    { alvo: 'configuracoes/emprestimos', nome: 'Configurações' }] },
+  pedidos: { nome: 'Pedidos', cor: 'pedidos', itens: [
+    { alvo: 'validar', nome: 'Validar pedido' }, { alvo: 'pedido', nome: 'Novo pedido', se: () => estadoTarget.criarPedidos },
+    { alvo: 'configuracoes/pedidos', nome: 'Configurações' }] },
+  agenda: { nome: 'Agenda', cor: 'agenda', itens: [{ tela: 'agenda', nome: 'Agenda' }, { tela: 'agenda-config', nome: 'Configurações' }] },
+  senhas: { nome: 'Senhas', cor: 'senhas', itens: [{ tela: 'senhas', nome: 'Máquinas', selo: () => alertaSenhas, alerta: true }] },
+  geral: { nome: 'Nexus', cor: 'geral', itens: [{ tela: 'geral', nome: 'Configurações gerais' }] }
+};
+const estadoTarget = { emAberto: 0, criarPedidos: false, pagina: 'painel' };
+let alertaSenhas = 0;
+let moduloAtual = null, itemAtual = null;
+
+function moduloDe(tela, alvo) {
+  if (tela === 'inicio') return null;
+  if (tela === 'target') {
+    if (/^configuracoes$/.test(alvo)) return moduloAtual;   // o TARGET avisa sem a seção: continua no mesmo módulo
+    return /^(validar|pedido|configuracoes\/pedidos)/.test(alvo) ? 'pedidos' : 'emprestimo';
+  }
+  return Object.keys(MODULOS).find(k => MODULOS[k].itens.some(i => i.tela === tela)) || moduloAtual;
+}
+function renderNav() {
+  document.body.classList.toggle('inicio', !moduloAtual);
+  if (!moduloAtual) return;
+  const m = MODULOS[moduloAtual];
+  $('moduloNome').textContent = m.nome;
+  $('moduloAtual').className = 'modulo-atual ' + m.cor;
+  const icone = document.querySelector(`.modulo.${m.cor} .mod-icone`) || document.querySelector('.icone-btn[data-tela="geral"]');
+  $('moduloIcone').innerHTML = icone ? icone.innerHTML : '';
+  $('statusMotor').hidden = moduloAtual !== 'outlook';
+  $('navModulo').innerHTML = m.itens.filter(i => !i.se || i.se()).map(i => {
+    const n = i.selo ? i.selo() : 0;
+    const ativo = i === itemAtual ? ' ativo' : '';
+    const alvo = i.tela ? `data-tela="${i.tela}"` : `data-target="${i.alvo}"`;
+    return `<button class="nav${ativo}" ${alvo}>${esc(i.nome)}${n ? `<span class="selo${i.alerta ? ' alerta' : ''}">${n}</span>` : ''}</button>`;
+  }).join('');
+}
 function irPara(tela, paginaTarget) {
-  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('ativo',
-    tela === 'target' ? b.dataset.target === paginaTarget : b.dataset.tela === tela));
+  moduloAtual = moduloDe(tela, paginaTarget);
+  const itens = moduloAtual ? MODULOS[moduloAtual].itens : [];
+  itemAtual = tela === 'target'
+    ? itens.find(i => i.alvo === paginaTarget) || itens.find(i => i.alvo && i.alvo.split('/')[0] === paginaTarget) || itemAtual
+    : itens.find(i => i.tela === tela) || null;
+  renderNav();
   document.querySelectorAll('.tela').forEach(s => s.classList.toggle('ativa', s.id === 'tela-' + tela));
   document.querySelector('main').classList.toggle('sem-margem', tela === 'target');
   if (tela === 'backups') carregarBackups();
   if (tela === 'agenda') checarChaveAgenda();
-  if (tela === 'senhas') carregarSenhas();
+  if (tela === 'senhas') { maqAberta = null; carregarSenhas(); }
 }
 
 // ---------- status
 function aplicarStatus(s) {
   status = s;
   $('versao').textContent = s.versao ? 'v' + s.versao : '';
-  $('btnAtualizar').hidden = !s.atualizacao;
+  $('btnAtualizar').hidden = $('btnAtualizarInicio').hidden = !s.atualizacao;
   $('btnAtualizar').title = s.atualizacao ? `Instalar a versão ${s.atualizacao} agora` : '';
   const el = $('statusMotor');
   el.classList.toggle('rodando', s.rodando && !s.modoTeste);
@@ -434,17 +482,16 @@ $('btnApagarChave').addEventListener('click', async () => {
 window.addEventListener('message', ev => {
   const d = ev.data;
   if (ev.source !== $('quadroTarget').contentWindow || d?.tipo !== 'target') return;
-  $('navNovoPedido').hidden = !d.criarPedidos;
-  $('seloEmprestimos').hidden = !d.emAberto;
-  $('seloEmprestimos').textContent = d.emAberto || '';
+  Object.assign(estadoTarget, { emAberto: d.emAberto, criarPedidos: d.criarPedidos });
   $('modInfoEmprestimos').hidden = !d.emAberto;
   $('modInfoEmprestimos').textContent = `${d.emAberto} em aberto`;
-  if ($('tela-target').classList.contains('ativa')) irPara('target', d.pagina);
+  if ($('tela-target').classList.contains('ativa')) irPara('target', d.pagina); else renderNav();
 });
 
 // ---------- senhas das máquinas (lógica dos avisos em senhas.js, no processo principal)
 let maquinas = [];
 let editando = null;   // { maq, senha } : senha = id em edição ou 'nova'
+let maqAberta = null;  // máquina aberta (lista das senhas dela); null = cartões de todas
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const hojeIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function diasAte(venc) {   // igual ao senhas.js: 0 = vence hoje, negativo = vencida
@@ -474,14 +521,44 @@ function renderSenhas() {
   $('sVencendo').textContent = vencendo;
   $('sVencidas').textContent = vencidas;
   const alerta = vencendo + vencidas;
-  $('seloSenhas').hidden = $('modInfoSenhas').hidden = !alerta;
-  $('seloSenhas').textContent = alerta || '';
+  alertaSenhas = alerta;
+  $('modInfoSenhas').hidden = !alerta;
+  renderNav();
   $('modInfoSenhas').textContent = [vencidas && `${vencidas} vencida(s)`, vencendo && `${vencendo} vencendo`].filter(Boolean).join(' · ');
 
   const q = $('buscaSenhas').value.trim().toLowerCase();
   const visiveis = maquinas.filter(m => !q || `${m.modelo} ${m.serie} ${m.senhas.map(s => s.nome).join(' ')}`.toLowerCase().includes(q));
+  const aberta = maquinas.find(m => m.id === maqAberta);
+  if (!aberta) maqAberta = null;
   $('vazioSenhas').hidden = maquinas.length > 0;
-  $('listaMaquinas').innerHTML = visiveis.map(m => {
+  $('filtroSenhas').hidden = !!aberta || !maquinas.length;
+  $('listaMaquinas').className = aberta ? 'maquinas' : 'maq-cartoes';
+  $('listaMaquinas').innerHTML = aberta ? detalheMaquina(aberta)
+    : visiveis.map(cartaoMaquina).join('') || (maquinas.length ? '<p class="vazio">Nada encontrado com essa busca.</p>' : '');
+  // a largura vai pelo JS: a política de segurança da página bloqueia style="" escrito no HTML
+  document.querySelectorAll('.barra i[data-pct]').forEach(i => { i.style.width = i.dataset.pct + '%'; });
+  const campo = document.querySelector('.form-senha input[name="nome"]');
+  if (campo && !campo.value) campo.focus();
+}
+
+// cartão de uma máquina: clicar abre a lista de senhas dela
+function cartaoMaquina(m) {
+  const dias = m.senhas.map(s => diasAte(s.vencimento)).filter(d => d !== null).sort((a, b) => a - b);
+  const vencidas = dias.filter(d => d < 0).length, vencendo = dias.filter(d => d >= 0 && d <= 5).length;
+  const resumo = vencidas ? `${vencidas} vencida(s)` : vencendo ? `${vencendo} vencendo` : dias.length ? 'tudo no prazo' : 'sem senhas';
+  const proxima = [...m.senhas].sort((a, b) => a.vencimento.localeCompare(b.vencimento))[0];
+  return `<button class="maq-cartao ${situacao(dias.length ? dias[0] : null)}" data-acao="abrir-maq" data-maq="${esc(m.id)}">
+    <span class="maq-cartao-topo"><span class="maq-cartao-icone">${document.querySelector('.modulo.senhas .mod-icone').innerHTML}</span>
+      <span class="prazo ${situacao(dias.length ? dias[0] : null)}">${esc(resumo)}</span></span>
+    <strong>${esc(m.modelo)}</strong>
+    <span class="maq-cartao-serie">Nº de série ${esc(m.serie)}</span>
+    <span class="maq-cartao-rodape"><span>${m.senhas.length} senha(s)</span>
+      <span>${proxima ? `próximo vencimento ${esc(dataBr(proxima.vencimento))}` : 'adicione a primeira senha'}</span></span>
+  </button>`;
+}
+
+function detalheMaquina(m) {
+  return [m].map(m => {
     const senhas = [...m.senhas].sort((a, b) => a.vencimento.localeCompare(b.vencimento));
     const pior = senhas.length ? diasAte(senhas[0].vencimento) : null;
     const form = (s = {}) => `
@@ -506,7 +583,8 @@ function renderSenhas() {
           <button class="btn mini perigo" data-acao="excluir-senha" data-maq="${esc(m.id)}" data-senha="${esc(s.id)}">Excluir</button>
         </div></td></tr>`;
     }).join('');
-    return `<div class="maquina ${situacao(pior)}">
+    return `<button class="link voltar" data-acao="voltar">← Todas as máquinas</button>
+    <div class="maquina ${situacao(pior)}">
       <div class="maq-topo">
         <div class="maq-nome"><strong>${esc(m.modelo)}</strong><span>Nº de série ${esc(m.serie)}</span></div>
         <span class="maq-qtd">${senhas.length} senha(s)</span>
@@ -520,11 +598,7 @@ function renderSenhas() {
       ${senhas.length ? `<table class="tabela-senhas"><thead><tr><th>Senha</th><th>Vencimento</th><th>Contagem</th><th></th></tr></thead><tbody>${linhas}</tbody></table>`
         : '<p class="vazio pequeno">Nenhuma senha nesta máquina ainda. Clique em <strong>+ Senha</strong>.</p>'}
     </div>`;
-  }).join('') || (maquinas.length ? '<p class="vazio">Nada encontrado com essa busca.</p>' : '');
-  // a largura vai pelo JS: a política de segurança da página bloqueia style="" escrito no HTML
-  document.querySelectorAll('.barra i[data-pct]').forEach(i => { i.style.width = i.dataset.pct + '%'; });
-  const campo = document.querySelector('.form-senha input[name="nome"]');
-  if (campo && !campo.value) campo.focus();
+  }).join('');
 }
 
 $('btnNovaMaquina').addEventListener('click', () => {
@@ -541,7 +615,7 @@ $('formMaquina').addEventListener('submit', async e => {
   }
   const m = maquinas.find(x => x.id === id);
   if (m) Object.assign(m, { modelo, serie });
-  else { const nova = { id: novoId(), modelo, serie, senhas: [] }; maquinas.push(nova); editando = { maq: nova.id, senha: 'nova' }; }
+  else { const nova = { id: novoId(), modelo, serie, senhas: [] }; maquinas.push(nova); maqAberta = nova.id; editando = { maq: nova.id, senha: 'nova' }; }
   $('formMaquina').hidden = true;
   await salvarSenhas();
   toast(m ? 'Máquina atualizada' : 'Máquina cadastrada: agora adicione as senhas dela');
@@ -565,6 +639,8 @@ $('listaMaquinas').addEventListener('click', async e => {
   const m = maquinas.find(x => x.id === b.dataset.maq);
   const acao = b.dataset.acao;
   if (acao === 'cancelar') { editando = null; renderSenhas(); }
+  if (acao === 'abrir-maq') { maqAberta = m.id; editando = null; renderSenhas(); }
+  if (acao === 'voltar') { maqAberta = null; editando = null; renderSenhas(); }
   if (acao === 'nova-senha') { editando = { maq: m.id, senha: 'nova' }; renderSenhas(); }
   if (acao === 'editar-senha') { editando = { maq: m.id, senha: b.dataset.senha }; renderSenhas(); }
   if (acao === 'editar-maq') {
@@ -580,6 +656,7 @@ $('listaMaquinas').addEventListener('click', async e => {
   if (acao === 'excluir-maq') {
     if (!await api.confirmar(`Excluir o ${m.modelo} (nº de série ${m.serie}) e as ${m.senhas.length} senha(s) dele?`)) return;
     maquinas = maquinas.filter(x => x !== m);
+    maqAberta = null;
     await salvarSenhas();
   }
 });
@@ -643,9 +720,9 @@ $('btnRegrasPadrao').addEventListener('click', async () => {
   await salvarConfig('Regras padrão aplicadas');
 });
 
-$('btnAtualizar').addEventListener('click', () => {
-  $('btnAtualizar').disabled = true;
-  $('btnAtualizar').textContent = 'Atualizando...';
+for (const id of ['btnAtualizar', 'btnAtualizarInicio']) $(id).addEventListener('click', () => {
+  $(id).disabled = true;
+  $(id).textContent = 'Atualizando...';
   api.atualizar();
 });
 
