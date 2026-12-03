@@ -149,6 +149,6 @@
     }
   ],
   "painel": {
-    "iniciar_motor_automatico": true
+    "iniciar_motor_automatico": false
   }
 }

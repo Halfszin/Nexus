@@ -465,3 +465,38 @@ label.falta > span:first-child { color: var(--erro-fg); }
 .embutido button.contorno { background: transparent; border: 1px solid var(--borda-forte); }
 .embutido button.contorno:hover:not(:disabled) { border-color: var(--acento); color: var(--acento); }
 .embutido .linha-tempo li { padding: 9px 0; }
+
+/* empréstimos em cartões (padrão) ou lista */
+.alternar-visao { display: inline-flex; border: 1px solid var(--borda); border-radius: 9px; overflow: hidden; }
+.alternar-visao button { height: 32px; border: 0; border-radius: 0; background: transparent; color: var(--mudo); padding: 0 14px; font-size: 12.5px; }
+.alternar-visao button[aria-checked="true"] { background: var(--acento-suave); color: var(--titulo); }
+.cartoes-emprestimo { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--e4); }
+.cartao-emp {
+  --c: 52 211 153;
+  display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; cursor: pointer; min-width: 0;
+  background: linear-gradient(160deg, rgb(var(--c) / 10%), transparent 55%), var(--painel);
+  border: 1px solid var(--borda); border-left: 3px solid rgb(var(--c)); border-radius: 14px;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.cartao-emp:hover, .cartao-emp:focus-visible { transform: translateY(-2px); border-color: rgb(var(--c) / 60%); outline: none; }
+.cartao-emp.alerta { --c: 250 204 21; } .cartao-emp.vencido { --c: 248 113 113; } .cartao-emp.devolvido { --c: 148 163 184; opacity: .8; }
+.cartao-emp header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.cartao-emp.alerta .linha-icone { color: var(--alerta-fg); } .cartao-emp.vencido .linha-icone { color: var(--erro-fg); }
+.cartao-emp-titulo { font-size: 17px; color: var(--titulo); }
+.cartao-emp-cliente { color: var(--texto); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cartao-emp .tempo { margin-top: 10px; width: 100%; }
+.cartao-emp footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: auto; padding-top: 12px; }
+.cartao-emp footer:empty { display: none; }
+
+/* sem barra de rolagem; quando há mais conteúdo, uma faixa com seta avisa que dá para rolar */
+html, * { scrollbar-width: none; }
+::-webkit-scrollbar { width: 0; height: 0; }
+body.mais-abaixo::after, body.mais-acima::before { content: ""; position: fixed; left: 0; right: 0; z-index: 20; pointer-events: none; }
+body.mais-abaixo::after { bottom: 0; height: 64px; background: linear-gradient(transparent, var(--bg) 85%); }
+body.mais-acima::before { top: 0; height: 24px; background: linear-gradient(var(--bg), transparent); }
+.dica-rolar { position: fixed; left: 50%; bottom: 12px; z-index: 21; transform: translateX(-50%); pointer-events: none;
+  display: none; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 11.5px; color: var(--texto);
+  background: var(--painel-2); border: 1px solid var(--borda-forte); box-shadow: var(--sombra-media); animation: quicar 1.6s ease-in-out infinite; }
+body.mais-abaixo .dica-rolar { display: inline-flex; }
+@keyframes quicar { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 4px); } }
+@media (prefers-reduced-motion: reduce) { .dica-rolar { animation: none; } }

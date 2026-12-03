@@ -426,3 +426,17 @@ body.inicio main { padding: 36px clamp(24px, 4vw, 64px); }
 .maq-cartao .prazo { margin: 0; }
 .prazo:not(.ok):not(.aviso):not(.erro) { background: var(--painel-2); color: var(--suave); }
 .link.voltar { margin-bottom: 12px; }
+
+/* ---------- sem barra de rolagem; quando há mais conteúdo, faixa e seta avisam que dá para rolar */
+* { scrollbar-width: none; }
+::-webkit-scrollbar { width: 0; height: 0; }
+body.mais-abaixo main::after { content: ""; position: fixed; right: 0; bottom: 0; left: 220px; height: 64px; pointer-events: none; z-index: 20;
+  background: linear-gradient(transparent, var(--fundo) 85%); }
+body.inicio.mais-abaixo main::after { left: 0; }
+.dica-rolar { position: fixed; bottom: 12px; left: calc(50% + 110px); z-index: 21; transform: translateX(-50%); pointer-events: none;
+  display: none; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 11.5px; color: var(--texto);
+  background: var(--painel-2); border: 1px solid #3a4150; box-shadow: 0 8px 20px rgba(0, 0, 0, .4); animation: quicar 1.6s ease-in-out infinite; }
+body.inicio .dica-rolar { left: 50%; }
+body.mais-abaixo .dica-rolar { display: inline-flex; }
+@keyframes quicar { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 4px); } }
+@media (prefers-reduced-motion: reduce) { .dica-rolar { animation: none; } }

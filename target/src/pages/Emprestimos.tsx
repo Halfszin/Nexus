@@ -6,8 +6,8 @@ import {
   AVISO_DIAS, PRAZO_DIAS, PRAZO_MAX, alternarDevolucao, formatarValor, corSituacao, hojeSP, isoParaBR, mascaraDoc, prazoValido, somaDias, situacaoDe, textoSituacao, type Emprestimo,
 } from "../lib/rules"
 import { Tempo } from "../components/Tempo"
-import { Esqueleto, Filtros, Gaveta, Painel, Vazio } from "../components/ui/base"
-import { IconBusca, IconCalendarTime, IconFileUpload, IconPlus, IconSetaBaixo, IconSetaCima } from "../components/ui/icons"
+import { Esqueleto, Filtros, Gaveta, Metricas, Painel, Vazio } from "../components/ui/base"
+import { IconAlerta, IconBusca, IconCaixa, IconCalendarTime, IconDevolver, IconFileUpload, IconMaleta, IconPlus, IconRelogio, IconSetaBaixo, IconSetaCima } from "../components/ui/icons"
 
 type Form = { nf: string; dataNF: string; cliente: string; cnpj: string; equipamento: string; modelo: string; numeroSerie: string; obs: string; dataDevolucao: string; prazo: string; valorNF: string; cidade: string; uf: string }
 const vazio = (): Form => ({ nf: "", dataNF: "", cliente: "", cnpj: "", equipamento: "", modelo: "", numeroSerie: "", obs: "", dataDevolucao: "", prazo: String(PRAZO_DIAS), valorNF: "", cidade: "", uf: "" })
@@ -16,6 +16,8 @@ type Msg = { texto: string; tipo?: "erro" | "alerta" }
 type Filtro = "todos" | "abertos" | "expirando" | "vencidos" | "devolvidos"
 type Coluna = "equipamento" | "cliente" | "nf" | "emissao" | "vencimento"
 const POR_PAGINA = 20
+type Visao = "cartoes" | "lista"
+const lerVisao = (): Visao => { try { return localStorage.getItem("visaoEmprestimos") === "lista" ? "lista" : "cartoes" } catch { return "cartoes" } }
 
 type Props = { lista: Emprestimo[]; carregando: boolean; salvar: (l: Emprestimo[]) => Promise<void> | void; foco: string | null; limparFoco: () => void }
 
@@ -27,6 +29,8 @@ export default function Emprestimos({ lista, carregando, salvar, foco, limparFoc
   const [detalhe, setDetalhe] = useState<string | null>(foco)
   const [form, setForm] = useState<{ editando: Emprestimo | null } | null>(null)
   const [aviso, setAviso] = useState<Msg>({ texto: "" })
+  const [visao, setVisao] = useState<Visao>(lerVisao) // cartões é o padrão; a escolha fica lembrada
+  const trocarVisao = (v: Visao) => { setVisao(v); try { localStorage.setItem("visaoEmprestimos", v) } catch { /* só não lembra */ } }
 
   useEffect(() => {
     if (!foco) return
@@ -80,8 +84,21 @@ export default function Emprestimos({ lista, carregando, salvar, foco, limparFoc
 
   if (carregando) return <Painel titulo="Carregando empréstimos…"><Esqueleto /></Painel>
 
+  // indicadores do antigo Painel: clicar filtra a lista
+  const mes = hoje.slice(0, 7)
+  const nAbertos = todos.filter(de.abertos).length, nExpirando = todos.filter(de.expirando).length, nVencidos = todos.filter(de.vencidos).length
+  const devolvidos = todos.filter(de.devolvidos)
+  const filtrar = (f: Filtro) => () => (setFiltro(f), setPagina(0))
+  const devolver = (ev: React.MouseEvent, e: Emprestimo) => (ev.stopPropagation(), salvar(alternarDevolucao(lista, e.id)))
+
   return (
     <div className="pilha">
+      {lista.length > 0 && <Metricas itens={[
+        { rotulo: "Em aberto", valor: nAbertos, detalhe: `${todos.filter(x => !x.e.devolvido && x.s.status === "meio").length} na metade do prazo`, onClick: filtrar("abertos"), icone: <IconMaleta />, cor: "azul" },
+        { rotulo: `Expiram em até ${AVISO_DIAS} dias`, valor: nExpirando, tom: nExpirando ? "alerta" : undefined, detalhe: nExpirando ? "precisam de atenção" : "nenhum perto de vencer", onClick: filtrar("expirando"), icone: <IconRelogio />, cor: "roxo" },
+        { rotulo: "Vencidos", valor: nVencidos, tom: nVencidos ? "erro" : undefined, detalhe: nVencidos ? "registre a devolução ou cobre o cliente" : "nenhum vencido", onClick: filtrar("vencidos"), icone: <IconAlerta />, cor: "verde" },
+        { rotulo: "Devolvidos no mês", valor: devolvidos.filter(x => (x.e.dataDevolucao ?? "").startsWith(mes)).length, detalhe: `${devolvidos.filter(x => !x.s.noPrazo).length} com atraso no total`, onClick: filtrar("devolvidos"), icone: <IconDevolver />, cor: "laranja" },
+      ]} />}
       <div className="barra-ferramentas">
         <label className="busca">
           <IconBusca />
@@ -94,7 +111,11 @@ export default function Emprestimos({ lista, carregando, salvar, foco, limparFoc
           { id: "devolvidos", nome: "Devolvidos", n: todos.filter(de.devolvidos).length },
           { id: "todos", nome: "Todos", n: todos.length },
         ]} />
-        <button type="button" className="primario empurra" onClick={() => setForm({ editando: null })}><IconPlus /> Novo empréstimo</button>
+        <div className="alternar-visao empurra" role="radiogroup" aria-label="Forma de ver">
+          <button type="button" role="radio" aria-checked={visao === "cartoes"} onClick={() => trocarVisao("cartoes")}>Cartões</button>
+          <button type="button" role="radio" aria-checked={visao === "lista"} onClick={() => trocarVisao("lista")}>Lista</button>
+        </div>
+        <button type="button" className="primario" onClick={() => setForm({ editando: null })}><IconPlus /> Novo empréstimo</button>
       </div>
       {aviso.texto && <p className={aviso.tipo === "erro" ? "erro-txt" : "mudo"} role="status">{aviso.texto}</p>}
 
@@ -108,6 +129,32 @@ export default function Emprestimos({ lista, carregando, salvar, foco, limparFoc
         <Painel>
           <Vazio titulo={termo ? `Nada encontrado para "${busca.trim()}"` : "Nenhum empréstimo nesta situação"} acao={<button type="button" onClick={() => (setBusca(""), setFiltro("todos"))}>Limpar busca e filtro</button>} />
         </Painel>
+      ) : visao === "cartoes" ? (
+        <>
+          <div className="cartoes-emprestimo">
+            {visiveis.map(({ e, s }) => (
+              <article key={e.id} role="button" tabIndex={0} className={`cartao-emp ${e.devolvido ? "devolvido" : corSituacao[s.status]}`}
+                onClick={() => setDetalhe(e.id)} onKeyDown={ev => ev.key === "Enter" && setDetalhe(e.id)}>
+                <header><span className="linha-icone"><IconCaixa /></span><Situacao e={e} s={s} /></header>
+                <b className="cartao-emp-titulo">{e.modelo || e.equipamento}</b>
+                <span className="cartao-emp-cliente">{e.cliente}</span>
+                <span className="mudo pequeno">NF {e.nf} · emissão {isoParaBR(e.dataNF)}{e.numeroSerie ? ` · S/N ${e.numeroSerie}` : ""}</span>
+                <Tempo s={s} devolvido={e.devolvido} />
+                <footer>
+                  {e.arquivoNF && <button type="button" className="contorno" onClick={ev => (ev.stopPropagation(), verNF(e))}>Ver NF</button>}
+                  {!e.devolvido && <button type="button" className="primario" onClick={ev => devolver(ev, e)}>Registrar devolução</button>}
+                </footer>
+              </article>
+            ))}
+          </div>
+          {paginas > 1 && (
+            <div className="paginacao">
+              <span>{pag * POR_PAGINA + 1}–{pag * POR_PAGINA + visiveis.length} de {filtrados.length}</span>
+              <button type="button" disabled={pag === 0} onClick={() => setPagina(pag - 1)}>Anterior</button>
+              <button type="button" disabled={pag >= paginas - 1} onClick={() => setPagina(pag + 1)}>Próxima</button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="tabela-rolagem">
           <table className="clicavel">

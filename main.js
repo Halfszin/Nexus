@@ -392,8 +392,9 @@ app.whenReady().then(() => {
   lerNovosEventos(true);              // eventos de hoje já existentes, sem notificar
   setInterval(() => lerNovosEventos(false), 1000);
 
-  let auto = true;
-  try { auto = lerConfig().painel?.iniciar_motor_automatico !== false; } catch { /* usa padrão */ }
+  // o motor só inicia sozinho se a pessoa ligou nas configurações (instalação nova: parado)
+  let auto = false;
+  try { auto = lerConfig().painel?.iniciar_motor_automatico === true; } catch { /* usa padrão */ }
   if (auto) iniciarMotor(); else publicarEstado();
   configurarAtualizacao();
   avisarSenhas();

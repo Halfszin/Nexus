@@ -50,7 +50,7 @@ const MODULOS = {
     { tela: 'painel', nome: 'Resumo' }, { tela: 'atividade', nome: 'E-mails tratados' }, { tela: 'regras', nome: 'Regras' },
     { tela: 'backups', nome: 'Backups' }, { tela: 'config', nome: 'Configurações' }] },
   emprestimo: { nome: 'Empréstimo', cor: 'emprestimo', itens: [
-    { alvo: 'painel', nome: 'Painel' }, { alvo: 'emprestimos', nome: 'Empréstimos', selo: () => estadoTarget.emAberto },
+    { alvo: 'emprestimos', nome: 'Empréstimos', selo: () => estadoTarget.emAberto },
     { alvo: 'configuracoes/emprestimos', nome: 'Configurações' }] },
   pedidos: { nome: 'Pedidos', cor: 'pedidos', itens: [
     { alvo: 'validar', nome: 'Validar pedido' }, { alvo: 'pedido', nome: 'Novo pedido', se: () => estadoTarget.criarPedidos },
@@ -308,7 +308,7 @@ function preencherConfig() {
   $('cfgClaudeAtivo').checked = !!c.claude?.ativo;
   $('cfgModelo').value = c.claude?.modelo || 'haiku';
   $('cfgTimeout').value = c.claude?.timeout_segundos ?? 120;
-  $('cfgAutoMotor').checked = c.painel?.iniciar_motor_automatico !== false;
+  $('cfgAutoMotor').checked = c.painel?.iniciar_motor_automatico === true;
 }
 
 function lerFormConfig() {
@@ -663,6 +663,19 @@ $('listaMaquinas').addEventListener('click', async e => {
 // clique na notificação de senha abre esta tela; a contagem muda de um dia para o outro
 api.onIr(tela => irPara(tela));
 setInterval(() => { if (maquinas.length) renderSenhas(); }, 60 * 60 * 1000);
+
+// ---------- sem barra de rolagem: faixa e seta embaixo avisam que há mais conteúdo
+{
+  const main = document.querySelector('main');
+  const ver = () => {
+    document.body.classList.toggle('mais-abaixo', main.scrollTop + main.clientHeight < main.scrollHeight - 4);
+    document.body.classList.toggle('mais-acima', main.scrollTop > 4);
+  };
+  main.addEventListener('scroll', ver, { passive: true });
+  const ro = new ResizeObserver(ver);   // as telas mudam de tamanho quando o conteúdo muda
+  ro.observe(main);
+  document.querySelectorAll('.tela').forEach(t => ro.observe(t));
+}
 
 // ---------- ligações
 document.addEventListener('click', async ev => {

@@ -18,7 +18,7 @@ type Pagina = (typeof PAGINAS)[number]
 const TITULOS: Record<Pagina, { nome: string; descricao: string; grupo?: string }> = {
   validar: { nome: "Validar pedido", descricao: "Confira o pedido pelas regras do manual, do template de pedido e da lista de preços", grupo: "Pedidos" },
   painel: { nome: "Empréstimos", descricao: "Empréstimos que precisam de ação e a situação dos equipamentos emprestados", grupo: "Painel" },
-  emprestimos: { nome: "Empréstimos", descricao: `Prazo de até ${PRAZO_MAX} dias contado da emissão da nota · aviso ${AVISO_DIAS} dias antes de vencer` },
+  emprestimos: { nome: "Empréstimos", grupo: "Controle de equipamentos", descricao: `Prazo de até ${PRAZO_MAX} dias contado da emissão da nota · aviso ${AVISO_DIAS} dias antes de vencer` },
   pedido: { nome: "Novo pedido de venda", descricao: "Preenchimento do template de pedido (em desenvolvimento)" },
   configuracoes: { nome: "Configurações", descricao: "Planilhas de referência, vendedores, pasta compartilhada, aparência e módulos" },
 }
@@ -74,6 +74,20 @@ export default function App() {
     api.lerEmprestimos().then(setEmprestimos, e => (setEmprestimos([]), setErro(String(e.message ?? e))))
   }, [])
 
+  // sem barra de rolagem: marca no <body> se há conteúdo acima/abaixo (a faixa e a seta "role para ver mais" vêm do CSS)
+  useEffect(() => {
+    const ver = () => {
+      const el = document.documentElement
+      document.body.classList.toggle("mais-abaixo", el.scrollTop + innerHeight < el.scrollHeight - 4)
+      document.body.classList.toggle("mais-acima", el.scrollTop > 4)
+    }
+    const ro = new ResizeObserver(ver)
+    ro.observe(document.body)
+    addEventListener("scroll", ver, { passive: true })
+    addEventListener("resize", ver)
+    return () => (ro.disconnect(), removeEventListener("scroll", ver), removeEventListener("resize", ver))
+  }, [])
+
   // pasta compartilhada: o que os colegas gravaram aparece sozinho (a cada 30 s e quando a janela volta ao foco)
   useEffect(() => {
     const reler = () =>
@@ -119,7 +133,8 @@ export default function App() {
   const salvarAjustes = async (patch: Partial<Ajustes>) => setAjustes(await api.salvarAjustes(patch))
 
   // criação de pedidos fica desligada até ser ativada em Configurações
-  const atual = (pagina === "pedido" && !ajustes.criarPedidos) || pagina === "floating-dock" ? "painel" : pagina
+  // no Nexus o Painel foi juntado aos Empréstimos (indicadores no topo da mesma tela)
+  const atual = EMBUTIDO && pagina === "painel" ? "emprestimos" : (pagina === "pedido" && !ajustes.criarPedidos) || pagina === "floating-dock" ? "painel" : pagina
 
   const ir = (p: Pagina) => () => (location.hash = `/${p}`)
   const emAberto = (emprestimos ?? []).filter(e => !e.devolvido).length // badge do menu: empréstimos não devolvidos
@@ -174,6 +189,7 @@ export default function App() {
           <button type="button" className="fantasma" onClick={() => setNovaVersao("")}>Depois</button>
         </div>
       )}
+      <span className="dica-rolar" aria-hidden="true">role para ver mais ↓</span>
       <main className="conteudo">
         {/* fica montado (só escondido) para não perder os arquivos anexados ao trocar de página */}
         <div hidden={atual !== "validar"}><Validador /></div>
