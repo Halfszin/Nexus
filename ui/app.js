@@ -50,6 +50,7 @@ function irPara(tela, paginaTarget) {
   document.querySelector('main').classList.toggle('sem-margem', tela === 'target');
   if (tela === 'backups') carregarBackups();
   if (tela === 'agenda') checarChaveAgenda();
+  if (tela === 'senhas') carregarSenhas();
 }
 
 // ---------- status
@@ -441,6 +442,151 @@ window.addEventListener('message', ev => {
   if ($('tela-target').classList.contains('ativa')) irPara('target', d.pagina);
 });
 
+// ---------- senhas das máquinas (lógica dos avisos em senhas.js, no processo principal)
+let maquinas = [];
+let editando = null;   // { maq, senha } : senha = id em edição ou 'nova'
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const hojeIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function diasAte(venc) {   // igual ao senhas.js: 0 = vence hoje, negativo = vencida
+  const [a, m, d] = String(venc || '').split('-').map(Number);
+  if (!a) return null;
+  const h = new Date();
+  return Math.round((Date.UTC(a, m - 1, d) - Date.UTC(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5);
+}
+const situacao = dias => dias === null ? '' : dias < 0 ? 'erro' : dias <= 5 ? 'aviso' : 'ok';
+const prazo = dias => dias === null ? 'sem data' : dias < 0 ? `vencida há ${-dias} dia(s)` : dias === 0 ? 'vence hoje' : `faltam ${dias} dia(s)`;
+
+async function carregarSenhas() {
+  maquinas = (await api.lerSenhas()).maquinas || [];
+  renderSenhas();
+}
+async function salvarSenhas() {
+  try { await api.gravarSenhas({ maquinas }); } catch (e) { toast('Não foi possível salvar: ' + e.message); }
+  renderSenhas();
+}
+
+function renderSenhas() {
+  const todas = maquinas.flatMap(m => m.senhas.map(s => diasAte(s.vencimento)));
+  const vencendo = todas.filter(d => d !== null && d >= 0 && d <= 5).length;
+  const vencidas = todas.filter(d => d !== null && d < 0).length;
+  $('sMaquinas').textContent = maquinas.length;
+  $('sNoPrazo').textContent = todas.filter(d => d > 5).length;
+  $('sVencendo').textContent = vencendo;
+  $('sVencidas').textContent = vencidas;
+  const alerta = vencendo + vencidas;
+  $('seloSenhas').hidden = $('modInfoSenhas').hidden = !alerta;
+  $('seloSenhas').textContent = alerta || '';
+  $('modInfoSenhas').textContent = [vencidas && `${vencidas} vencida(s)`, vencendo && `${vencendo} vencendo`].filter(Boolean).join(' · ');
+
+  const q = $('buscaSenhas').value.trim().toLowerCase();
+  const visiveis = maquinas.filter(m => !q || `${m.modelo} ${m.serie} ${m.senhas.map(s => s.nome).join(' ')}`.toLowerCase().includes(q));
+  $('vazioSenhas').hidden = maquinas.length > 0;
+  $('listaMaquinas').innerHTML = visiveis.map(m => {
+    const senhas = [...m.senhas].sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+    const pior = senhas.length ? diasAte(senhas[0].vencimento) : null;
+    const form = (s = {}) => `
+      <form class="form-linha form-senha" data-maq="${esc(m.id)}" data-senha="${esc(s.id || 'nova')}">
+        <label class="campo">Nome da senha<input type="text" name="nome" value="${esc(s.nome || '')}" placeholder="ex.: Senha 1" required></label>
+        <label class="campo">Vencimento<input type="date" name="vencimento" value="${esc(s.vencimento || '')}" required></label>
+        <button class="btn primario" type="submit">Salvar senha</button>
+        <button class="btn" type="button" data-acao="cancelar">Cancelar</button>
+      </form>`;
+    const linhas = senhas.map(s => {
+      if (editando?.maq === m.id && editando.senha === s.id) return `<tr><td colspan="4">${form(s)}</td></tr>`;
+      const dias = diasAte(s.vencimento);
+      // barra: do dia em que a senha foi incluída até o vencimento
+      const total = s.incluida ? diasAte(s.vencimento) - diasAte(s.incluida) : 0;
+      const pct = total > 0 ? Math.min(100, Math.max(0, 100 * (total - Math.max(dias, 0)) / total)) : (dias <= 0 ? 100 : 0);
+      return `<tr class="${situacao(dias)}">
+        <td><strong>${esc(s.nome)}</strong></td>
+        <td>${esc(dataBr(s.vencimento))}<span class="semana">${esc(diaSemana(s.vencimento))}</span></td>
+        <td><span class="prazo ${situacao(dias)}">${esc(prazo(dias))}</span><span class="barra ${situacao(dias)}"><i data-pct="${pct.toFixed(0)}"></i></span></td>
+        <td><div class="acoes-linha">
+          <button class="btn mini" data-acao="editar-senha" data-maq="${esc(m.id)}" data-senha="${esc(s.id)}">Editar</button>
+          <button class="btn mini perigo" data-acao="excluir-senha" data-maq="${esc(m.id)}" data-senha="${esc(s.id)}">Excluir</button>
+        </div></td></tr>`;
+    }).join('');
+    return `<div class="maquina ${situacao(pior)}">
+      <div class="maq-topo">
+        <div class="maq-nome"><strong>${esc(m.modelo)}</strong><span>Nº de série ${esc(m.serie)}</span></div>
+        <span class="maq-qtd">${senhas.length} senha(s)</span>
+        <div class="acoes-linha">
+          <button class="btn mini primario" data-acao="nova-senha" data-maq="${esc(m.id)}">+ Senha</button>
+          <button class="btn mini" data-acao="editar-maq" data-maq="${esc(m.id)}">Editar máquina</button>
+          <button class="btn mini perigo" data-acao="excluir-maq" data-maq="${esc(m.id)}">Excluir</button>
+        </div>
+      </div>
+      ${editando?.maq === m.id && editando.senha === 'nova' ? form() : ''}
+      ${senhas.length ? `<table class="tabela-senhas"><thead><tr><th>Senha</th><th>Vencimento</th><th>Contagem</th><th></th></tr></thead><tbody>${linhas}</tbody></table>`
+        : '<p class="vazio pequeno">Nenhuma senha nesta máquina ainda. Clique em <strong>+ Senha</strong>.</p>'}
+    </div>`;
+  }).join('') || (maquinas.length ? '<p class="vazio">Nada encontrado com essa busca.</p>' : '');
+  // a largura vai pelo JS: a política de segurança da página bloqueia style="" escrito no HTML
+  document.querySelectorAll('.barra i[data-pct]').forEach(i => { i.style.width = i.dataset.pct + '%'; });
+  const campo = document.querySelector('.form-senha input[name="nome"]');
+  if (campo && !campo.value) campo.focus();
+}
+
+$('btnNovaMaquina').addEventListener('click', () => {
+  $('maqId').value = ''; $('maqModelo').value = ''; $('maqSerie').value = '';
+  $('formMaquina').hidden = false; $('maqModelo').focus();
+});
+$('btnCancelarMaquina').addEventListener('click', () => { $('formMaquina').hidden = true; });
+$('formMaquina').addEventListener('submit', async e => {
+  e.preventDefault();
+  const modelo = $('maqModelo').value.trim(), serie = $('maqSerie').value.trim();
+  const id = $('maqId').value;
+  if (maquinas.some(m => m.id !== id && m.modelo.toLowerCase() === modelo.toLowerCase() && m.serie.toLowerCase() === serie.toLowerCase())) {
+    toast('Essa máquina (equipamento e nº de série) já está cadastrada'); return;
+  }
+  const m = maquinas.find(x => x.id === id);
+  if (m) Object.assign(m, { modelo, serie });
+  else { const nova = { id: novoId(), modelo, serie, senhas: [] }; maquinas.push(nova); editando = { maq: nova.id, senha: 'nova' }; }
+  $('formMaquina').hidden = true;
+  await salvarSenhas();
+  toast(m ? 'Máquina atualizada' : 'Máquina cadastrada: agora adicione as senhas dela');
+});
+$('buscaSenhas').addEventListener('input', renderSenhas);
+$('listaMaquinas').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, m = maquinas.find(x => x.id === f.dataset.maq);
+  const nome = f.nome.value.trim(), vencimento = f.vencimento.value;
+  if (!m || !nome || !vencimento) return;
+  const s = m.senhas.find(x => x.id === f.dataset.senha);
+  if (s) Object.assign(s, { nome, vencimento });
+  else m.senhas.push({ id: novoId(), nome, vencimento, incluida: hojeIso() });
+  editando = null;
+  await salvarSenhas();
+  toast(s ? 'Senha atualizada' : 'Senha adicionada');
+});
+$('listaMaquinas').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-acao]');
+  if (!b) return;
+  const m = maquinas.find(x => x.id === b.dataset.maq);
+  const acao = b.dataset.acao;
+  if (acao === 'cancelar') { editando = null; renderSenhas(); }
+  if (acao === 'nova-senha') { editando = { maq: m.id, senha: 'nova' }; renderSenhas(); }
+  if (acao === 'editar-senha') { editando = { maq: m.id, senha: b.dataset.senha }; renderSenhas(); }
+  if (acao === 'editar-maq') {
+    $('maqId').value = m.id; $('maqModelo').value = m.modelo; $('maqSerie').value = m.serie;
+    $('formMaquina').hidden = false; $('maqModelo').focus();
+  }
+  if (acao === 'excluir-senha') {
+    const s = m.senhas.find(x => x.id === b.dataset.senha);
+    if (!await api.confirmar(`Excluir a senha "${s.nome}" do ${m.modelo} (nº de série ${m.serie})?`)) return;
+    m.senhas = m.senhas.filter(x => x !== s);
+    await salvarSenhas();
+  }
+  if (acao === 'excluir-maq') {
+    if (!await api.confirmar(`Excluir o ${m.modelo} (nº de série ${m.serie}) e as ${m.senhas.length} senha(s) dele?`)) return;
+    maquinas = maquinas.filter(x => x !== m);
+    await salvarSenhas();
+  }
+});
+// clique na notificação de senha abre esta tela; a contagem muda de um dia para o outro
+api.onIr(tela => irPara(tela));
+setInterval(() => { if (maquinas.length) renderSenhas(); }, 60 * 60 * 1000);
+
 // ---------- ligações
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button, input[type="checkbox"]');
@@ -556,4 +702,5 @@ api.onReset(() => { eventos = []; renderTudoEventos(); });
   checarPlanilha();
   checarChaveAgenda();
   consultarAgendaSozinho();
+  carregarSenhas();   // números do cartão Senhas no Início e do menu
 })();

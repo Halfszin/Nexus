@@ -343,3 +343,40 @@ main.sem-margem { padding: 0; overflow: hidden; }
   .modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .modulo, .modulo.pedidos, .modulo.outlook { grid-column: span 1; }
 }
+
+/* ---------- senhas das máquinas */
+.form-linha { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; min-height: 0; margin-bottom: 16px; }
+.form-linha .campo { flex: 1; min-width: 180px; }
+.form-linha input[type="date"] { color-scheme: dark; }
+.filtro-senhas { margin-bottom: 14px; }
+.maquinas { display: flex; flex-direction: column; gap: 14px; }
+.maquina { background: var(--painel); border: 1px solid var(--borda); border-left: 3px solid var(--suave); border-radius: var(--raio); padding: 14px 18px; }
+.maquina.ok { border-left-color: var(--ok); }
+.maquina.aviso { border-left-color: var(--aviso); }
+.maquina.erro { border-left-color: var(--erro); }
+.maq-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.maq-nome { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.maq-nome strong { font-size: 16px; }
+.maq-nome span, .maq-qtd { color: var(--suave); font-size: 12.5px; }
+.maquina .form-senha { background: var(--painel-2); border-radius: 10px; padding: 12px; margin: 0 0 10px; }
+.acoes-linha { display: flex; gap: 6px; justify-content: flex-end; }
+.btn.mini { padding: 4px 10px; font-size: 12.5px; border-radius: 7px; }
+.btn.perigo:hover { border-color: var(--erro); color: var(--erro); }
+.tabela-senhas { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.tabela-senhas th:nth-child(1) { width: 28%; }
+.tabela-senhas th:nth-child(2) { width: 22%; }
+.tabela-senhas th:nth-child(4) { width: 170px; }
+.tabela-senhas th { color: var(--suave); font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; text-align: left; padding: 6px 10px; }
+.tabela-senhas td { padding: 9px 10px; border-top: 1px solid var(--borda); vertical-align: middle; }
+.tabela-senhas .barra { max-width: 260px; }
+.tabela-senhas .semana { color: var(--suave); font-size: 12px; margin-left: 6px; }
+.prazo { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; margin-bottom: 5px; }
+.prazo.ok { background: rgba(52, 195, 143, .14); color: var(--ok); }
+.prazo.aviso { background: rgba(241, 180, 76, .16); color: var(--aviso); }
+.prazo.erro { background: rgba(244, 106, 106, .16); color: var(--erro); }
+.barra { display: block; height: 5px; border-radius: 3px; background: var(--painel-2); overflow: hidden; }
+.barra i { display: block; height: 100%; background: var(--ok); }
+.barra.aviso i { background: var(--aviso); }
+.barra.erro i { background: var(--erro); }
+.vazio.pequeno { font-size: 13px; padding: 6px 0; }
+.nav .selo.alerta { background: var(--erro); }

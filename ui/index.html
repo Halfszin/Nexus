@@ -33,6 +33,7 @@
 
       <p class="grupo">Ferramentas</p>
       <button class="nav" data-tela="agenda">Agenda Samsung</button>
+      <button class="nav" data-tela="senhas">Senhas das máquinas <span class="selo alerta" id="seloSenhas" hidden></span></button>
 
       <p class="grupo">Geral</p>
       <button class="nav" data-tela="config">Configurações</button>
@@ -68,11 +69,11 @@
           <span class="mod-desc">Visualize e gerencie sua agenda.</span>
           <span class="mod-seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </button>
-        <button class="modulo senhas" disabled title="Em breve">
+        <button class="modulo senhas" data-tela="senhas">
           <span class="mod-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.3-7.5 9.5-4.3-1.2-7.5-5-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/></svg></span>
           <span class="mod-titulo">Senhas</span>
           <span class="mod-desc">Acesse e gerencie suas senhas.</span>
-          <span class="mod-info">Em breve</span>
+          <span class="mod-info" id="modInfoSenhas" hidden></span>
           <span class="mod-seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </button>
         <button class="modulo pedidos" data-target="validar">
@@ -191,6 +192,33 @@
     </section>
 
     <!-- ================= AGENDA ================= -->
+    <!-- ================= SENHAS DAS MÁQUINAS ================= -->
+    <section class="tela" id="tela-senhas">
+      <header class="topo">
+        <div>
+          <h1>Senhas das máquinas</h1>
+          <p class="sub">Senhas de software de cada equipamento, separadas por máquina, com a contagem até o vencimento. A partir de 5 dias antes, o Windows avisa uma vez por dia.</p>
+        </div>
+        <div class="acoes"><button class="btn primario" id="btnNovaMaquina">Nova máquina</button></div>
+      </header>
+      <div class="cards">
+        <div class="card"><span class="rotulo">Máquinas</span><span class="numero" id="sMaquinas">0</span></div>
+        <div class="card"><span class="rotulo">Senhas no prazo</span><span class="numero ok" id="sNoPrazo">0</span></div>
+        <div class="card"><span class="rotulo">Vencem em até 5 dias</span><span class="numero aviso" id="sVencendo">0</span></div>
+        <div class="card"><span class="rotulo">Vencidas</span><span class="numero erro" id="sVencidas">0</span></div>
+      </div>
+      <form class="bloco form-linha" id="formMaquina" hidden>
+        <input type="hidden" id="maqId">
+        <label class="campo">Equipamento<input type="text" id="maqModelo" placeholder="ex.: CARDI Q10" required></label>
+        <label class="campo">Número de série<input type="text" id="maqSerie" placeholder="ex.: 0123" required></label>
+        <button class="btn primario" type="submit">Salvar máquina</button>
+        <button class="btn" type="button" id="btnCancelarMaquina">Cancelar</button>
+      </form>
+      <div class="filtro-senhas"><input type="search" id="buscaSenhas" placeholder="Procurar equipamento, série ou senha"></div>
+      <div id="listaMaquinas" class="maquinas"></div>
+      <p class="vazio" id="vazioSenhas">Nenhuma máquina cadastrada. Clique em <strong>Nova máquina</strong>, informe o equipamento e o número de série, e depois adicione as senhas dela.</p>
+    </section>
+
     <section class="tela" id="tela-agenda">
       <header class="topo">
         <div><h1>Agenda Samsung</h1><p class="sub" id="agendaResumo">Atendimentos de aplicação e serviço por técnico (e2Medical).</p></div>

@@ -63,6 +63,10 @@ Sem o painel, o motor também roda sozinho: `motor\iniciar.bat` e `motor\testar.
 
 O Nexus abre na tela **Início**, com um cartão por módulo: Empréstimo, Agenda, Senhas (em breve), Pedidos e Outlook. Clicar no cartão leva direto ao módulo; o menu da esquerda continua valendo.
 
+## Senhas das máquinas
+
+Cadastre cada máquina (equipamento e número de série) e, dentro dela, as senhas de software com o nome e a data de vencimento (qualquer data). A tela mostra quantos dias faltam; a partir de 5 dias antes o Windows avisa uma vez por dia, e continua avisando enquanto estiver vencida, até você editar o vencimento. Fica em `%APPDATA%\Nexus\senhas.json`, só neste computador.
+
 ## Pedidos e empréstimos (TARGET)
 
 O TARGET agora faz parte do Nexus (área **Pedidos e empréstimos** do menu):

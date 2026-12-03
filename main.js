@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
 const { consultarAgenda } = require('./agenda');
+const { avisosDoDia } = require('./senhas');
 const { migrarDoTarget } = require('./target/electron/target.cjs');   // registra os canais "target:"
 
 // Em desenvolvimento (npm start) tudo fica na pasta motor/.
@@ -14,7 +15,9 @@ const DADOS = app.isPackaged ? app.getPath('userData') : MOTOR;
 const CONFIG = path.join(DADOS, 'config.json');
 const LOGS = path.join(DADOS, 'logs');
 const BACKUPS = path.join(DADOS, 'backups');
-const CHAVE_AGENDA = path.join(DADOS, 'agenda.chave');   // criptografada pelo Windows (só este usuário lê)
+const CHAVE_AGENDA = path.join(DADOS, 'agenda.chave');
+const SENHAS = path.join(DADOS, 'senhas.json');                // máquinas e as senhas de software de cada uma
+const SENHAS_AVISOS = path.join(DADOS, 'senhas_avisos.json');  // último dia em que cada senha foi avisada   // criptografada pelo Windows (só este usuário lê)
 const ICONE = path.join(__dirname, 'assets', 'icone.png');
 
 if (app.isPackaged && !fs.existsSync(CONFIG)) {
@@ -299,6 +302,50 @@ ipcMain.handle('agenda:consultar', async (_, filtros) => {
   }
 });
 
+// ---------- senhas de software das máquinas
+function lerJSON(arq, padrao) {
+  try { return JSON.parse(fs.readFileSync(arq, 'utf8')); } catch (e) {
+    if (e.code === 'ENOENT') return padrao;
+    throw e;   // arquivo estragado: não sobrescrever com vazio
+  }
+}
+function gravarJSON(arq, dados) {
+  fs.mkdirSync(path.dirname(arq), { recursive: true });
+  fs.writeFileSync(arq + '.tmp', JSON.stringify(dados, null, 2), 'utf8');
+  fs.renameSync(arq + '.tmp', arq);   // troca atômica: não perde a lista se o PC desligar no meio
+}
+function lerSenhas() { return lerJSON(SENHAS, { maquinas: [] }); }
+
+// uma notificação por senha com 5 dias ou menos (ou vencida), uma vez por dia; roda ao abrir e a cada hora
+function avisarSenhas() {
+  if (!Notification.isSupported()) return;
+  try {
+    const r = avisosDoDia(lerSenhas(), lerJSON(SENHAS_AVISOS, {}));
+    for (const a of r.avisos) {
+      const n = new Notification({ title: a.titulo, body: a.texto, icon: ICONE });
+      n.on('click', () => { mostrarJanela(); enviar('ir', 'senhas'); });
+      n.show();
+    }
+    if (r.avisos.length) gravarJSON(SENHAS_AVISOS, r.avisados);
+  } catch (e) {
+    eventoLocal('AVISO', 'Não consegui conferir o vencimento das senhas: ' + e.message);
+  }
+}
+
+// confirmação no diálogo do Windows (o confirm() do navegador pode travar os campos depois de fechar)
+ipcMain.handle('confirmar', async (_, mensagem, botao = 'Excluir') => {
+  const r = await dialog.showMessageBox(win, { type: 'question', title: 'Nexus', message: String(mensagem), buttons: [String(botao), 'Cancelar'], defaultId: 1, cancelId: 1, noLink: true });
+  win.focus(); win.webContents.focus();
+  return r.response === 0;
+});
+ipcMain.handle('senhas:ler', () => lerSenhas());
+ipcMain.handle('senhas:gravar', (_, dados) => {
+  if (!dados || !Array.isArray(dados.maquinas)) throw new Error('lista de máquinas inválida');
+  gravarJSON(SENHAS, { maquinas: dados.maquinas });
+  avisarSenhas();   // senha nova já dentro dos 5 dias avisa na hora
+  return true;
+});
+
 // ---------- atualização automática (Releases do GitHub: Halfszin/Nexus, público)
 // Só no app instalado. Baixa em segundo plano; instala ao clicar em "Reiniciar e atualizar" ou ao sair pelo menu.
 function configurarAtualizacao() {
@@ -349,6 +396,8 @@ app.whenReady().then(() => {
   try { auto = lerConfig().painel?.iniciar_motor_automatico !== false; } catch { /* usa padrão */ }
   if (auto) iniciarMotor(); else publicarEstado();
   configurarAtualizacao();
+  avisarSenhas();
+  setInterval(avisarSenhas, 60 * 60 * 1000);
 });
 
 app.on('window-all-closed', e => e.preventDefault());
