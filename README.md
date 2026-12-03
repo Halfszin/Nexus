@@ -59,6 +59,10 @@ O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem a
 
 Sem o painel, o motor também roda sozinho: `motor\iniciar.bat` e `motor\testar.bat`.
 
+## Início (módulos)
+
+O Nexus abre na tela **Início**, com um cartão por módulo: Empréstimo, Agenda, Senhas (em breve), Pedidos e Outlook. Clicar no cartão leva direto ao módulo; o menu da esquerda continua valendo.
+
 ## Pedidos e empréstimos (TARGET)
 
 O TARGET agora faz parte do Nexus (área **Pedidos e empréstimos** do menu):

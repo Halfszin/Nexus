@@ -62,3 +62,4 @@
 - 0.8.0 (03/12/2026): TARGET dentro do Nexus (pasta `target/`): área "Pedidos e empréstimos" no menu com Painel de empréstimos, Empréstimos, Validar pedido, Novo pedido e Ajustes de pedidos. Ajustes do TARGET instalado são trazidos uma vez. Motor sem mudança de lógica.
 - 0.8.1 (03/12/2026): Agenda Samsung com duas formas de ver: Lista (como antes) e Calendário (um quadro por mês, atendimentos por dia com hora · técnico, cor por tipo, ✓ realizado); a escolha fica lembrada.
 - 0.8.2 (03/12/2026): Agenda consulta sozinha ao abrir o Nexus e a cada 1 hora (com os filtros da tela; só com chave cadastrada); mostra a hora da última atualização.
+- 0.9.0 (03/12/2026): tela inicial "Módulos" (Início) no esboço do usuário: cartões Empréstimo (→ Painel de empréstimos, com quantos estão em aberto), Agenda (→ Agenda Samsung), Senhas (em breve, desativado), Pedidos (→ Validar pedido) e Outlook (→ Resumo, com o estado do motor).

@@ -64,6 +64,7 @@ function aplicarStatus(s) {
   el.querySelector('.texto').textContent = s.rodando
     ? (s.modoTeste ? 'Rodando · teste' : 'Rodando')
     : (s.externo ? 'Rodando fora do painel' : 'Parado');
+  $('modInfoOutlook').textContent = 'Motor: ' + el.querySelector('.texto').textContent.toLowerCase();
 
   const btn = $('btnMotor');
   btn.textContent = s.rodando ? 'Parar' : 'Iniciar';
@@ -435,6 +436,8 @@ window.addEventListener('message', ev => {
   $('navNovoPedido').hidden = !d.criarPedidos;
   $('seloEmprestimos').hidden = !d.emAberto;
   $('seloEmprestimos').textContent = d.emAberto || '';
+  $('modInfoEmprestimos').hidden = !d.emAberto;
+  $('modInfoEmprestimos').textContent = `${d.emAberto} em aberto`;
   if ($('tela-target').classList.contains('ativa')) irPara('target', d.pagina);
 });
 
