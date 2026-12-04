@@ -4,6 +4,7 @@ import { montarLinhas } from "./leitura"
 import type { Emprestimo, Pedido } from "./rules"
 
 type CEP = ({ ok: true; fonte: string; endereco: string; bairro: string; cidade: string; uf: string } | { ok: false; erro: string }) & { semDados?: boolean }
+export type ConfProposta = { pastaModelos: string; vendedores: string; lp: string; saida: string }
 type Gerado = { ok: boolean; erro?: string; avisos?: string; pasta?: string; xlsm?: string; pdf?: string; log?: string }
 
 export type Ajustes = { pastaCompartilhada?: string; template?: string; criarPedidos?: boolean; tema?: "claro" | "escuro"; lp?: string; vendedores?: string[]; listaVendedores?: string[]; preencherTexto?: boolean }
@@ -31,6 +32,13 @@ type Api = {
   abrir(caminho: string): Promise<string>
   confirmar(mensagem: string, botao?: string): Promise<boolean>
   avisar(mensagem: string): Promise<void>
+  propostaConfig(): Promise<ConfProposta>
+  propostaEscolher(tipo: "modelos" | "saida" | "vendedores" | "lp"): Promise<ConfProposta | null>
+  propostaArquivos(): Promise<string[]>
+  propostaVendedores(): Promise<{ nome: string; email: string; fone: string }[]>
+  propostaLP(): Promise<{ nome: string; bytes: Uint8Array } | null>
+  propostaCNPJ(cnpj: string): Promise<{ razao?: string; fantasia?: string; cidade?: string; uf?: string; erro?: string }>
+  propostaGerar(job: { modelo: string; cfg: Record<string, unknown>; nome: string }): Promise<{ ok: boolean; erro?: string; docx?: string; pdf?: string | null; avisos?: string[]; pasta?: string }>
   exportarExcel(d: { nome: string; aba: string; colunas: string[]; linhas: (string | number | undefined)[][] }): Promise<{ caminho?: string; cancelado?: boolean; erro?: string }>
   versao(): Promise<string>
   atualizarAgora(): Promise<void>

@@ -516,3 +516,14 @@ body.mais-abaixo .dica-rolar { display: inline-flex; }
 .qtd-item { width: 72px; }
 .adicionar-item { margin-top: var(--e3); }
 .adicionar-item > span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* propostas */
+.propostas textarea { width: 100%; }
+.avisos-leitura { margin: var(--e2) 0 0; padding-left: 18px; color: var(--alerta-fg); font-size: 12.5px; }
+.previa-cliente { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px dashed var(--borda-forte); border-radius: 10px; font-size: 13px; }
+.previa-cliente .amarelo { background: #fde047; color: #1a1a1a; align-self: flex-start; padding: 0 4px; border-radius: 3px; }
+.com-botao { display: flex; flex-direction: column; gap: 6px; } .com-botao button { align-self: flex-start; height: 28px; font-size: 12px; }
+.propostas .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; white-space: nowrap; }
+.propostas tr.sub-item td { color: var(--mudo); padding-left: 28px; }
+.opcional-linha { display: grid; grid-template-columns: 160px 1fr 120px 32px; gap: 10px; align-items: center; padding: 4px 0; font-size: 13px; }
+.config-propostas { padding: var(--e4) var(--e5); }

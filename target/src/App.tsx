@@ -12,14 +12,16 @@ import PedidoPage from "./pages/Pedido"
 import Emprestimos from "./pages/Emprestimos"
 import Validador from "./pages/Validador"
 import Configuracoes from "./pages/Configuracoes"
+import Propostas from "./pages/Propostas"
 
-const PAGINAS = ["painel", "validar", "emprestimos", "pedido", "configuracoes"] as const
+const PAGINAS = ["painel", "validar", "emprestimos", "pedido", "configuracoes", "propostas"] as const
 type Pagina = (typeof PAGINAS)[number]
 const TITULOS: Record<Pagina, { nome: string; descricao: string; grupo?: string }> = {
   validar: { nome: "Validar pedido", descricao: "Confira o pedido pelas regras do manual, do template de pedido e da lista de preços", grupo: "Pedidos" },
   painel: { nome: "Empréstimos", descricao: "Empréstimos que precisam de ação e a situação dos equipamentos emprestados", grupo: "Painel" },
   emprestimos: { nome: "Empréstimos", grupo: "Controle de equipamentos", descricao: `Prazo de até ${PRAZO_MAX} dias contado da emissão da nota · aviso ${AVISO_DIAS} dias antes de vencer` },
   pedido: { nome: "Novo pedido de venda", descricao: "Preenchimento do template de pedido (em desenvolvimento)" },
+  propostas: { nome: "Nova proposta", grupo: "Propostas", descricao: "Proposta comercial em Word e PDF a partir do pedido do vendedor e do modelo do equipamento" },
   configuracoes: { nome: "Configurações", descricao: "Planilhas de referência, vendedores, pasta compartilhada, aparência e módulos" },
 }
 // "#/configuracoes/emprestimos": a parte depois da barra escolhe as seções (no Nexus, as de cada módulo)
@@ -161,7 +163,9 @@ export default function App() {
   if (pagina === "floating-dock") return <FloatingDockDemo />
 
   const secoes = secoesDaHash()
-  const titulo = atual === "configuracoes" && secoes
+  const titulo = atual === "propostas" && hash.includes("/config")
+    ? { nome: "Configurações", grupo: "Propostas", descricao: "Pasta dos modelos, assinaturas dos vendedores, lista de preços e onde salvar" }
+    : atual === "configuracoes" && secoes
     ? { nome: "Configurações", grupo: secoes.includes("pasta") ? "Empréstimos" : "Pedidos", descricao: secoes.includes("pasta") ? "Pasta onde a equipe guarda os empréstimos e as notas fiscais" : "Template de pedido, lista de preços, vendedores autorizados e criação de pedidos" }
     : TITULOS[atual]
   const versao = (v: string) => v.match(/\d+\.\d+/)?.[0] ?? v
@@ -204,6 +208,7 @@ export default function App() {
         {atual === "painel" && <Painel emprestimos={emprestimos ?? []} carregando={!emprestimos} salvar={salvarEmprestimos} abrir={id => (setFoco(id), (location.hash = "/emprestimos"))} />}
         {atual === "emprestimos" && <Emprestimos lista={emprestimos ?? []} carregando={!emprestimos} salvar={salvarEmprestimos} foco={foco} limparFoco={() => setFoco(null)} />}
         {atual === "pedido" && <PedidoPage preencher={!!ajustes.preencherTexto} />}
+        {atual === "propostas" && <Propostas config={hash.includes("/config")} />}
         {atual === "configuracoes" && <Configuracoes key={hash} ajustes={ajustes} salvar={salvarAjustes} secoes={secoes} />}
       </main>
       </div>

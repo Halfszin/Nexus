@@ -317,6 +317,99 @@ ipcMain.handle("target:abrir", (_e, p) => shell.openPath(p))
 
 
 app.commandLine.appendSwitch("lang", "pt-BR") // datas dd/mm/aaaa e textos nativos em português
+// ---------- propostas comerciais (PROPOSTAS.md): modelos .docx e MODELOS.docx só são lidos; a saída vai para Downloads
+const { gerarProposta, vendedoresDoModelos } = require("./proposta.cjs")
+const confProposta = async () => {
+  const a = await lerJSON(ajustes(), {})
+  const lpComum = (await Promise.all(["xlsx", "xlsm"].map(async x => path.join(await raiz(), "Planilhas", `lp.${x}`)))).find(f => fsSync.existsSync(f))
+  return {
+    pastaModelos: a.propostaModelos || "",
+    vendedores: a.propostaVendedores || (a.propostaModelos ? path.join(a.propostaModelos, "MODELOS.docx") : ""),
+    lp: a.propostaLP || lpComum || "",
+    saida: a.propostaSaida || app.getPath("downloads"),
+  }
+}
+ipcMain.handle("target:proposta:config", confProposta)
+ipcMain.handle("target:proposta:escolher", async (e, tipo) => {
+  const pasta = tipo === "modelos" || tipo === "saida"
+  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), {
+    title: { modelos: "Pasta MODELO DE PROPOSTAS", saida: "Onde salvar as propostas", vendedores: "MODELOS.docx (assinaturas dos vendedores)", lp: "Lista de preços (LP)" }[tipo],
+    properties: pasta ? ["openDirectory"] : ["openFile"],
+    filters: pasta ? undefined : tipo === "lp" ? [{ name: "Excel", extensions: ["xlsx", "xlsm"] }] : [{ name: "Word", extensions: ["docx"] }],
+  })
+  focar(e)
+  if (r.canceled) return null
+  const chave = { modelos: "propostaModelos", saida: "propostaSaida", vendedores: "propostaVendedores", lp: "propostaLP" }[tipo]
+  await gravarJSON(ajustes(), { ...(await lerJSON(ajustes(), {})), [chave]: r.filePaths[0] })
+  return confProposta()
+})
+// modelos .docx da pasta (relativos), sem as subpastas de arquivo morto e sem temporários do Word
+ipcMain.handle("target:proposta:arquivos", async () => {
+  const { pastaModelos } = await confProposta()
+  if (!pastaModelos) return []
+  const out = []
+  const andar = async (dir, rel, nivel) => {
+    for (const n of await fs.readdir(dir).catch(() => [])) {
+      if (/^~\$/.test(n) || /^(arquivo|antigo|samsung)$/i.test(n)) continue
+      const p = path.join(dir, n)
+      const st = await fs.stat(p).catch(() => null)
+      if (st?.isDirectory() && nivel < 2) await andar(p, rel ? `${rel}/${n}` : n, nivel + 1)
+      else if (st?.isFile() && /\.docx$/i.test(n) && !/^MODELOS\.docx$/i.test(n)) out.push(rel ? `${rel}/${n}` : n)
+    }
+  }
+  await andar(pastaModelos, "", 0)
+  return out.sort()
+})
+ipcMain.handle("target:proposta:vendedores", async () => {
+  const { vendedores } = await confProposta()
+  if (!vendedores || !fsSync.existsSync(vendedores)) return []
+  return vendedoresDoModelos(new Uint8Array(await fs.readFile(vendedores)))
+})
+ipcMain.handle("target:proposta:lp", async () => {
+  const { lp } = await confProposta()
+  return lp && fsSync.existsSync(lp) ? { nome: path.basename(lp), bytes: new Uint8Array(await fs.readFile(lp)) } : null
+})
+// razão social pelo CNPJ (BrasilAPI, dados públicos da Receita), quando o pedido traz só o número
+ipcMain.handle("target:proposta:cnpj", async (_e, cnpj) => {
+  const d = String(cnpj).replace(/\D/g, "")
+  try {
+    const r = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${d}`, { signal: AbortSignal.timeout(10000) })
+    if (!r.ok) return { erro: r.status === 404 ? "CNPJ não encontrado na Receita" : `consulta respondeu ${r.status}` }
+    const j = await r.json()
+    return { razao: j.razao_social || "", fantasia: j.nome_fantasia || "", cidade: j.municipio || "", uf: j.uf || "" }
+  } catch {
+    return { erro: "sem conexão com a consulta de CNPJ" }
+  }
+})
+const pdfPeloWord = (docx, pdf) =>
+  new Promise(resolve => {
+    if (process.platform !== "win32") return resolve({ ok: false, erro: "o PDF é gerado pelo Word, no Windows" })
+    const script = path.join(__dirname, "docx-pdf.ps1").replace("app.asar", "app.asar.unpacked")
+    execFile("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-Docx", docx, "-Pdf", pdf], { timeout: 180000 }, (err, _out, stderr) =>
+      resolve(err ? { ok: false, erro: (stderr || err.message).trim() } : { ok: true }))
+  })
+ipcMain.handle("target:proposta:gerar", async (e, { modelo, cfg, nome }) => {
+  const c = await confProposta()
+  if (!c.pastaModelos) return { ok: false, erro: "Escolha a pasta dos modelos em Propostas → Configurações." }
+  const arqModelo = path.join(c.pastaModelos, modelo)
+  if (!path.resolve(arqModelo).startsWith(path.resolve(c.pastaModelos))) return { ok: false, erro: "modelo fora da pasta dos modelos" }
+  let r
+  try {
+    const opc = path.join(c.pastaModelos, "EVO Q10", "Proposta EVO Q10 EX.docx") // a tabela de opcionais vem deste modelo (4.7)
+    r = gerarProposta(new Uint8Array(await fs.readFile(arqModelo)), cfg, cfg.opcionais?.length && fsSync.existsSync(opc) ? new Uint8Array(await fs.readFile(opc)) : null)
+  } catch (err) {
+    return { ok: false, erro: `não foi possível preencher o modelo ${modelo}: ${err.message}` }
+  }
+  // nada é sobrescrito: se o nome já existe (talvez editado à mão), ganha " (2)", " (3)"…
+  let base = nome
+  for (let n = 2; (await existe(path.join(c.saida, `${base}.docx`))) || (await existe(path.join(c.saida, `${base}.pdf`))); n++) base = `${nome} (${n})`
+  const docx = path.join(c.saida, `${base}.docx`), pdf = path.join(c.saida, `${base}.pdf`)
+  await fs.writeFile(docx, Buffer.from(r.bytes))
+  const p = await pdfPeloWord(docx, pdf)
+  focar(e)
+  return { ok: true, docx, pdf: p.ok ? pdf : null, avisos: [...r.avisos, ...(p.ok ? [] : [`o Word foi salvo, mas o PDF não: ${p.erro}`])], pasta: c.saida }
+})
+
 // pasta de dados (a da equipe ou Documentos\TARGET) para o Nexus guardar as senhas na subpasta Senhas
 const infoPasta = async () => ({ pasta: await raiz(), compartilhada: !!(await lerJSON(ajustes(), {})).pastaCompartilhada })
 module.exports = { migrarDoTarget, infoPasta }

@@ -353,8 +353,7 @@ main.sem-margem { padding: 0; overflow: hidden; }
 .inicio-topo .sub { color: var(--suave); font-size: 16px; }
 .modulos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
 .modulo { grid-column: span 2; }
-.modulo.pedidos { grid-column: span 3; }
-.modulo.outlook { grid-column: span 3; }
+.modulo.pedidos, .modulo.outlook, .modulo.propostas { grid-column: span 2; }
 .modulo {
   --c1: #2e6fe6; --c2: #4f8cff;
   position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
@@ -377,6 +376,7 @@ main.sem-margem { padding: 0; overflow: hidden; }
 .modulo.senhas     { --c1: #0f766e; --c2: #2dd4bf; }
 .modulo.pedidos    { --c1: #c2410c; --c2: #f59e0b; }
 .modulo.outlook    { --c1: #3730a3; --c2: #6366f1; }
+.modulo.propostas  { --c1: #be185d; --c2: #ec4899; }
 .mod-icone { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 22px; color: #fff;
   background: linear-gradient(145deg, var(--c2), var(--c1)); box-shadow: 0 8px 20px color-mix(in srgb, var(--c1) 45%, transparent); }
 .mod-icone svg { width: 34px; height: 34px; }
@@ -390,7 +390,7 @@ main.sem-margem { padding: 0; overflow: hidden; }
 .modulo:hover:not(:disabled) .mod-seta { background: var(--c2); transform: translateX(2px); }
 @media (max-width: 1000px) {
   .modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .modulo, .modulo.pedidos, .modulo.outlook { grid-column: span 1; }
+  .modulo, .modulo.pedidos, .modulo.outlook, .modulo.propostas { grid-column: span 1; }
 }
 
 /* ---------- senhas das máquinas */
@@ -445,6 +445,7 @@ body.inicio main { padding: 36px clamp(24px, 4vw, 64px); }
 .modulo-atual.senhas { --c1: #0f766e; --c2: #2dd4bf; }
 .modulo-atual.pedidos { --c1: #c2410c; --c2: #f59e0b; }
 .modulo-atual.outlook { --c1: #3730a3; --c2: #6366f1; }
+.modulo-atual.propostas { --c1: #be185d; --c2: #ec4899; }
 .modulo-atual.geral { --c1: #374151; --c2: #6b7280; }
 .inicio-topo { position: relative; }
 .inicio-acoes { position: absolute; right: 0; top: 0; display: flex; gap: 10px; align-items: center; }

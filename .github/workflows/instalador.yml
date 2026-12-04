@@ -49,12 +49,14 @@ jobs:
           $b = [IO.File]::ReadAllBytes($arq)
           if ($b[0] -ne 0xEF -or $b[1] -ne 0xBB -or $b[2] -ne 0xBF) { Write-Error 'nexus.ps1 sem BOM (o PowerShell 5.1 estraga os acentos)'; exit 1 }
           if (-not ([IO.File]::ReadAllText($arq)).Contains("`r`n")) { Write-Error 'nexus.ps1 sem CRLF'; exit 1 }
-      - name: Conferir o script do Excel dos pedidos (TARGET)
+      - name: Conferir os scripts do Excel (pedidos) e do Word (propostas)
         shell: powershell
         run: |
-          $erros = $null
-          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD\target\electron\excel-fill.ps1", [ref]$null, [ref]$erros)
-          if ($erros) { $erros | Format-List; exit 1 }
+          foreach ($arq in "excel-fill.ps1", "docx-pdf.ps1") {
+            $erros = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD\target\electron\$arq", [ref]$null, [ref]$erros)
+            if ($erros) { $erros | Format-List; exit 1 }
+          }
       - name: Conferir que a tag bate com a versão do package.json
         shell: bash
         if: startsWith(github.ref, 'refs/tags/')

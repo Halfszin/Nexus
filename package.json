@@ -1,7 +1,7 @@
 {
   "name": "nexus",
   "productName": "Nexus",
-  "version": "0.18.1",
+  "version": "0.19.0",
   "description": "Painel do Nexus: monitor do Outlook que atualiza a planilha de faturamento",
   "author": "Rafael",
   "main": "main.js",
@@ -44,12 +44,15 @@
       "target/electron/caixas.cjs",
       "target/electron/dados.cjs",
       "target/electron/excel-fill.ps1",
+      "target/electron/proposta.cjs",
+      "target/electron/docx-pdf.ps1",
       "ui/**",
       "assets/**",
       "package.json"
     ],
     "asarUnpack": [
       "target/electron/excel-fill.ps1",
+      "target/electron/docx-pdf.ps1",
       "node_modules/tesseract.js/**",
       "node_modules/tesseract.js-core/**",
       "node_modules/@tesseract.js-data/**"
@@ -77,11 +80,16 @@
       "artifactName": "Nexus-Setup-${version}.${ext}"
     },
     "publish": [
-      { "provider": "github", "owner": "Halfszin", "repo": "Nexus" }
+      {
+        "provider": "github",
+        "owner": "Halfszin",
+        "repo": "Nexus"
+      }
     ]
   },
   "dependencies": {
     "@tesseract.js-data/por": "1.0.0",
+    "@xmldom/xmldom": "0.8.10",
     "electron-updater": "6.3.9",
     "fflate": "0.8.2",
     "tesseract.js": "5.1.1"

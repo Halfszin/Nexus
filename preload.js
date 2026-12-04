@@ -57,6 +57,13 @@ contextBridge.exposeInMainWorld('target', {
   abrir: call('abrir'),
   confirmar: call('confirmar'),
   avisar: call('avisar'),
+  propostaConfig: call('proposta:config'),
+  propostaEscolher: call('proposta:escolher'),
+  propostaArquivos: call('proposta:arquivos'),
+  propostaVendedores: call('proposta:vendedores'),
+  propostaLP: call('proposta:lp'),
+  propostaCNPJ: call('proposta:cnpj'),
+  propostaGerar: call('proposta:gerar'),
   exportarExcel: d => ipcRenderer.invoke('exportar:excel', d),
   // a atualização é a do Nexus (botão "Reiniciar e atualizar" na barra lateral)
   versao: () => ipcRenderer.invoke('status').then(s => s.versao),

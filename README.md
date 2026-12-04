@@ -67,6 +67,10 @@ O Nexus abre na tela **Início**, com um cartão por módulo: Empréstimo, Agend
 
 Cadastre cada máquina (equipamento e número de série) e, dentro dela, as senhas de software com o nome e a data de vencimento (qualquer data). A tela mostra quantos dias faltam; a partir de 5 dias antes o Windows avisa uma vez por dia, e continua avisando enquanto estiver vencida, até você editar o vencimento. Ficam na **mesma pasta da equipe das notas fiscais** (escolhida em Empréstimo → Configurações), numa subpasta só delas, `Senhas`, ao lado de `NFs` e `Emprestimos`: quem tem a pasta da equipe configurada vê as mesmas máquinas, e senha nunca se mistura com nota. Sem a pasta da equipe, ficam em `Documentos\TARGET\Senhas`.
 
+## Propostas
+
+Cole o pedido do vendedor (WhatsApp ou e-mail) e o Nexus monta a proposta comercial em **Word e PDF** a partir do modelo .docx do equipamento: cliente, saudação, assinatura do vendedor, tabela de configuração com os SKUs da LP, valor por extenso, garantia e opcionais não inclusos. Tudo pode ser conferido e editado antes de gerar; os modelos e a LP nunca são alterados. Configure uma vez em **Propostas → Configurações**: a pasta MODELO DE PROPOSTAS, o MODELOS.docx (assinaturas) e a LP.
+
 ## Pedidos e empréstimos (TARGET)
 
 O TARGET agora faz parte do Nexus (área **Pedidos e empréstimos** do menu):
