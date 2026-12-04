@@ -6,6 +6,7 @@ const { spawn } = require('child_process');
 const { consultarAgenda } = require('./agenda');
 const { avisosDoDia } = require('./senhas');
 const { gerarXlsx } = require('./excel');
+const { armazemSenhas, pastaDasNotas } = require('./senhas-pasta');
 const { migrarDoTarget } = require('./target/electron/target.cjs');   // registra os canais "target:"
 
 // Em desenvolvimento (npm start) tudo fica na pasta motor/.
@@ -18,7 +19,8 @@ const LOGS = path.join(DADOS, 'logs');
 const BACKUPS = path.join(DADOS, 'backups');
 const CHAVE_AGENDA = path.join(DADOS, 'agenda.chave');
 const SENHAS = path.join(DADOS, 'senhas.json');                // máquinas e as senhas de software de cada uma
-const SENHAS_AVISOS = path.join(DADOS, 'senhas_avisos.json');  // último dia em que cada senha foi avisada   // criptografada pelo Windows (só este usuário lê)
+const SENHAS_AVISOS = path.join(DADOS, 'senhas_avisos.json');  // último dia em que cada senha foi avisada
+const SENHAS_PASTA = path.join(DADOS, 'senhas_pasta.json');    // pasta compartilhada das senhas (vazia = só este computador)   // criptografada pelo Windows (só este usuário lê)
 const ICONE = path.join(__dirname, 'assets', 'icone.png');
 
 if (app.isPackaged && !fs.existsSync(CONFIG)) {
@@ -315,7 +317,19 @@ function gravarJSON(arq, dados) {
   fs.writeFileSync(arq + '.tmp', JSON.stringify(dados, null, 2), 'utf8');
   fs.renameSync(arq + '.tmp', arq);   // troca atômica: não perde a lista se o PC desligar no meio
 }
-function lerSenhas() { return lerJSON(SENHAS, { maquinas: [] }); }
+// com a pasta compartilhada escolhida, as senhas ficam lá (uma por máquina) e toda a equipe vê; senão, em senhas.json
+const pastaSenhas = () => lerJSON(SENHAS_PASTA, {}).pasta || null;
+let armSenhas = null;
+function armazem() {
+  const p = pastaSenhas();
+  if (!p) return null;
+  if (armSenhas?.pasta !== p) armSenhas = { pasta: p, ...armazemSenhas(p) };
+  return armSenhas;
+}
+function lerSenhas() {
+  const a = armazem();
+  return a ? { maquinas: a.ler() } : lerJSON(SENHAS, { maquinas: [] });
+}
 
 // uma notificação por senha com 5 dias ou menos (ou vencida), uma vez por dia; roda ao abrir e a cada hora
 function avisarSenhas() {
@@ -359,9 +373,37 @@ ipcMain.handle('exportar:excel', async (e, { nome, aba, colunas, linhas }) => {
 ipcMain.handle('senhas:ler', () => lerSenhas());
 ipcMain.handle('senhas:gravar', (_, dados) => {
   if (!dados || !Array.isArray(dados.maquinas)) throw new Error('lista de máquinas inválida');
-  gravarJSON(SENHAS, { maquinas: dados.maquinas });
+  const a = armazem();
+  if (a) a.gravar(dados.maquinas); else gravarJSON(SENHAS, { maquinas: dados.maquinas });
   avisarSenhas();   // senha nova já dentro dos 5 dias avisa na hora
   return true;
+});
+ipcMain.handle('senhas:pasta', () => pastaSenhas());
+ipcMain.handle('senhas:escolherPasta', async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Pasta compartilhada das senhas (só delas)', properties: ['openDirectory', 'createDirectory'] });
+  return r.canceled ? null : r.filePaths[0];
+});
+// passa a usar a pasta (ou volta a só este computador com null); levar = copia para lá as máquinas deste computador
+ipcMain.handle('senhas:usarPasta', (_, destino, levar) => {
+  if (destino) {
+    if (pastaDasNotas(destino)) return { erro: 'Essa é a pasta das notas fiscais e empréstimos. Escolha (ou crie) uma pasta só para as senhas, por exemplo "Senhas" dentro da pasta da equipe.' };
+    try {
+      const teste = path.join(destino, `.nexus-teste-${process.pid}`);
+      fs.writeFileSync(teste, 'ok'); fs.rmSync(teste);
+    } catch (e) { return { erro: 'Não foi possível gravar na pasta: ' + e.message }; }
+  }
+  let copiados = 0;
+  if (destino && levar) {
+    const daqui = lerSenhas().maquinas;
+    const nova = armazemSenhas(destino);
+    const la = nova.ler();
+    const novas = daqui.filter(m => !la.some(x => x.id === m.id));   // nada da pasta é sobrescrito
+    nova.gravar([...la, ...novas]);
+    copiados = novas.length;
+  }
+  gravarJSON(SENHAS_PASTA, destino ? { pasta: destino } : {});
+  armSenhas = null;
+  return { ok: true, copiados };
 });
 
 // ---------- atualização automática (Releases do GitHub: Halfszin/Nexus, público)

@@ -77,7 +77,7 @@ const MODULOS = {
     { alvo: 'validar', nome: 'Validar pedido' }, { alvo: 'pedido', nome: 'Novo pedido', se: () => estadoTarget.criarPedidos },
     { alvo: 'configuracoes/pedidos', nome: 'Configurações' }] },
   agenda: { nome: 'Agenda', cor: 'agenda', itens: [{ tela: 'agenda', nome: 'Agenda' }, { tela: 'agenda-config', nome: 'Configurações' }] },
-  senhas: { nome: 'Senhas', cor: 'senhas', itens: [{ tela: 'senhas', nome: 'Máquinas', selo: () => alertaSenhas, alerta: true }] },
+  senhas: { nome: 'Senhas', cor: 'senhas', itens: [{ tela: 'senhas', nome: 'Máquinas', selo: () => alertaSenhas, alerta: true }, { tela: 'senhas-config', nome: 'Configurações' }] },
   geral: { nome: 'Nexus', cor: 'geral', itens: [{ tela: 'geral', nome: 'Configurações gerais' }] }
 };
 const estadoTarget = { emAberto: 0, criarPedidos: false, pagina: 'painel' };
@@ -120,6 +120,7 @@ function irPara(tela, paginaTarget) {
   if (tela === 'backups') carregarBackups();
   if (tela === 'agenda') checarChaveAgenda();
   if (tela === 'senhas') { maqAberta = null; carregarSenhas(); }
+  if (tela === 'senhas-config') mostrarLocalSenhas();
 }
 
 // ---------- status
@@ -466,9 +467,11 @@ function mostrarAgenda() {
   $('visaoAgenda').hidden = false;
   $('calendarioAgenda').hidden = !cal;
   if (cal) $('calendarioAgenda').innerHTML = calendario(lista);
-  $('agendaResumo').textContent = `${lista.length} dia(s) de atendimento de ${dataBr(r.de)} a ${dataBr(r.ate)}` +
+  // cada registro da API é um técnico num dia (um chamado de 2 dias conta 2); no calendário o período inclui os
+  // dias do mês anterior e do seguinte que completam as semanas
+  $('agendaResumo').textContent = `${lista.length === 1 ? '1 atendimento encontrado' : `${lista.length} atendimentos encontrados`} de ${dataBr(r.de)} a ${dataBr(r.ate)}` +
     (r.incompleto ? ` (mostrando os primeiros; o total é ${r.total}, diminua o período)` : '') +
-    `. Atualizado às ${r.horario}; atualiza sozinho a cada 1 hora.`;
+    `. Atualizado às ${r.horario} e atualiza sozinho a cada 1 hora.`;
   $('tabelaAgendaWrap').hidden = cal || lista.length === 0;
   $('vazioAgenda').hidden = cal || lista.length > 0;
   $('vazioAgenda').textContent = 'Nenhum atendimento nesse período com esses filtros.';
@@ -647,7 +650,41 @@ const prazo = dias => dias === null ? 'Sem data' : dias < 0 ? `Vencida há ${-di
 async function carregarSenhas() {
   maquinas = (await api.lerSenhas()).maquinas || [];
   renderSenhas();
+  mostrarLocalSenhas();
 }
+
+// onde as senhas estão: na pasta da equipe (todos veem) ou só neste computador
+async function mostrarLocalSenhas() {
+  const pasta = await api.senhasPasta();
+  $('localSenhas').innerHTML = pasta
+    ? `<span class="ponto ok"></span>Compartilhadas com a equipe · <span class="caminho">${esc(pasta)}</span>`
+    : '<span class="ponto aviso"></span>Só neste computador · os colegas não veem. Para compartilhar, vá em Senhas → Configurações.';
+  $('senhasLocalAtual').innerHTML = pasta
+    ? `<b>Pasta da equipe</b><span class="caminho">${esc(pasta)}</span>`
+    : '<b>Só este computador</b><span>As senhas estão guardadas no Nexus deste computador e os colegas não veem.</span>';
+  $('btnSenhasPasta').textContent = pasta ? 'Trocar pasta…' : 'Escolher pasta compartilhada…';
+  $('btnSenhasLocal').hidden = !pasta;
+}
+$('btnSenhasPasta').addEventListener('click', async () => {
+  $('senhasPastaErro').textContent = '';
+  const destino = await api.senhasEscolherPasta();
+  if (!destino) return;
+  const levar = maquinas.length > 0 && await api.confirmar(`Levar as ${maquinas.length} máquina(s) deste computador para a pasta compartilhada? Nada do que já estiver lá é apagado ou trocado.`, 'Levar');
+  const r = await api.senhasUsarPasta(destino, levar);
+  if (r.erro) { $('senhasPastaErro').textContent = r.erro; return; }
+  await carregarSenhas();
+  toast(r.copiados ? `${r.copiados} máquina(s) levada(s) para a pasta da equipe` : 'Senhas agora na pasta da equipe');
+});
+$('btnSenhasLocal').addEventListener('click', async () => {
+  if (!await api.confirmar('Voltar a guardar as senhas só neste computador? As da pasta da equipe continuam lá, mas este computador deixa de ver.', 'Usar só este computador')) return;
+  await api.senhasUsarPasta(null, false);
+  await carregarSenhas();
+  toast('Senhas só neste computador');
+});
+// o que um colega grava aparece sozinho (a cada 30 s e quando a janela volta ao foco), se ninguém estiver editando aqui
+const podeReler = () => $('tela-senhas').classList.contains('ativa') && !editando && $('formMaquina').hidden;
+setInterval(() => { if (podeReler()) carregarSenhas(); }, 30000);
+addEventListener('focus', () => { if (podeReler()) carregarSenhas(); });
 async function salvarSenhas() {
   try { await api.gravarSenhas({ maquinas }); } catch (e) { toast('Não foi possível salvar: ' + e.message); }
   renderSenhas();
