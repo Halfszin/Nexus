@@ -704,6 +704,24 @@ function detalheMaquina(m) {
   }).join('');
 }
 
+// uma linha por senha (máquina sem senha também entra), por equipamento e vencimento
+$('btnExportarSenhas').addEventListener('click', async () => {
+  if (!maquinas.length) return toast('Nenhuma máquina cadastrada para exportar');
+  const linhas = [];
+  for (const m of [...maquinas].sort((a, b) => a.modelo.localeCompare(b.modelo) || a.serie.localeCompare(b.serie))) {
+    const senhas = [...m.senhas].sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+    if (!senhas.length) linhas.push([m.modelo, m.serie, '', '', 'sem senhas']);
+    for (const s of senhas) {
+      const dias = diasAte(s.vencimento);
+      linhas.push([m.modelo, m.serie, s.nome, s.vencimento, prazo(dias).replace(/^./, c => c.toUpperCase()), dias ?? '', s.incluida || '']);
+    }
+  }
+  const r = await api.exportarExcel({ nome: 'Senhas das máquinas', aba: 'Senhas', linhas,
+    colunas: ['Equipamento', 'Nº de série', 'Senha', 'Vencimento', 'Situação', 'Dias para vencer', 'Incluída em'] });
+  if (r.erro) toast('Não foi possível exportar: ' + r.erro);
+  else if (r.caminho) toast(`${linhas.length} linha(s) exportada(s) para o Excel`);
+});
+
 $('btnNovaMaquina').addEventListener('click', () => {
   $('maqId').value = ''; $('maqModelo').value = ''; $('maqSerie').value = '';
   $('formMaquina').hidden = false; $('maqModelo').focus();

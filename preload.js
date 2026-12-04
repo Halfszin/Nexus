@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('nexus', {
   agendaApagarChave: () => ipcRenderer.invoke('agenda:apagarChave'),
   agendaConsultar: f => ipcRenderer.invoke('agenda:consultar', f),
   confirmar: (msg, botao) => ipcRenderer.invoke('confirmar', msg, botao),
+  exportarExcel: d => ipcRenderer.invoke('exportar:excel', d),
   lerSenhas: () => ipcRenderer.invoke('senhas:ler'),
   gravarSenhas: d => ipcRenderer.invoke('senhas:gravar', d),
   onIr: cb => ipcRenderer.on('ir', (_, tela) => cb(tela)),
@@ -55,6 +56,7 @@ contextBridge.exposeInMainWorld('target', {
   abrir: call('abrir'),
   confirmar: call('confirmar'),
   avisar: call('avisar'),
+  exportarExcel: d => ipcRenderer.invoke('exportar:excel', d),
   // a atualização é a do Nexus (botão "Reiniciar e atualizar" na barra lateral)
   versao: () => ipcRenderer.invoke('status').then(s => s.versao),
   atualizarAgora: () => ipcRenderer.invoke('app:atualizar'),

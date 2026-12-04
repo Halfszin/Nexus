@@ -36,5 +36,6 @@ export const IconMaleta = (p: P) => <Icon {...p}><path d="M3 9a2 2 0 0 1 2 -2h14
 export const IconRelogio = (p: P) => <Icon {...p}><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></Icon>
 export const IconDevolver = (p: P) => <Icon {...p}><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></Icon>
 export const IconCaixa = (p: P) => <Icon {...p}><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /><path d="M12 12l8 -4.5" /><path d="M12 12l0 9" /><path d="M12 12l-8 -4.5" /></Icon>
+export const IconExcel = (p: P) => <Icon {...p}><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M10 12l4 5" /><path d="M14 12l-4 5" /></Icon>
 export const IconRaio = (p: P) => <Icon {...p}><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></Icon>
 export const IconPulso = (p: P) => <Icon {...p}><path d="M3 12h4.5l1.5 -6l4 12l2 -9l1.5 3h4.5" /></Icon>

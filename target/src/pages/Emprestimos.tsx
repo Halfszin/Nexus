@@ -7,7 +7,7 @@ import {
 } from "../lib/rules"
 import { Tempo } from "../components/Tempo"
 import { Esqueleto, Filtros, Gaveta, Metricas, Painel, Vazio } from "../components/ui/base"
-import { IconAlerta, IconBusca, IconCaixa, IconCalendarTime, IconDevolver, IconFileUpload, IconMaleta, IconPlus, IconRelogio, IconSetaBaixo, IconSetaCima } from "../components/ui/icons"
+import { IconAlerta, IconBusca, IconCaixa, IconExcel, IconCalendarTime, IconDevolver, IconFileUpload, IconMaleta, IconPlus, IconRelogio, IconSetaBaixo, IconSetaCima } from "../components/ui/icons"
 
 type Form = { nf: string; dataNF: string; cliente: string; cnpj: string; equipamento: string; modelo: string; numeroSerie: string; obs: string; dataDevolucao: string; prazo: string; valorNF: string; cidade: string; uf: string }
 const vazio = (): Form => ({ nf: "", dataNF: "", cliente: "", cnpj: "", equipamento: "", modelo: "", numeroSerie: "", obs: "", dataDevolucao: "", prazo: String(PRAZO_DIAS), valorNF: "", cidade: "", uf: "" })
@@ -91,6 +91,22 @@ export default function Emprestimos({ lista, carregando, salvar, foco, limparFoc
   const filtrar = (f: Filtro) => () => (setFiltro(f), setPagina(0))
   const devolver = (ev: React.MouseEvent, e: Emprestimo) => (ev.stopPropagation(), salvar(alternarDevolucao(lista, e.id)))
 
+  // todas as notas (não só o filtro da tela), por vencimento; a coluna Situação tem filtro no Excel
+  const exportar = async () => {
+    const numero = (v?: string) => { const n = Number(String(v ?? "").replace(/\./g, "").replace(",", ".")); return v && isFinite(n) ? n : v }
+    const linhas = [...todos].sort((a, b) => chave.vencimento(a).localeCompare(chave.vencimento(b))).map(({ e, s }) => [
+      e.modelo, e.equipamento, e.numeroSerie, e.nf, e.dataNF, s.prazo, s.vence,
+      e.devolvido ? `Devolvido${s.noPrazo ? "" : " com atraso"}` : textoSituacao(s), e.devolvido ? undefined : s.restam, e.devolvido ? e.dataDevolucao : undefined,
+      e.cliente, e.cnpj, e.cidade, e.uf, numero(e.valorNF), e.obs,
+    ])
+    const r = await api.exportarExcel({
+      nome: "Empréstimos", aba: "Empréstimos", linhas,
+      colunas: ["Modelo", "Equipamento", "Nº de série", "Nº da NF", "Data de emissão", "Prazo (dias)", "Vencimento", "Situação", "Dias para vencer", "Devolvido em", "Cliente", "CNPJ / CPF", "Cidade", "UF", "Valor da NF (R$)", "Observação"],
+    })
+    if (r.erro) setAviso({ texto: `Não foi possível exportar: ${r.erro}`, tipo: "erro" })
+    else if (r.caminho) setAviso({ texto: `${linhas.length} empréstimo(s) exportado(s) para ${r.caminho}` })
+  }
+
   return (
     <div className="pilha">
       {lista.length > 0 && <Metricas itens={[
@@ -111,11 +127,14 @@ export default function Emprestimos({ lista, carregando, salvar, foco, limparFoc
           { id: "devolvidos", nome: "Devolvidos", n: todos.filter(de.devolvidos).length },
           { id: "todos", nome: "Todos", n: todos.length },
         ]} />
-        <div className="alternar-visao empurra" role="radiogroup" aria-label="Forma de ver">
+        <div className="acoes-barra empurra">
+        <div className="alternar-visao" role="radiogroup" aria-label="Forma de ver">
           <button type="button" role="radio" aria-checked={visao === "cartoes"} onClick={() => trocarVisao("cartoes")}>Cartões</button>
           <button type="button" role="radio" aria-checked={visao === "lista"} onClick={() => trocarVisao("lista")}>Lista</button>
         </div>
+        <button type="button" className="contorno" disabled={!lista.length} onClick={exportar} title="Todas as notas, com modelo, nº de série, datas, NF, cliente e situação"><IconExcel /> Exportar para Excel</button>
         <button type="button" className="primario" onClick={() => setForm({ editando: null })}><IconPlus /> Novo empréstimo</button>
+        </div>
       </div>
       {aviso.texto && <p className={aviso.tipo === "erro" ? "erro-txt" : "mudo"} role="status">{aviso.texto}</p>}
 

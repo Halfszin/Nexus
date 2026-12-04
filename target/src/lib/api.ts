@@ -31,6 +31,7 @@ type Api = {
   abrir(caminho: string): Promise<string>
   confirmar(mensagem: string, botao?: string): Promise<boolean>
   avisar(mensagem: string): Promise<void>
+  exportarExcel(d: { nome: string; aba: string; colunas: string[]; linhas: (string | number | undefined)[][] }): Promise<{ caminho?: string; cancelado?: boolean; erro?: string }>
   versao(): Promise<string>
   atualizarAgora(): Promise<void>
   aoAtualizar(cb: (info: { versao: string }) => void): void

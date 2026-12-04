@@ -521,3 +521,6 @@ body.mais-abaixo .dica-rolar { display: inline-flex; }
 .cal-rodape-acoes { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 .cal-rodape-acoes .btn { display: inline-flex; align-items: center; gap: 7px; }
 .cal-rodape-acoes .btn svg { width: 16px; height: 16px; }
+.btn.com-ico { display: inline-flex; align-items: center; gap: 7px; }
+.btn.com-ico svg { width: 17px; height: 17px; color: #34c38f; }
+.topo .acoes { flex-wrap: nowrap; flex-shrink: 0; }

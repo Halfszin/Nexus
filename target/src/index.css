@@ -500,3 +500,4 @@ body.mais-acima::before { top: 0; height: 24px; background: linear-gradient(var(
 body.mais-abaixo .dica-rolar { display: inline-flex; }
 @keyframes quicar { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 4px); } }
 @media (prefers-reduced-motion: reduce) { .dica-rolar { animation: none; } }
+.acoes-barra { display: flex; gap: var(--e2); align-items: center; flex-wrap: nowrap; }

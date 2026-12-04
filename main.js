@@ -5,6 +5,7 @@ const fs = require('fs');
 const { spawn } = require('child_process');
 const { consultarAgenda } = require('./agenda');
 const { avisosDoDia } = require('./senhas');
+const { gerarXlsx } = require('./excel');
 const { migrarDoTarget } = require('./target/electron/target.cjs');   // registra os canais "target:"
 
 // Em desenvolvimento (npm start) tudo fica na pasta motor/.
@@ -337,6 +338,23 @@ ipcMain.handle('confirmar', async (_, mensagem, botao = 'Excluir') => {
   const r = await dialog.showMessageBox(win, { type: 'question', title: 'Nexus', message: String(mensagem), buttons: [String(botao), 'Cancelar'], defaultId: 1, cancelId: 1, noLink: true });
   win.focus(); win.webContents.focus();
   return r.response === 0;
+});
+// exportar para Excel (empréstimos e senhas): a pessoa escolhe onde salvar e o arquivo abre em seguida
+ipcMain.handle('exportar:excel', async (e, { nome, aba, colunas, linhas }) => {
+  const hoje = new Date().toLocaleDateString('sv-SE');   // AAAA-MM-DD
+  const r = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender), {
+    title: 'Exportar para Excel',
+    defaultPath: path.join(app.getPath('documents'), `${String(nome).replace(/[<>:"/\\|?*]/g, ' ')} ${hoje}.xlsx`),
+    filters: [{ name: 'Excel', extensions: ['xlsx'] }]
+  });
+  if (r.canceled || !r.filePath) return { cancelado: true };
+  try {
+    fs.writeFileSync(r.filePath, gerarXlsx({ aba, colunas, linhas }));
+  } catch (err) {
+    return { erro: err.code === 'EBUSY' || err.code === 'EPERM' ? 'O arquivo está aberto no Excel. Feche-o ou salve com outro nome.' : err.message };
+  }
+  shell.openPath(r.filePath);
+  return { caminho: r.filePath };
 });
 ipcMain.handle('senhas:ler', () => lerSenhas());
 ipcMain.handle('senhas:gravar', (_, dados) => {
