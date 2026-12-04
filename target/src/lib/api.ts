@@ -3,7 +3,7 @@ import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url"
 import { montarLinhas } from "./leitura"
 import type { Emprestimo, Pedido } from "./rules"
 
-type CEP = { ok: true; fonte: string; endereco: string; bairro: string; cidade: string; uf: string } | { ok: false; erro: string }
+type CEP = ({ ok: true; fonte: string; endereco: string; bairro: string; cidade: string; uf: string } | { ok: false; erro: string }) & { semDados?: boolean }
 type Gerado = { ok: boolean; erro?: string; avisos?: string; pasta?: string; xlsm?: string; pdf?: string; log?: string }
 
 export type Ajustes = { pastaCompartilhada?: string; template?: string; criarPedidos?: boolean; tema?: "claro" | "escuro"; lp?: string; vendedores?: string[]; listaVendedores?: string[]; preencherTexto?: boolean }

@@ -39,7 +39,11 @@ try {
       $etapa = "célula $($p.Name)"
       $v = $p.Value
       if ($v -is [int] -or $v -is [long] -or $v -is [double] -or $v -is [decimal]) { $ws.Range($p.Name).Value2 = [double]$v }
-      else { $ws.Range($p.Name).Value2 = [string]$v }   # célula protegida gera erro: o pedido não é gerado
+      else {
+        # só algarismos (IE, número): a célula vira texto antes, para guardar o zero à esquerda sem o apóstrofo à mostra
+        if ([string]$v -match '^\d+$') { $ws.Range($p.Name).NumberFormat = '@' }
+        $ws.Range($p.Name).Value2 = [string]$v   # célula protegida gera erro: o pedido não é gerado
+      }
     }
     $etapa = 'conferência'
     $xl.CalculateFull()

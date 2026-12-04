@@ -189,3 +189,21 @@ test("notificação: 5, 4, 3, 2, 1 dia(s) antes e só no dia seguinte ao vencime
   assert.equal(dia("2026-12-03"), null) // não repete depois
   assert.equal(dia("2028-12-01"), null) // vencido há muito tempo (ex.: dia 783 de 60): nada
 })
+
+test("CEP sem dados nos Correios bloqueia o pedido; sem conexão não bloqueia", () => {
+  const p = pedidoCompleto()
+  assert.deepEqual(pendencias(p).filter(m => m.includes("CEP")), [])
+  p.cliente.cepSemDados = true
+  assert.ok(pendencias(p).some(m => m.includes("Correios não têm dados")))
+  assert.ok(obrigatorios(p).some(f => f.campo === "cep"))
+  p.cliente.cepSemDados = false // CEP trocado ou Correios fora do ar: segue
+  assert.ok(!obrigatorios(p).some(f => f.campo === "cep"))
+})
+
+test("lista personalizada vazia não conta como configuração", () => {
+  const p = pedidoCompleto()
+  p.itens = []
+  assert.ok(pendencias(p).some(m => m.includes("nenhuma configuração")))
+  p.itens = [{ codigo: "X", descricao: "TRANSDUTOR", nota: "", qtd: 0, bloco: "ADICIONAL" }]
+  assert.ok(pendencias(p).some(m => m.includes("quantidade de cada item")))
+})

@@ -5,8 +5,8 @@ import {
   sufixoConfig, sugerirLocal, validarDoc, type Endereco, type Pedido,
 } from "../lib/rules"
 import { NavSecoes } from "../components/ui/base"
-import { IconCheck, IconOk, IconSetaDireita, IconSetaEsquerda } from "../components/ui/icons"
-import { CATALOGO, CONTROLES, LISTAS, caixasDoPedido, MODELOS, celulas, itensDoPedido, pendenciasTango, precisaAprovacao, referenciaPromo, temKit } from "../lib/tango"
+import { IconAlerta, IconCheck, IconOk, IconPlus, IconSetaDireita, IconSetaEsquerda, IconX } from "../components/ui/icons"
+import { CATALOGO, CONTROLES, LISTAS, caixasDoPedido, MODELOS, blocoDe, celulas, itensDisponiveis, itensDoPedido, itensPadrao, pendenciasTango, precisaAprovacao, referenciaPromo, temKit } from "../lib/tango"
 
 // campos obrigatórios que faltam (chave → motivo), depois de uma tentativa de gerar o pedido
 const Faltam = createContext<Map<string, string>>(new Map())
@@ -70,10 +70,14 @@ function BlocoEndereco({ e, set, obrig = false, prefixo = "" }: { e: Endereco; s
     setBusy(true)
     try {
       const r = await api.cep(cep)
-      // nem todo CEP está cadastrado nos Correios: aí o endereço é preenchido à mão
+      // os Correios responderam que não têm dados do CEP: o pedido não segue (sem conexão, o endereço é digitado)
+      if (r.semDados) {
+        set({ cepSemDados: true, cepValidado: false })
+        return setMsg("Os Correios não têm dados deste CEP. Não é possível seguir com o pedido: confira o CEP com o cliente.")
+      }
       if (!r.ok) return setMsg(`${r.erro}. Preencha o endereço manualmente.`)
       // o que os Correios devolvem substitui; CEP geral da cidade vem sem logradouro e bairro: mantém o digitado
-      set({ endereco: r.endereco || e.endereco, bairro: r.bairro || e.bairro, cidade: r.cidade, uf: r.uf, cepValidado: true })
+      set({ endereco: r.endereco || e.endereco, bairro: r.bairro || e.bairro, cidade: r.cidade, uf: r.uf, cepValidado: true, cepSemDados: false })
       setMsg(`${r.fonte}: ${[r.endereco, r.bairro, `${r.cidade}/${r.uf}`].filter(Boolean).join(", ")}. Complete o número.`)
     } catch (err) {
       setMsg((err as Error).message)
@@ -88,10 +92,10 @@ function BlocoEndereco({ e, set, obrig = false, prefixo = "" }: { e: Endereco; s
   return (
     <>
       <div className="cep">
-        <F label="CEP" campo={campo("cep")} value={e.cep} onChange={v => (set({ cep: v, cepValidado: false }), setMsg(""))} placeholder="00000-000" />
+        <F label="CEP" campo={campo("cep")} value={e.cep} onChange={v => (set({ cep: v, cepValidado: false, cepSemDados: false }), setMsg(""))} placeholder="00000-000" />
         <button type="button" onClick={buscar} disabled={busy || digitos.length !== 8}>{busy ? "Buscando…" : "Buscar CEP"}</button>
       </div>
-      {msg && <p className={`larga pequeno com-icone ${e.cepValidado ? "ok-txt" : "alerta-txt"}`} role="status">{e.cepValidado && <IconOk />}{msg}</p>}
+      {msg && <p className={`larga pequeno com-icone ${e.cepValidado ? "ok-txt" : e.cepSemDados ? "erro-txt" : "alerta-txt"}`} role="status">{e.cepValidado && <IconOk />}{e.cepSemDados && <IconAlerta />}{msg}</p>}
       <F className="larga" label="Endereço" max={34} campo={campo("endereco")} value={e.endereco} onChange={v => set({ endereco: v })} />
       <F label="Número (ou SN)" campo={campo("numero")} value={e.numero} onChange={v => set({ numero: v })} />
       <F label="Complemento" max={10} placeholder="ex.: SALA 12" value={e.complemento} onChange={v => set({ complemento: v })} />
@@ -118,9 +122,23 @@ function nomeCliente(d: Pedido, v: string) {
   d.local = sugerirLocal(v).local
   d.localConfirmado = false
 }
+const BLOCO_DO_KIT = { ex: "EX", d4: "LV", cardio: "CV" } as const
 function mudarConfig(d: Pedido, k: keyof Pedido["config"], v: boolean) {
   d.config[k] = v
   d.configConfirmada = false
+  // lista personalizada: marcar o kit acrescenta os itens dele; desmarcar tira os que vieram dele
+  if (d.itens) {
+    const b = BLOCO_DO_KIT[k]
+    if (v) d.itens.push(...blocoDe(d.modelo, b).filter(i => !d.itens!.some(x => x.codigo === i.codigo)).map(i => ({ ...i, bloco: b, qtd: d.qtdMaquinas })))
+    else d.itens = d.itens.filter(i => i.bloco !== b)
+  }
+}
+/** Mexer na lista de componentes: na primeira vez, ela começa pelos itens dos kits marcados. */
+function editarItens(d: Pedido, f: (itens: NonNullable<Pedido["itens"]>) => void) {
+  d.itens ??= itensPadrao(d)
+  f(d.itens)
+  d.configConfirmada = false
+  d.compatibilidadeConfirmada = false
 }
 
 const ETAPAS = [
@@ -364,10 +382,15 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
         {etapa === "equipamento" && (
             <section className="painel grade etapa">
               <h2 className="larga">Equipamento</h2>
-              <Lista label="Modelo" campo="modelo" value={p.modelo} opcoes={MODELOS} vazio="Escolher…" onChange={v => set(d => Object.assign(d, { modelo: v, configConfirmada: false, garantia: d.garantia === garantiaPadrao(d.modelo) ? garantiaPadrao(v) : d.garantia }))} />
+              <Lista label="Modelo" campo="modelo" value={p.modelo} opcoes={MODELOS} vazio="Escolher…" onChange={v => set(d => Object.assign(d, { modelo: v, itens: null, configConfirmada: false, garantia: d.garantia === garantiaPadrao(d.modelo) ? garantiaPadrao(v) : d.garantia }))} />
               <label>
                 Quantidade de máquinas
-                <input type="number" min={1} step={1} value={p.qtdMaquinas} onChange={e => set(d => (d.qtdMaquinas = Number(e.target.value)))} />
+                <input type="number" min={1} step={1} value={p.qtdMaquinas} onChange={e => set(d => {
+                  const antes = d.qtdMaquinas
+                  d.qtdMaquinas = Number(e.target.value)
+                  // itens que acompanhavam o número de máquinas continuam acompanhando
+                  for (const i of d.itens ?? []) if (i.qtd === antes) i.qtd = d.qtdMaquinas
+                })} />
               </label>
               <div className={`larga acoes${tentou && faltam.some(f => f.campo === "config") ? " falta" : ""}`} data-campo="config">
                 <span>Configuração<span className="obrig" aria-hidden="true"> *</span>:</span>
@@ -375,19 +398,52 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
                 <Check checked={p.config.d4} disabled={!!p.modelo && !temKit(p.modelo, "LV") && !p.config.d4} onChange={v => set(d => mudarConfig(d, "d4", v))}>KIT LV (4D)</Check>
                 <Check checked={p.config.cardio} disabled={!!p.modelo && !temKit(p.modelo, "CV") && !p.config.cardio} onChange={v => set(d => mudarConfig(d, "cardio", v))}>KIT CV (Cardio)</Check>
               </div>
-              <Check checked={p.configConfirmada} onChange={v => set(d => (d.configConfirmada = v))}>Configuração confirmada ({sufixoConfig(p.config) || "nenhuma"})</Check>
+              <Check checked={p.configConfirmada} onChange={v => set(d => (d.configConfirmada = v))}>Configuração confirmada ({sufixoConfig(p.config) || "nenhuma"}{p.itens ? ", personalizada" : ""})</Check>
 
-              <div className="larga tabela-rolagem">
-                <p className="mudo pequeno">Componentes que o template lista para essa escolha ({CATALOGO.versao}). Sem preços individuais.</p>
+              <div className="larga tabela-rolagem config-itens">
+                <div className="config-topo">
+                  <p className="mudo pequeno">
+                    {p.itens
+                      ? <><b className="alerta-txt">Configuração personalizada:</b> o pedido sai exatamente com esta lista (as linhas de itens do template são preenchidas pelo app).</>
+                      : <>Componentes que o template lista para essa escolha ({CATALOGO.versao}). Tire o que não vai ou acrescente transdutores e software da lista. Sem preços individuais.</>}
+                  </p>
+                  {p.itens && <button type="button" className="fantasma" onClick={async () => (await api.confirmar("Voltar aos itens padrão dos kits marcados? As mudanças da lista se perdem.", "Restaurar")) && set(d => Object.assign(d, { itens: null, configConfirmada: false }))}>Restaurar padrão dos kits</button>}
+                </div>
                 <table>
-                  <thead><tr><th>Bloco</th><th>Código</th><th>Descrição</th><th>Observação</th><th>Qtde</th></tr></thead>
+                  <thead><tr><th>Origem</th><th>Código</th><th>Descrição</th><th>Observação</th><th>Qtde</th><th></th></tr></thead>
                   <tbody>
-                    {itens.length === 0 && <tr><td colSpan={5} className="mudo">Escolha o modelo e a configuração.</td></tr>}
+                    {itens.length === 0 && <tr><td colSpan={6} className="mudo">Escolha o modelo e a configuração, ou acrescente itens abaixo.</td></tr>}
                     {itens.map((it, i) => (
-                      <tr key={i}><td>{it.bloco}</td><td>{it.codigo}</td><td>{it.descricao}</td><td className="mudo pequeno">{it.nota}</td><td>{it.qtd}</td></tr>
+                      <tr key={`${it.codigo}-${i}`}>
+                        <td><span className={`selo ${it.bloco === "ADICIONAL" ? "aviso" : "neutro"}`}>{it.bloco === "ADICIONAL" ? "Adicional" : it.bloco === "OPCIONAL" ? "Opcional" : it.bloco === "EX" ? "EX" : `KIT ${it.bloco}`}</span></td>
+                        <td>{it.codigo}</td><td>{it.descricao}</td><td className="mudo pequeno">{it.nota}</td>
+                        <td><input className="qtd-item" type="number" min={1} step={1} value={it.qtd} aria-label={`Quantidade de ${it.descricao}`} onChange={e => set(d => editarItens(d, l => (l[i].qtd = Number(e.target.value))))} /></td>
+                        <td><button type="button" className="fantasma icone-so perigo" title="Tirar da configuração" aria-label={`Tirar ${it.descricao}`} onClick={() => set(d => editarItens(d, l => l.splice(i, 1)))}><IconX /></button></td>
+                      </tr>
                     ))}
                   </tbody>
                 </table>
+                {p.modelo && (() => {
+                  const ja = new Set(itens.map(i => i.codigo))
+                  const livres = itensDisponiveis(p.modelo).filter(i => !ja.has(i.codigo))
+                  const secoes = [...new Set(livres.map(i => i.secao))]
+                  return (
+                    <label className="adicionar-item">
+                      <span><IconPlus /> Acrescentar item ({livres.length} disponíveis para {p.modelo})</span>
+                      <select value="" disabled={!livres.length} onChange={e => {
+                        const it = livres.find(i => i.codigo === e.target.value)
+                        if (it) set(d => editarItens(d, l => l.push({ codigo: it.codigo, descricao: it.descricao, nota: it.nota, bloco: it.bloco === "ADICIONAL" ? "ADICIONAL" : it.bloco, qtd: d.qtdMaquinas })))
+                      }}>
+                        <option value="">Escolher transdutor, software ou acessório…</option>
+                        {secoes.map(s => (
+                          <optgroup key={s} label={s}>
+                            {livres.filter(i => i.secao === s).map(i => <option key={i.codigo} value={i.codigo}>{i.descricao}{i.nota ? ` — ${i.nota}` : ""} ({i.codigo})</option>)}
+                          </optgroup>
+                        ))}
+                      </select>
+                    </label>
+                  )
+                })()}
               </div>
               <Check checked={p.compatibilidadeConfirmada} onChange={v => set(d => (d.compatibilidadeConfirmada = v))}>
                 Compatibilidade técnica confirmada com o responsável ou fonte oficial (estar no catálogo não basta)
@@ -441,7 +497,7 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
               <dt>Evento</dt><dd>{p.evento || "—"}</dd>
               <dt>Cliente</dt><dd>{p.cliente.nome || "—"}</dd>
               <dt>LOCAL</dt><dd>{p.local}</dd>
-              <dt>Máquina</dt><dd>{p.qtdMaquinas}× {p.modelo || "—"} {sufixoConfig(p.config)}</dd>
+              <dt>Máquina</dt><dd>{p.qtdMaquinas}× {p.modelo || "—"} {sufixoConfig(p.config)}{p.itens ? " (configuração personalizada)" : ""}</dd>
               <dt>Componentes</dt><dd>{itens.length ? <ul className="lista-simples">{itens.map((i, n) => <li key={n}>{i.qtd} × {i.descricao}</li>)}</ul> : "—"}</dd>
               <dt>Valor do pedido</dt><dd>{total ? brl(total) : "—"}</dd>
               <dt>Pagamento</dt><dd>{p.pagamento === "avista" ? "À vista (ANTECIPADO)" : p.forma}</dd>

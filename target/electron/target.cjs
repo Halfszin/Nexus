@@ -73,10 +73,13 @@ async function buscarCEP(cep) {
   try {
     const r = await fetch(`https://viacep.com.br/ws/${d}/json/`, { signal: AbortSignal.timeout(10000) })
     const x = await r.json()
-    if (x.erro) return { ok: false, erro: "CEP não encontrado nos Correios nem no ViaCEP" }
-    return { ok: true, fonte: `ViaCEP (Correios ${correios})`, endereco: x.logradouro || "", bairro: x.bairro || "", cidade: x.localidade || "", uf: x.uf || "" }
+    // semDados: os Correios responderam que não têm o CEP (o pedido não segue, mesmo que o ViaCEP tenha)
+    const semDados = correios === "não encontrou"
+    if (x.erro) return { ok: false, semDados, erro: "CEP não encontrado nos Correios nem no ViaCEP" }
+    return { ok: true, semDados, fonte: `ViaCEP (Correios ${correios})`, endereco: x.logradouro || "", bairro: x.bairro || "", cidade: x.localidade || "", uf: x.uf || "" }
   } catch {
-    return { ok: false, erro: correios === "não encontrou" ? "CEP não encontrado nos Correios (ViaCEP sem resposta)" : "Sem conexão com os Correios nem com o ViaCEP" }
+    const semDados = correios === "não encontrou"
+    return { ok: false, semDados, erro: semDados ? "CEP não encontrado nos Correios (ViaCEP sem resposta)" : "Sem conexão com os Correios nem com o ViaCEP" }
   }
 }
 

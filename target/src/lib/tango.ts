@@ -2,8 +2,8 @@
 // Vêm padrões gerados por scripts/padroes.ts; Configurações troca pelas planilhas novas (usarPlanilhas).
 import catalogoPadrao from "./catalogo.json" with { type: "json" }
 import lpPadrao from "./lp.json" with { type: "json" }
-import { chavePreco, type Catalogo, type ItemCat, type ListaLP } from "./planilhas.ts"
-import { PADRAO, centavos, normalizarBO, validarDoc, type Pedido } from "./rules.ts"
+import { chavePreco, modeloBase, type Catalogo, type ItemCat, type ListaLP } from "./planilhas.ts"
+import { PADRAO, centavos, normalizarBO, validarDoc, type ItemPedido, type Pedido } from "./rules.ts"
 
 export let CATALOGO = catalogoPadrao as Catalogo
 // template salvo antes de existir a lista de garantia: usa as opções do template 10.26
@@ -42,10 +42,32 @@ export const blocoDe = (modelo: string, b: Bloco): ItemCat[] => CATALOGO.modelos
 export const sondasEX = (modelo: string) => blocoDe(modelo, "EX").filter(i => /TRANSDUTOR/i.test(i.descricao)).length
 export const temKit = (modelo: string, b: Bloco) => blocoDe(modelo, b).length > 0
 
-/** Componentes que o template vai listar (linhas 49–82), com a quantidade total. Sem preços. */
-export function itensDoPedido(p: Pedido) {
+/** Componentes dos kits marcados, como o template monta sozinho (linhas 49 a 93), com a quantidade total. */
+export function itensPadrao(p: Pick<Pedido, "modelo" | "config" | "qtdMaquinas">): ItemPedido[] {
   const blocos: [Bloco, boolean][] = [["EX", p.config.ex], ["LV", p.config.d4], ["CV", p.config.cardio]]
   return blocos.flatMap(([b, on]) => (on ? blocoDe(p.modelo, b).map(i => ({ ...i, bloco: b, qtd: p.qtdMaquinas })) : []))
+}
+/** O que vai no pedido: a lista personalizada (se houver) ou os kits do catálogo. Sem preços. */
+export const itensDoPedido = (p: Pedido): ItemPedido[] => p.itens ?? itensPadrao(p)
+
+// linhas de itens do "Pedido de Vendas": B = quantidade, F = descrição (as mesmas que a validação lê)
+export const LINHA_ITENS = 49, ULTIMA_LINHA_ITENS = 93
+const NOME_BLOCO: Record<string, string> = { EX: "EX", LV: "KIT LV", CV: "KIT CV", OPCIONAL: "Opcional" }
+
+/** Itens que podem entrar na configuração do modelo: os dos kits e opcionais do template e os da LP do modelo. */
+export function itensDisponiveis(modelo: string): (ItemCat & { secao: string; bloco: string })[] {
+  const vistos = new Set<string>()
+  const out: (ItemCat & { secao: string; bloco: string })[] = []
+  const add = (i: ItemCat, secao: string, bloco: string) => {
+    const chave = i.codigo || i.descricao
+    if (!chave || vistos.has(chave)) return
+    vistos.add(chave)
+    out.push({ codigo: i.codigo, descricao: i.descricao, nota: i.nota, secao, bloco })
+  }
+  for (const b of ["EX", "LV", "CV", "OPCIONAL"] as const) for (const i of CATALOGO.modelos[modelo]?.[b] ?? []) add(i, NOME_BLOCO[b], b)
+  const lp = Object.entries(LP.modelos).find(([m]) => modeloBase(m) === modeloBase(modelo))?.[1] ?? []
+  for (const i of lp) add(i, i.secao ? `LP · ${i.secao}` : "Lista de preços", "ADICIONAL")
+  return out
 }
 
 /**
@@ -55,7 +77,8 @@ export function itensDoPedido(p: Pedido) {
 export const tx = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9 .,\-&'#*]/g, " ").replace(/\s+/g, " ").trim()
 const dig = (s: string) => s.replace(/\D/g, "")
-const numTexto = (s: string) => (s ? `'${s}` : "") // apóstrofo: o Excel guarda como texto e não perde o zero à esquerda
+// telefone vai como número: a célula do template tem o formato de telefone, que só se aplica a número
+const fone = (s: string) => { const d = dig(s); return /^[1-9]\d*$/.test(d) ? Number(d) : d }
 
 /** Divide a razão social entre D15 (34) e H15 (o resto, até 68), na última palavra que couber. */
 function dividirNome(nome: string): [string, string] {
@@ -83,14 +106,16 @@ const DE_LISTA = new Set(Object.values(CONTROLES))
 export function pendenciasTango(p: Pedido): string[] {
   const out: string[] = []
   const falta = (cond: unknown, msg: string) => !cond && out.push(msg)
+  if (p.itens) falta(p.itens.length <= ULTIMA_LINHA_ITENS - LINHA_ITENS + 1, `Equipamento: no máximo ${ULTIMA_LINHA_ITENS - LINHA_ITENS + 1} itens cabem no template`)
 
   if (p.modelo) {
     falta(MODELOS.includes(p.modelo), "Template: modelo fora da lista do template")
     // o EX da LP/catálogo é o padrão do modelo (ex.: HERA Z20 com 5 sondas): não precisa de autorização
     if (p.config.d4) falta(temKit(p.modelo, "LV"), `O catálogo não tem KIT LV para ${p.modelo}`)
     if (p.config.cardio) falta(temKit(p.modelo, "CV"), `O catálogo não tem KIT CV para ${p.modelo}`)
-    // B52 tem quantidade fixa 1 no template (as vizinhas seguem F47): com mais de uma máquina a 4ª linha do EX sai errada
-    if (p.config.ex && p.qtdMaquinas > 1 && blocoDe(p.modelo, "EX").length >= 4)
+    // B52 tem quantidade fixa 1 no template (as vizinhas seguem F47): com mais de uma máquina a 4ª linha do EX sai errada.
+    // Com a lista personalizada o app escreve todas as quantidades, inclusive a B52.
+    if (!p.itens && p.config.ex && p.qtdMaquinas > 1 && blocoDe(p.modelo, "EX").length >= 4)
       out.push("Template: a célula B52 tem quantidade fixa 1; pedido com mais de 1 máquina exige ajuste autorizado no template")
   }
 
@@ -131,8 +156,10 @@ export function celulas(p: Pedido): Record<string, string | number> {
   const total = reais(p.valorGlobal)
   const docD = (d: string) => d.toUpperCase().replace(/[.\-/\s]/g, "")
   const [nome1, nome2] = dividirNome(c.nome)
-  const num = (n: string) => (/^SN$/i.test(n.trim()) ? "SN" : numTexto(dig(n)))
-  const ie = (s: string) => (/^ISENTO$/i.test(s.trim()) ? "ISENTO" : numTexto(dig(s)))
+  // número e IE vão como texto só com algarismos, sem apóstrofo (ele aparecia na planilha): o script do Excel
+  // marca a célula como texto antes de escrever, para não perder o zero à esquerda
+  const num = (n: string) => (/^SN$/i.test(n.trim()) ? "SN" : dig(n))
+  const ie = (s: string) => (/^ISENTO$/i.test(s.trim()) ? "ISENTO" : dig(s))
   // CPF, CNPJ e CEP vão como número: as células do template já têm o formato 000.000.000-00, 00.000.000/0000-00 e
   // 00000-000, que mostra os pontos, o traço e o zero à esquerda (e as validações A16/P16 pedem número)
   const numero = (d: string) => (/^\d+$/.test(d) ? Number(d) : d)
@@ -162,7 +189,7 @@ export function celulas(p: Pedido): Record<string, string | number> {
     D20: tx(c.bairro), J20: numero(dig(c.cep)),
     D21: tx(c.cidade), J21: c.uf,
     D22: tx(c.contato), J22: "BRASIL",
-    D23: numTexto(dig(c.telefone)), J23: numTexto(dig(c.celular)),
+    D23: fone(c.telefone), J23: fone(c.celular),
 
     // equipamento: os componentes saem do catálogo do template pelo modelo e pelos kits
     C47: p.modelo,
@@ -194,7 +221,7 @@ export function celulas(p: Pedido): Record<string, string | number> {
       D32: tx(e.bairro), J32: numero(dig(e.cep)),
       D33: tx(e.cidade), J33: e.uf,
       D34: tx(e.contato), J34: "BRASIL",
-      D35: numTexto(dig(e.telefone)),
+      D35: fone(e.telefone),
     })
   }
 
@@ -203,6 +230,16 @@ export function celulas(p: Pedido): Record<string, string | number> {
     const v = out[k]
     if (v === "") delete out[k]
     else if (typeof v === "string" && !DE_LISTA.has(k)) out[k] = v.toLocaleUpperCase("pt-BR")
+  }
+
+  // configuração personalizada: o app escreve a lista inteira nas linhas de itens (no lugar das fórmulas do template)
+  // e limpa as linhas que sobram; a descrição fica como no catálogo/LP
+  if (p.itens) {
+    for (let r = LINHA_ITENS; r <= ULTIMA_LINHA_ITENS; r++) {
+      const it = p.itens[r - LINHA_ITENS]
+      out[`B${r}`] = it ? it.qtd : ""
+      out[`F${r}`] = it ? it.descricao : ""
+    }
   }
   return out
 }

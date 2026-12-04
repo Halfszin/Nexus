@@ -43,7 +43,11 @@ export type Endereco = {
   cidade: string
   uf: string
   cepValidado: boolean // validado nos Correios para o CEP atual
+  cepSemDados?: boolean // os Correios responderam que não têm dados deste CEP: o pedido não segue
 }
+
+/** Item da configuração personalizada do equipamento (bloco: EX, LV, CV, OPCIONAL ou ADICIONAL). */
+export type ItemPedido = { codigo: string; descricao: string; nota: string; qtd: number; bloco: string }
 
 export type Pedido = {
   bo: string
@@ -68,6 +72,8 @@ export type Pedido = {
   modelo: string // um da lista de modelos do template; os componentes vêm do catálogo dele
   qtdMaquinas: number
   config: { ex: boolean; cardio: boolean; d4: boolean } // EX, KIT CV, KIT LV
+  // lista de componentes editada (itens tirados do kit ou adicionados da LP); sem ela valem os kits do catálogo
+  itens?: ItemPedido[] | null
   configConfirmada: boolean
   compatibilidadeConfirmada: boolean
   valorGlobal: string // texto digitado, ex. "350.000,00"
@@ -244,6 +250,9 @@ export const garantiaPadrao = (modelo: string) => (/\bZ20\b/i.test(modelo) ? "GA
  * Campos obrigatórios em todo pedido, com a chave do campo na tela (data-campo) para levar o usuário até ele.
  * Vazio ou em formato inválido conta como faltando.
  */
+/** Tem o que montar no equipamento: algum kit marcado ou a lista personalizada com itens. */
+export const temConfig = (p: Pedido) => (p.itens ? p.itens.length > 0 : p.config.ex || p.config.cardio || p.config.d4)
+
 export function obrigatorios(p: Pedido): { campo: string; msg: string }[] {
   const c = p.cliente
   const lista: [string, unknown, string][] = [
@@ -255,7 +264,7 @@ export function obrigatorios(p: Pedido): { campo: string; msg: string }[] {
     ["local", p.local.trim(), "LOCAL"],
     ["nome", c.nome.trim(), "Nome / razão social"],
     ["doc", validarDoc(c.doc).ok, "CPF / CNPJ válido"],
-    ["cep", digitos(c.cep).length === 8, "CEP (8 dígitos)"],
+    ["cep", digitos(c.cep).length === 8 && !c.cepSemDados, c.cepSemDados ? "CEP que os Correios conheçam (este não tem dados)" : "CEP (8 dígitos)"],
     ["endereco", c.endereco.trim(), "Endereço"],
     ["numero", c.numero.trim(), "Número (ou SN)"],
     ["bairro", c.bairro.trim(), "Bairro"],
@@ -265,7 +274,7 @@ export function obrigatorios(p: Pedido): { campo: string; msg: string }[] {
     ["telefone", digitos(c.telefone).length >= 10 || digitos(c.celular).length >= 10, "Telefone ou celular com DDD"],
     ["email", /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email.trim()), "E-mail válido"],
     ["modelo", p.modelo.trim(), "Modelo do equipamento"],
-    ["config", p.config.ex || p.config.cardio || p.config.d4, "Configuração (EX, KIT LV ou KIT CV)"],
+    ["config", temConfig(p), "Configuração (EX, KIT LV, KIT CV ou itens escolhidos)"],
     ["valor", (centavos(p.valorGlobal) ?? 0) > 0, "Valor do pedido"],
     ["garantia", p.garantia.trim(), "Garantia"],
   ]
@@ -275,7 +284,7 @@ export function obrigatorios(p: Pedido): { campo: string; msg: string }[] {
     lista.push(
       ["e_destinatario", e.destinatario.trim(), "Entrega: destinatário"],
       ["e_doc", validarDoc(e.doc).ok, "Entrega: CPF / CNPJ válido"],
-      ["e_cep", digitos(e.cep).length === 8, "Entrega: CEP (8 dígitos)"],
+      ["e_cep", digitos(e.cep).length === 8 && !e.cepSemDados, e.cepSemDados ? "Entrega: CEP que os Correios conheçam (este não tem dados)" : "Entrega: CEP (8 dígitos)"],
       ["e_endereco", e.endereco.trim(), "Entrega: endereço"],
       ["e_numero", e.numero.trim(), "Entrega: número (ou SN)"],
       ["e_bairro", e.bairro.trim(), "Entrega: bairro"],
@@ -321,7 +330,8 @@ export function pendencias(p: Pedido): string[] {
 
   falta(p.modelo.trim(), "Equipamento: modelo")
   falta(Number.isInteger(p.qtdMaquinas) && p.qtdMaquinas >= 1, "Equipamento: quantidade de máquinas")
-  falta(p.config.ex || p.config.cardio || p.config.d4, "Equipamento: nenhuma configuração escolhida")
+  falta(temConfig(p), "Equipamento: nenhuma configuração escolhida")
+  if (p.itens) falta(p.itens.every(i => Number.isInteger(i.qtd) && i.qtd >= 1), "Equipamento: quantidade de cada item (1 ou mais)")
   falta(p.configConfirmada, "Confirmar a configuração")
   falta(p.compatibilidadeConfirmada, "Confirmar a compatibilidade técnica dos componentes")
 
@@ -341,8 +351,9 @@ export function pendencias(p: Pedido): string[] {
 function pendEndereco(onde: string, e: Endereco): string[] {
   const out: string[] = []
   if (!e.endereco.trim() || !e.numero.trim() || !e.bairro.trim() || !e.cidade.trim() || !/^[A-Z]{2}$/.test(e.uf)) out.push(`${onde}: endereço, número (ou SN), bairro, cidade e UF`)
-  // CEP que os Correios não encontram (nem todos estão cadastrados) é preenchido à mão: não bloqueia
   if (digitos(e.cep).length !== 8) out.push(`${onde}: CEP`)
+  // os Correios responderam que não há dados do CEP: não segue (sem conexão não bloqueia; aí o endereço é digitado)
+  else if (e.cepSemDados) out.push(`${onde}: os Correios não têm dados deste CEP; confira o CEP com o cliente (o pedido não pode seguir)`)
   return out
 }
 
