@@ -459,7 +459,7 @@ function mostrarAgenda() {
     <tr class="${novoDia ? 'novo-dia' : ''}">
       <td>${novoDia ? `${esc(dataBr(a.data))}<span class="semana">${esc(diaSemana(a.data))}</span>` : ''}</td>
       <td>${esc(a.hora || '—')}</td>
-      <td>${esc(a.chamado)}</td>
+      <td>${chipChamado(a.chamado)}</td>
       <td>${esc(a.tecnico || 'sem técnico')}</td>
       <td><span class="tipo-ag ${esc(a.tipo)}"><i></i>${esc(TIPOS[a.tipo] || a.tipo)}</span></td>
       <td><span class="etiqueta ${a.situacao === 'realizado' ? 'on' : ''}">${esc(SITUACOES[a.situacao] || a.situacao)}</span></td>
@@ -468,11 +468,15 @@ function mostrarAgenda() {
 }
 
 // um atendimento no calendário: ponto da cor do tipo (verde quando realizado)
+// o número do chamado aparece sempre (sem passar o mouse); clicar copia o número
+const chipChamado = c => c ? `<span class="ag-chamado" data-chamado="${esc(c)}" title="Clique para copiar o chamado">Nº ${esc(c)}</span>` : '';
 function itemAgenda(a, completo) {
   const cls = a.situacao === 'realizado' ? 'realizado' : esc(a.tipo);
-  const dica = `${TIPOS[a.tipo] || a.tipo} · chamado ${a.chamado} · ${SITUACOES[a.situacao] || a.situacao}`;
-  return `<div class="ag-item ${cls}" title="${esc(dica)}"><i></i><span>${esc(a.hora || '—')} · ${esc(a.tecnico || 'sem técnico')}</span>` +
-    (completo ? `<small>chamado ${esc(a.chamado)} · ${esc(TIPOS[a.tipo] || a.tipo)}</small>` : '') + '</div>';
+  const dica = `${TIPOS[a.tipo] || a.tipo} · chamado ${a.chamado} · ${SITUACOES[a.situacao] || a.situacao} · ${a.tecnico || 'sem técnico'}`;
+  return `<div class="ag-item ${cls}" title="${esc(dica)}">
+    <span class="ag-linha"><i></i><b>${esc(a.hora || '—')}</b>${chipChamado(a.chamado)}</span>
+    <span class="ag-tecnico">${esc(a.tecnico || 'sem técnico')}</span>` +
+    (completo ? `<small>${esc(TIPOS[a.tipo] || a.tipo)} · ${esc(SITUACOES[a.situacao] || a.situacao)}</small>` : '') + '</div>';
 }
 
 function calendario(lista) {
@@ -515,7 +519,8 @@ function calendario(lista) {
     corpo = doDia.length ? `<div class="cal-dia-lista">${doDia.map(a => `
       <div class="cal-linha ${a.situacao === 'realizado' ? 'realizado' : esc(a.tipo)}">
         <span class="cal-hora">${esc(a.hora || '—')}</span>
-        <div><b>${esc(a.tecnico || 'sem técnico')}</b><small>chamado ${esc(a.chamado)}</small></div>
+        <div><b>${esc(a.tecnico || 'sem técnico')}</b></div>
+        ${chipChamado(a.chamado)}
         <span class="tipo-ag ${esc(a.tipo)}"><i></i>${esc(TIPOS[a.tipo] || a.tipo)}</span>
         <span class="etiqueta ${a.situacao === 'realizado' ? 'on' : ''}">${esc(SITUACOES[a.situacao] || a.situacao)}</span>
       </div>`).join('')}</div>` : '<p class="vazio cal-sem-nada">Nenhum atendimento neste dia.</p>';
@@ -542,8 +547,19 @@ function calendario(lista) {
   </div>`;
 }
 
+// clicar no número do chamado (calendário ou lista) copia para colar no sistema da Samsung
+async function copiarChamado(e) {
+  const c = e.target.closest('[data-chamado]');
+  if (!c) return false;
+  try { await navigator.clipboard.writeText(c.dataset.chamado); toast(`Chamado ${c.dataset.chamado} copiado`); }
+  catch { toast(`Chamado ${c.dataset.chamado}`); }
+  return true;
+}
+$('tabelaAgenda').addEventListener('click', copiarChamado);
+
 // setas (mês, semana ou dia conforme o modo), Hoje, modos e clique no número do dia
-$('calendarioAgenda').addEventListener('click', e => {
+$('calendarioAgenda').addEventListener('click', async e => {
+  if (await copiarChamado(e)) return;
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.cal === 'hoje') dataCal = new Date();
