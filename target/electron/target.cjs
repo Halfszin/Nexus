@@ -109,7 +109,7 @@ async function gerar(_e, { base, celulas, total, controles, caixas = {}, versao,
   const pdf = path.join(dir, `${nome}.pdf`)
   const job = path.join(app.getPath("temp"), `target-job-${Date.now()}.json`)
   const log = pasta("logs", `geracao-${ts()}.log`) // o que foi gravado em cada caixa de seleção
-  const registro = [`TARGET - ${xlsm}`]
+  const registro = [`Nexus - ${xlsm}`]
   const fim = async r => {
     await fs.rm(job, { force: true })
     registro.push(r.ok ? "resultado: gerado" : `resultado: falhou - ${r.erro}`)
@@ -216,7 +216,7 @@ ipcMain.handle("target:nf:apagar", async (_e, arq) => {
 // escolher a pasta compartilhada e, se quiser, levar para ela o que já existe neste computador (sem sobrescrever nada)
 ipcMain.handle("target:pasta:escolher", async e => {
   const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), {
-    title: "Pasta compartilhada do TARGET (OneDrive, SharePoint ou Google Drive)",
+    title: "Pasta da equipe (OneDrive, SharePoint ou Google Drive)",
     properties: ["openDirectory", "createDirectory"],
   })
   focar(e)
@@ -305,12 +305,12 @@ ipcMain.handle("target:gerar", async (e, job) => {
 // confirmação e aviso no diálogo nativo (o confirm()/alert() do navegador trava os campos no Windows depois de fechar)
 ipcMain.handle("target:confirmar", async (e, mensagem, botao = "OK") => {
   const w = BrowserWindow.fromWebContents(e.sender)
-  const r = await dialog.showMessageBox(w, { type: "question", title: "TARGET", message: String(mensagem), buttons: [String(botao), "Cancelar"], defaultId: 1, cancelId: 1, noLink: true })
+  const r = await dialog.showMessageBox(w, { type: "question", title: "Nexus", message: String(mensagem), buttons: [String(botao), "Cancelar"], defaultId: 1, cancelId: 1, noLink: true })
   focar(e)
   return r.response === 0
 })
 ipcMain.handle("target:avisar", async (e, mensagem) => {
-  await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender), { type: "warning", title: "TARGET", message: String(mensagem), buttons: ["OK"] })
+  await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender), { type: "warning", title: "Nexus", message: String(mensagem), buttons: ["OK"] })
   focar(e)
 })
 ipcMain.handle("target:abrir", (_e, p) => shell.openPath(p))

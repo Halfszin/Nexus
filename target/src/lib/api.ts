@@ -45,9 +45,21 @@ type Api = {
   aoAtualizar(cb: (info: { versao: string }) => void): void
 }
 
-// Fora do Electron (vite dev no navegador) as chamadas falham com uma mensagem clara.
-const fora = () => Promise.reject(new Error("Abra pelo aplicativo TARGET para usar esta função."))
-export const api: Api = (window as unknown as { target?: Api }).target ?? new Proxy({} as Api, { get: () => fora })
+// Dentro do Nexus estas telas rodam num quadro (iframe) e o Electron nem sempre roda o preload nele: a ponte
+// (window.target) é procurada no próprio quadro e, se não houver, na janela do Nexus. Procurada a cada chamada, para
+// não depender de quem carregou primeiro. Fora do Nexus (vite dev no navegador) a chamada falha com uma mensagem clara.
+const ponte = (): Api | undefined => {
+  const proprio = (window as unknown as { target?: Api }).target
+  if (proprio) return proprio
+  try { return (parent as unknown as { target?: Api }).target } catch { return undefined }
+}
+const fora = () => Promise.reject(new Error("Esta função só funciona dentro do Nexus."))
+export const api: Api = new Proxy({} as Api, {
+  get: (_alvo, nome) => {
+    const f = ponte()?.[nome as keyof Api]
+    return typeof f === "function" ? f : fora
+  },
+})
 
 pdfjs.GlobalWorkerOptions.workerSrc = worker
 
