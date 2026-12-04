@@ -231,14 +231,10 @@
     <section class="tela" id="tela-senhas-config">
       <header class="topo"><div><h1>Configurações das senhas</h1><p class="sub">Onde as máquinas e senhas ficam guardadas.</p></div></header>
       <div class="form">
-        <h2>Pasta compartilhada das senhas</h2>
-        <p class="sub largo-texto">Para todos os computadores verem as mesmas senhas, escolha uma pasta da equipe que o OneDrive, o SharePoint ou o Teams sincroniza, <strong>só para as senhas</strong> (por exemplo, crie a pasta “Senhas” dentro da pasta da equipe). Ela é separada da pasta das notas fiscais e empréstimos: o Nexus não aceita a mesma pasta. Cada colega escolhe essa mesma pasta uma vez, no computador dele.</p>
+        <h2>Pasta das senhas</h2>
+        <p class="sub largo-texto">As senhas ficam na <strong>mesma pasta da equipe das notas fiscais</strong>, numa subpasta só delas chamada <strong>Senhas</strong>, ao lado das pastas das notas (NFs) e dos empréstimos. Cada coisa tem o seu lugar: o Nexus nunca mistura senha com nota. Quem tem a pasta da equipe configurada vê as mesmas senhas, sem configurar mais nada.</p>
         <div class="local-atual" id="senhasLocalAtual"></div>
-        <div class="acoes-esq">
-          <button class="btn primario" id="btnSenhasPasta">Escolher pasta compartilhada…</button>
-          <button class="btn" id="btnSenhasLocal" hidden>Usar só este computador</button>
-        </div>
-        <p class="erro-texto" id="senhasPastaErro"></p>
+        <div class="acoes-esq"><button class="btn" id="btnPastaEquipe">Trocar a pasta da equipe (Empréstimo → Configurações)</button></div>
       </div>
     </section>
 

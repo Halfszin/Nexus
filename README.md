@@ -65,7 +65,7 @@ O Nexus abre na tela **Início**, com um cartão por módulo: Empréstimo, Agend
 
 ## Senhas das máquinas
 
-Cadastre cada máquina (equipamento e número de série) e, dentro dela, as senhas de software com o nome e a data de vencimento (qualquer data). A tela mostra quantos dias faltam; a partir de 5 dias antes o Windows avisa uma vez por dia, e continua avisando enquanto estiver vencida, até você editar o vencimento. Por padrão fica só neste computador (`%APPDATA%\Nexus\senhas.json`). Em **Senhas → Configurações** dá para escolher uma pasta da equipe (OneDrive/SharePoint) só para as senhas: todos os computadores que escolherem a mesma pasta veem e editam as mesmas máquinas, separadas das notas fiscais. **Exportar para Excel** gera uma planilha com equipamento, nº de série, senhas e vencimentos (os Empréstimos têm o mesmo botão, com todas as notas).
+Cadastre cada máquina (equipamento e número de série) e, dentro dela, as senhas de software com o nome e a data de vencimento (qualquer data). A tela mostra quantos dias faltam; a partir de 5 dias antes o Windows avisa uma vez por dia, e continua avisando enquanto estiver vencida, até você editar o vencimento. Ficam na **mesma pasta da equipe das notas fiscais** (escolhida em Empréstimo → Configurações), numa subpasta só delas, `Senhas`, ao lado de `NFs` e `Emprestimos`: quem tem a pasta da equipe configurada vê as mesmas máquinas, e senha nunca se mistura com nota. Sem a pasta da equipe, ficam em `Documentos\TARGET\Senhas`.
 
 ## Pedidos e empréstimos (TARGET)
 

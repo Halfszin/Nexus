@@ -247,7 +247,7 @@ ipcMain.handle("target:pasta:usar", async (_e, destino, levar) => {
         }
       }
     }
-    for (const d of ["Emprestimos", "NFs", "Planilhas"]) await copiar(path.join(origem, d), path.join(destino, d))
+    for (const d of ["Emprestimos", "NFs", "Planilhas", "Senhas"]) await copiar(path.join(origem, d), path.join(destino, d))
     // vendedores: junta a lista deste computador com a que já está na pasta (ninguém some da lista)
     const daqui = { ...(await lerJSON(ajustes(), {})), ...(await lerJSON(path.join(origem, "config.json"), {})) }
     const comum = await lerJSON(path.join(destino, "config.json"), {})
@@ -317,4 +317,6 @@ ipcMain.handle("target:abrir", (_e, p) => shell.openPath(p))
 
 
 app.commandLine.appendSwitch("lang", "pt-BR") // datas dd/mm/aaaa e textos nativos em português
-module.exports = { migrarDoTarget }
+// pasta de dados (a da equipe ou Documentos\TARGET) para o Nexus guardar as senhas na subpasta Senhas
+const infoPasta = async () => ({ pasta: await raiz(), compartilhada: !!(await lerJSON(ajustes(), {})).pastaCompartilhada })
+module.exports = { migrarDoTarget, infoPasta }

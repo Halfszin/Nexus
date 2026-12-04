@@ -6,8 +6,8 @@ const { spawn } = require('child_process');
 const { consultarAgenda } = require('./agenda');
 const { avisosDoDia } = require('./senhas');
 const { gerarXlsx } = require('./excel');
-const { armazemSenhas, pastaDasNotas } = require('./senhas-pasta');
-const { migrarDoTarget } = require('./target/electron/target.cjs');   // registra os canais "target:"
+const { armazemSenhas } = require('./senhas-pasta');
+const { migrarDoTarget, infoPasta } = require('./target/electron/target.cjs');   // registra os canais "target:"
 
 // Em desenvolvimento (npm start) tudo fica na pasta motor/.
 // No app instalado, o motor fica nos recursos do app e os DADOS (config, logs, backups)
@@ -17,10 +17,10 @@ const DADOS = app.isPackaged ? app.getPath('userData') : MOTOR;
 const CONFIG = path.join(DADOS, 'config.json');
 const LOGS = path.join(DADOS, 'logs');
 const BACKUPS = path.join(DADOS, 'backups');
-const CHAVE_AGENDA = path.join(DADOS, 'agenda.chave');
-const SENHAS = path.join(DADOS, 'senhas.json');                // máquinas e as senhas de software de cada uma
+const CHAVE_AGENDA = path.join(DADOS, 'agenda.chave');   // criptografada pelo Windows (só este usuário lê)
+const SENHAS = path.join(DADOS, 'senhas.json');                // até a 0.18: senhas só deste computador (migradas para a pasta)
 const SENHAS_AVISOS = path.join(DADOS, 'senhas_avisos.json');  // último dia em que cada senha foi avisada
-const SENHAS_PASTA = path.join(DADOS, 'senhas_pasta.json');    // pasta compartilhada das senhas (vazia = só este computador)   // criptografada pelo Windows (só este usuário lê)
+const SENHAS_PASTA = path.join(DADOS, 'senhas_pasta.json');    // 0.18: pasta separada das senhas (migrada)
 const ICONE = path.join(__dirname, 'assets', 'icone.png');
 
 if (app.isPackaged && !fs.existsSync(CONFIG)) {
@@ -317,25 +317,40 @@ function gravarJSON(arq, dados) {
   fs.writeFileSync(arq + '.tmp', JSON.stringify(dados, null, 2), 'utf8');
   fs.renameSync(arq + '.tmp', arq);   // troca atômica: não perde a lista se o PC desligar no meio
 }
-// com a pasta compartilhada escolhida, as senhas ficam lá (uma por máquina) e toda a equipe vê; senão, em senhas.json
-const pastaSenhas = () => lerJSON(SENHAS_PASTA, {}).pasta || null;
+// As senhas ficam na mesma pasta das notas e empréstimos (a pasta da equipe escolhida em Empréstimo → Configurações,
+// ou Documentos\TARGET), na subpasta própria "Senhas": um arquivo por máquina, sem misturar com Emprestimos/ e NFs/.
 let armSenhas = null;
-function armazem() {
-  const p = pastaSenhas();
-  if (!p) return null;
-  if (armSenhas?.pasta !== p) armSenhas = { pasta: p, ...armazemSenhas(p) };
+async function armazem() {
+  const { pasta } = await infoPasta();
+  const dir = path.join(pasta, 'Senhas');
+  if (armSenhas?.dir !== dir) {
+    armSenhas = { dir, ...armazemSenhas(dir) };
+    migrarSenhas(armSenhas);
+  }
   return armSenhas;
 }
-function lerSenhas() {
-  const a = armazem();
-  return a ? { maquinas: a.ler() } : lerJSON(SENHAS, { maquinas: [] });
+// uma vez: as senhas que estavam só neste computador (até a 0.18) vão para a pasta, sem trocar nada que já esteja lá
+function migrarSenhas(arm) {
+  const antigas = [...lerJSON(SENHAS, { maquinas: [] }).maquinas];
+  const outra = lerJSON(SENHAS_PASTA, {}).pasta;   // pasta separada que a 0.18 deixava escolher
+  if (outra && path.resolve(outra) !== path.resolve(arm.dir)) antigas.push(...armazemSenhas(outra).ler());
+  if (!antigas.length) return;
+  const la = arm.ler();
+  const novas = antigas.filter((m, i) => m?.id && !la.some(x => x.id === m.id) && antigas.findIndex(x => x.id === m.id) === i);
+  if (novas.length) arm.gravar([...la, ...novas]);
+  if (fs.existsSync(SENHAS)) fs.renameSync(SENHAS, SENHAS + '.migrado');
+  if (fs.existsSync(SENHAS_PASTA)) fs.renameSync(SENHAS_PASTA, SENHAS_PASTA + '.migrado');
+  eventoLocal('INFO', `${novas.length} máquina(s) das senhas levada(s) para ${arm.dir}.`);
+}
+async function lerSenhas() {
+  return { maquinas: (await armazem()).ler() };
 }
 
 // uma notificação por senha com 5 dias ou menos (ou vencida), uma vez por dia; roda ao abrir e a cada hora
-function avisarSenhas() {
+async function avisarSenhas() {
   if (!Notification.isSupported()) return;
   try {
-    const r = avisosDoDia(lerSenhas(), lerJSON(SENHAS_AVISOS, {}));
+    const r = avisosDoDia(await lerSenhas(), lerJSON(SENHAS_AVISOS, {}));
     for (const a of r.avisos) {
       const n = new Notification({ title: a.titulo, body: a.texto, icon: ICONE });
       n.on('click', () => { mostrarJanela(); enviar('ir', 'senhas'); });
@@ -371,39 +386,16 @@ ipcMain.handle('exportar:excel', async (e, { nome, aba, colunas, linhas }) => {
   return { caminho: r.filePath };
 });
 ipcMain.handle('senhas:ler', () => lerSenhas());
-ipcMain.handle('senhas:gravar', (_, dados) => {
+ipcMain.handle('senhas:gravar', async (_, dados) => {
   if (!dados || !Array.isArray(dados.maquinas)) throw new Error('lista de máquinas inválida');
-  const a = armazem();
-  if (a) a.gravar(dados.maquinas); else gravarJSON(SENHAS, { maquinas: dados.maquinas });
+  (await armazem()).gravar(dados.maquinas);
   avisarSenhas();   // senha nova já dentro dos 5 dias avisa na hora
   return true;
 });
-ipcMain.handle('senhas:pasta', () => pastaSenhas());
-ipcMain.handle('senhas:escolherPasta', async () => {
-  const r = await dialog.showOpenDialog(win, { title: 'Pasta compartilhada das senhas (só delas)', properties: ['openDirectory', 'createDirectory'] });
-  return r.canceled ? null : r.filePaths[0];
-});
-// passa a usar a pasta (ou volta a só este computador com null); levar = copia para lá as máquinas deste computador
-ipcMain.handle('senhas:usarPasta', (_, destino, levar) => {
-  if (destino) {
-    if (pastaDasNotas(destino)) return { erro: 'Essa é a pasta das notas fiscais e empréstimos. Escolha (ou crie) uma pasta só para as senhas, por exemplo "Senhas" dentro da pasta da equipe.' };
-    try {
-      const teste = path.join(destino, `.nexus-teste-${process.pid}`);
-      fs.writeFileSync(teste, 'ok'); fs.rmSync(teste);
-    } catch (e) { return { erro: 'Não foi possível gravar na pasta: ' + e.message }; }
-  }
-  let copiados = 0;
-  if (destino && levar) {
-    const daqui = lerSenhas().maquinas;
-    const nova = armazemSenhas(destino);
-    const la = nova.ler();
-    const novas = daqui.filter(m => !la.some(x => x.id === m.id));   // nada da pasta é sobrescrito
-    nova.gravar([...la, ...novas]);
-    copiados = novas.length;
-  }
-  gravarJSON(SENHAS_PASTA, destino ? { pasta: destino } : {});
-  armSenhas = null;
-  return { ok: true, copiados };
+// onde as senhas estão: a subpasta Senhas da pasta das notas (compartilhada = a equipe toda vê)
+ipcMain.handle('senhas:pasta', async () => {
+  const { pasta, compartilhada } = await infoPasta();
+  return { dir: path.join(pasta, 'Senhas'), compartilhada };
 });
 
 // ---------- atualização automática (Releases do GitHub: Halfszin/Nexus, público)

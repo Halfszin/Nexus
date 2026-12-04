@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { armazemSenhas, pastaDasNotas } = require('./senhas-pasta');
+const { armazemSenhas } = require('./senhas-pasta');
 
 const pasta = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-senhas-'));
 const maq = (id, modelo, senhas = []) => ({ id, modelo, serie: id, senhas });
@@ -27,12 +27,4 @@ test('cópia de conflito do OneDrive: fica a versão mais recente', () => {
   fs.writeFileSync(path.join(dir, 'm1.json'), JSON.stringify({ ...maq('m1', 'V8'), atualizadoEm: '2026-12-01T10:00:00Z' }));
   fs.writeFileSync(path.join(dir, 'm1-PC-ANA.json'), JSON.stringify({ ...maq('m1', 'V8 NOVO'), atualizadoEm: '2026-12-02T10:00:00Z' }));
   assert.deepStrictEqual(armazemSenhas(dir).ler().map(m => m.modelo), ['V8 NOVO']);
-});
-
-test('não aceita a pasta das notas fiscais e empréstimos', () => {
-  const dir = pasta();
-  assert.strictEqual(pastaDasNotas(dir), false);
-  fs.mkdirSync(path.join(dir, 'NFs'));
-  assert.strictEqual(pastaDasNotas(dir), true);
-  assert.strictEqual(pastaDasNotas(path.join(dir, 'NFs')), true);
 });

@@ -1,4 +1,4 @@
-// Nexus - senhas das máquinas numa pasta compartilhada (OneDrive/SharePoint), só delas: um arquivo por máquina.
+// Nexus - senhas das máquinas na subpasta Senhas da pasta da equipe (a mesma das notas): um arquivo por máquina.
 // Assim duas pessoas mexendo em máquinas diferentes não geram conflito na nuvem, e cada uma só grava o que mudou.
 const fs = require('fs');
 const path = require('path');
@@ -12,13 +12,6 @@ function gravarJSON(arq, dados) {
   const tmp = `${arq}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(dados, null, 2), 'utf8');
   fs.renameSync(tmp, arq);   // troca atômica: o colega nunca lê um arquivo pela metade
-}
-
-/** Pasta que não pode ser usada para as senhas: a das notas e empréstimos (para não misturar). */
-function pastaDasNotas(dir) {
-  const nome = path.basename(dir).toLowerCase();
-  if (['nfs', 'emprestimos', 'planilhas'].includes(nome)) return true;
-  return ['NFs', 'Emprestimos'].some(sub => fs.existsSync(path.join(dir, sub)));
 }
 
 function armazemSenhas(dir) {
@@ -61,4 +54,4 @@ function armazemSenhas(dir) {
   return { ler, gravar };
 }
 
-module.exports = { armazemSenhas, pastaDasNotas, lerJSON, gravarJSON };
+module.exports = { armazemSenhas };

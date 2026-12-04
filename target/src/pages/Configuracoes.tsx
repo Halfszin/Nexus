@@ -105,7 +105,7 @@ export default function Configuracoes({ ajustes, salvar, secoes }: { ajustes: Aj
       <section className="config">
         {aba === "pasta" && (<>
             <h2>Pasta compartilhada</h2>
-            <p className="mudo pequeno">Empréstimos, notas fiscais, planilhas de referência e vendedores ficam numa pasta que toda a equipe sincroniza (OneDrive, SharePoint/Teams ou Google Drive para computador). Cada pessoa escolhe aqui a mesma pasta no próprio computador. Tema, módulos e rascunhos continuam em cada computador.</p>
+            <p className="mudo pequeno">Empréstimos, notas fiscais, senhas das máquinas, planilhas de referência e vendedores ficam numa pasta que toda a equipe sincroniza (cada um na sua subpasta: Emprestimos, NFs, Senhas, Planilhas) (OneDrive, SharePoint/Teams ou Google Drive para computador). Cada pessoa escolhe aqui a mesma pasta no próprio computador. Tema, módulos e rascunhos continuam em cada computador.</p>
             <ul className="linhas contorno">
               <li className="linha">
                 <div className="linha-texto">

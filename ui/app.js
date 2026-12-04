@@ -653,33 +653,19 @@ async function carregarSenhas() {
   mostrarLocalSenhas();
 }
 
-// onde as senhas estão: na pasta da equipe (todos veem) ou só neste computador
+// onde as senhas estão: a subpasta Senhas da pasta das notas (da equipe ou só deste computador)
 async function mostrarLocalSenhas() {
-  const pasta = await api.senhasPasta();
-  $('localSenhas').innerHTML = pasta
-    ? `<span class="ponto ok"></span>Compartilhadas com a equipe · <span class="caminho">${esc(pasta)}</span>`
-    : '<span class="ponto aviso"></span>Só neste computador · os colegas não veem. Para compartilhar, vá em Senhas → Configurações.';
-  $('senhasLocalAtual').innerHTML = pasta
-    ? `<b>Pasta da equipe</b><span class="caminho">${esc(pasta)}</span>`
-    : '<b>Só este computador</b><span>As senhas estão guardadas no Nexus deste computador e os colegas não veem.</span>';
-  $('btnSenhasPasta').textContent = pasta ? 'Trocar pasta…' : 'Escolher pasta compartilhada…';
-  $('btnSenhasLocal').hidden = !pasta;
+  const { dir, compartilhada } = await api.senhasPasta();
+  $('localSenhas').innerHTML = compartilhada
+    ? `<span class="ponto ok"></span>Compartilhadas com a equipe · <span class="caminho">${esc(dir)}</span>`
+    : '<span class="ponto aviso"></span>Só neste computador: a pasta da equipe ainda não foi escolhida (Empréstimo → Configurações).';
+  $('senhasLocalAtual').innerHTML = compartilhada
+    ? `<b>Pasta da equipe, subpasta Senhas</b><span class="caminho">${esc(dir)}</span>`
+    : `<b>Só este computador</b><span>Enquanto a pasta da equipe não for escolhida em Empréstimo → Configurações, as notas e as senhas ficam neste computador:</span><span class="caminho">${esc(dir)}</span>`;
 }
-$('btnSenhasPasta').addEventListener('click', async () => {
-  $('senhasPastaErro').textContent = '';
-  const destino = await api.senhasEscolherPasta();
-  if (!destino) return;
-  const levar = maquinas.length > 0 && await api.confirmar(`Levar as ${maquinas.length} máquina(s) deste computador para a pasta compartilhada? Nada do que já estiver lá é apagado ou trocado.`, 'Levar');
-  const r = await api.senhasUsarPasta(destino, levar);
-  if (r.erro) { $('senhasPastaErro').textContent = r.erro; return; }
-  await carregarSenhas();
-  toast(r.copiados ? `${r.copiados} máquina(s) levada(s) para a pasta da equipe` : 'Senhas agora na pasta da equipe');
-});
-$('btnSenhasLocal').addEventListener('click', async () => {
-  if (!await api.confirmar('Voltar a guardar as senhas só neste computador? As da pasta da equipe continuam lá, mas este computador deixa de ver.', 'Usar só este computador')) return;
-  await api.senhasUsarPasta(null, false);
-  await carregarSenhas();
-  toast('Senhas só neste computador');
+$('btnPastaEquipe').addEventListener('click', () => {
+  $('quadroTarget').src = '../target/dist/index.html?embutido#/configuracoes/emprestimos';
+  irPara('target', 'configuracoes/emprestimos');
 });
 // o que um colega grava aparece sozinho (a cada 30 s e quando a janela volta ao foco), se ninguém estiver editando aqui
 const podeReler = () => $('tela-senhas').classList.contains('ativa') && !editando && $('formMaquina').hidden;
