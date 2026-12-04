@@ -366,22 +366,67 @@ async function checarChaveAgenda() {
   return tem;
 }
 
-async function consultarAgenda() {
+// ícones do calendário (o resto vem do HTML)
+const SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO = {
+  cal: SVG('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>'),
+  esq: SVG('<path d="M15 6l-6 6 6 6"/>'),
+  dir: SVG('<path d="M9 6l6 6-6 6"/>'),
+  semana: SVG('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9 9.5v10M15 9.5v10"/>'),
+  dia: SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+  info: SVG('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')
+};
+
+let ultimaAgenda = null;   // resposta da última consulta ({ de, ate, atendimentos, ... })
+let periodoAgenda = null;  // período da última consulta: a atualização de hora em hora repete o mesmo
+const lerLocal = (k, padrao) => { try { return localStorage.getItem(k) || padrao; } catch { return padrao; } };
+const gravarLocal = (k, v) => { try { localStorage.setItem(k, v); } catch { /* só não lembra da escolha */ } };
+let visaoAgenda = lerLocal('visaoAgenda', 'lista');
+let modoCal = lerLocal('modoCal', 'mes');   // mes | semana | dia
+let dataCal = new Date();                    // dia de referência do calendário
+
+const isoDe = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const somar = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const inicioSemana = d => somar(d, -d.getDay());   // semana começa no domingo
+const maiuscula = t => t[0].toUpperCase() + t.slice(1);
+
+// dias que o calendário mostra: o mês com as semanas completas, a semana ou o dia
+function periodoVisivel() {
+  const d = new Date(dataCal.getFullYear(), dataCal.getMonth(), dataCal.getDate(), 12);
+  if (modoCal === 'dia') return [d, d];
+  if (modoCal === 'semana') return [inicioSemana(d), somar(inicioSemana(d), 6)];
+  const fimMes = new Date(d.getFullYear(), d.getMonth() + 1, 0, 12);
+  return [inicioSemana(new Date(d.getFullYear(), d.getMonth(), 1, 12)), somar(inicioSemana(fimMes), 6)];
+}
+function periodoDoFormulario() {
+  const de = $('agDe').value, ate = $('agAte').value;
+  if (de || ate || visaoAgenda === 'lista') return { de, ate };   // vazio na lista: a API usa hoje + 30 dias
+  const [i, f] = periodoVisivel();
+  return { de: isoDe(i), ate: isoDe(f) };
+}
+
+async function consultarAgenda(periodo = periodoAgenda || periodoDoFormulario()) {
   const b = $('btnAgenda');
   b.disabled = true;
-  b.textContent = 'Consultando...';
+  b.querySelector('span').textContent = 'Consultando...';
   $('agendaErro').textContent = '';
-  const r = await api.agendaConsultar({
-    de: $('agDe').value, ate: $('agAte').value, tecnico: $('agTecnico').value,
-    chamado: $('agChamado').value, tipo: $('agTipo').value
-  });
+  const r = await api.agendaConsultar({ ...periodo, tecnico: $('agTecnico').value, chamado: $('agChamado').value, tipo: $('agTipo').value });
   b.disabled = false;
-  b.textContent = 'Consultar';
+  b.querySelector('span').textContent = 'Consultar';
   if (r.erro) { $('agendaErro').textContent = r.erro; return; }
-
+  periodoAgenda = periodo;
   ultimaAgenda = r;
   ultimaAgenda.horario = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   mostrarAgenda();
+}
+
+// o calendário foi para dias que a última consulta não trouxe: consulta esses dias (com os mesmos filtros)
+function garantirPeriodo() {
+  const [i, f] = periodoVisivel();
+  const r = ultimaAgenda;
+  if (r && r.de <= isoDe(i) && r.ate >= isoDe(f)) return mostrarAgenda();
+  if (r) mostrarAgenda();   // mostra o calendário já (vazio) enquanto consulta
+  consultarAgenda({ de: isoDe(i), ate: isoDe(f) });
 }
 
 // consulta sozinha ao abrir o Nexus e a cada 1 hora, com os filtros que estiverem na tela (só se houver chave)
@@ -392,22 +437,19 @@ async function consultarAgendaSozinho() {
 }
 setInterval(consultarAgendaSozinho, UMA_HORA);
 
-let ultimaAgenda = null;
-let visaoAgenda = (() => { try { return localStorage.getItem('visaoAgenda') || 'lista'; } catch { return 'lista'; } })();
-
 function mostrarAgenda() {
   const r = ultimaAgenda;
   const lista = r.atendimentos;
   const cal = visaoAgenda === 'calendario';
   document.querySelectorAll('[data-visao]').forEach(b => b.classList.toggle('ativo', b.dataset.visao === visaoAgenda));
-  $('visaoAgenda').hidden = lista.length === 0;
-  $('calendarioAgenda').hidden = !cal || lista.length === 0;
-  if (cal) $('calendarioAgenda').innerHTML = calendario(lista, r.de, r.ate);
+  $('visaoAgenda').hidden = false;
+  $('calendarioAgenda').hidden = !cal;
+  if (cal) $('calendarioAgenda').innerHTML = calendario(lista);
   $('agendaResumo').textContent = `${lista.length} dia(s) de atendimento de ${dataBr(r.de)} a ${dataBr(r.ate)}` +
     (r.incompleto ? ` (mostrando os primeiros; o total é ${r.total}, diminua o período)` : '') +
     `. Atualizado às ${r.horario}; atualiza sozinho a cada 1 hora.`;
   $('tabelaAgendaWrap').hidden = cal || lista.length === 0;
-  $('vazioAgenda').hidden = lista.length > 0;
+  $('vazioAgenda').hidden = cal || lista.length > 0;
   $('vazioAgenda').textContent = 'Nenhum atendimento nesse período com esses filtros.';
   let diaAnterior = null;
   $('tabelaAgenda').innerHTML = lista.map(a => {
@@ -419,49 +461,110 @@ function mostrarAgenda() {
       <td>${esc(a.hora || '—')}</td>
       <td>${esc(a.chamado)}</td>
       <td>${esc(a.tecnico || 'sem técnico')}</td>
-      <td>${esc(TIPOS[a.tipo] || a.tipo)}</td>
+      <td><span class="tipo-ag ${esc(a.tipo)}"><i></i>${esc(TIPOS[a.tipo] || a.tipo)}</span></td>
       <td><span class="etiqueta ${a.situacao === 'realizado' ? 'on' : ''}">${esc(SITUACOES[a.situacao] || a.situacao)}</span></td>
     </tr>`;
   }).join('');
 }
 
-// um quadro por mês do período; cada dia lista os atendimentos (hora · técnico), cor pelo tipo
-function calendario(lista, de, ate) {
-  const porDia = {};
-  for (const a of lista) (porDia[a.data] ||= []).push(a);
-  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const hoje = iso(new Date());
-  const inicio = new Date((de || lista[0].data) + 'T12:00:00');
-  const fim = new Date((ate || lista[lista.length - 1].data) + 'T12:00:00');
-  let html = '';
-  for (let m = new Date(inicio.getFullYear(), inicio.getMonth(), 1, 12); m <= fim; m = new Date(m.getFullYear(), m.getMonth() + 1, 1, 12)) {
-    let nome = m.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-    nome = nome[0].toUpperCase() + nome.slice(1);
-    let cel = '';
-    for (let i = 0; i < m.getDay(); i++) cel += '<div class="dia fora"></div>';   // semana começa no domingo
-    for (let d = new Date(m); d.getMonth() === m.getMonth(); d.setDate(d.getDate() + 1)) {
-      const k = iso(d);
-      const doPeriodo = (!de || k >= de) && (!ate || k <= ate);
-      const itens = (porDia[k] || []).map(a => `
-        <div class="item ${esc(a.tipo)} ${a.situacao === 'realizado' ? 'feito' : ''}"
-             title="${esc(`${TIPOS[a.tipo] || a.tipo} · chamado ${a.chamado} · ${SITUACOES[a.situacao] || a.situacao}`)}">
-          ${a.situacao === 'realizado' ? '✓ ' : ''}${esc(a.hora || '—')} · ${esc(a.tecnico || 'sem técnico')}
-        </div>`).join('');
-      cel += `<div class="dia ${doPeriodo ? '' : 'fora'} ${k === hoje ? 'hoje' : ''}">
-        <span class="num">${d.getDate()}${porDia[k] ? `<b>${porDia[k].length}</b>` : ''}</span>${itens}</div>`;
-    }
-    html += `<div class="mes"><h3>${esc(nome)}</h3><div class="grade">
-      ${['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map(s => `<div class="sem">${s}</div>`).join('')}${cel}</div></div>`;
-  }
-  return html;
+// um atendimento no calendário: ponto da cor do tipo (verde quando realizado)
+function itemAgenda(a, completo) {
+  const cls = a.situacao === 'realizado' ? 'realizado' : esc(a.tipo);
+  const dica = `${TIPOS[a.tipo] || a.tipo} · chamado ${a.chamado} · ${SITUACOES[a.situacao] || a.situacao}`;
+  return `<div class="ag-item ${cls}" title="${esc(dica)}"><i></i><span>${esc(a.hora || '—')} · ${esc(a.tecnico || 'sem técnico')}</span>` +
+    (completo ? `<small>chamado ${esc(a.chamado)} · ${esc(TIPOS[a.tipo] || a.tipo)}</small>` : '') + '</div>';
 }
 
+function calendario(lista) {
+  const porDia = {};
+  for (const a of lista) (porDia[a.data] ||= []).push(a);
+  const hoje = isoDe(new Date());
+  const [ini, fim] = periodoVisivel();
+  const mes = dataCal.getMonth();
+  const dias = [];
+  for (let d = ini; d <= fim; d = somar(d, 1)) dias.push(d);
+  const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  let titulo, corpo, total, onde;
+
+  if (modoCal === 'mes') {
+    titulo = maiuscula(dataCal.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }));
+    total = dias.filter(d => d.getMonth() === mes).reduce((n, d) => n + (porDia[isoDe(d)]?.length || 0), 0);
+    onde = 'neste mês';
+    corpo = `<div class="cal-grade mes">${SEM.map(s => `<div class="cal-sem">${s}</div>`).join('')}${dias.map(d => {
+      const k = isoDe(d);
+      return `<div class="cal-dia ${d.getMonth() !== mes ? 'fora' : ''} ${k === hoje ? 'hoje' : ''}">
+        <button class="cal-num" data-dia="${k}" title="Ver o dia">${d.getDate()}</button>${(porDia[k] || []).map(a => itemAgenda(a)).join('')}</div>`;
+    }).join('')}</div>`;
+  } else if (modoCal === 'semana') {
+    const f = dias[6];
+    titulo = `${dias[0].getDate()} ${dias[0].getMonth() !== f.getMonth() ? 'de ' + dias[0].toLocaleDateString('pt-BR', { month: 'long' }) + ' ' : ''}a ${f.getDate()} de ${f.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}`;
+    total = dias.reduce((n, d) => n + (porDia[isoDe(d)]?.length || 0), 0);
+    onde = 'nesta semana';
+    corpo = `<div class="cal-grade semana">${dias.map(d => {
+      const k = isoDe(d);
+      return `<div class="cal-dia ${k === hoje ? 'hoje' : ''}">
+        <button class="cal-num" data-dia="${k}" title="Ver o dia"><small>${SEM[d.getDay()]}</small>${d.getDate()}</button>
+        ${(porDia[k] || []).map(a => itemAgenda(a, true)).join('') || '<p class="cal-vazio">livre</p>'}</div>`;
+    }).join('')}</div>`;
+  } else {
+    const k = isoDe(dias[0]);
+    titulo = maiuscula(dias[0].toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+    const doDia = porDia[k] || [];
+    total = doDia.length;
+    onde = 'neste dia';
+    corpo = doDia.length ? `<div class="cal-dia-lista">${doDia.map(a => `
+      <div class="cal-linha ${a.situacao === 'realizado' ? 'realizado' : esc(a.tipo)}">
+        <span class="cal-hora">${esc(a.hora || '—')}</span>
+        <div><b>${esc(a.tecnico || 'sem técnico')}</b><small>chamado ${esc(a.chamado)}</small></div>
+        <span class="tipo-ag ${esc(a.tipo)}"><i></i>${esc(TIPOS[a.tipo] || a.tipo)}</span>
+        <span class="etiqueta ${a.situacao === 'realizado' ? 'on' : ''}">${esc(SITUACOES[a.situacao] || a.situacao)}</span>
+      </div>`).join('')}</div>` : '<p class="vazio cal-sem-nada">Nenhum atendimento neste dia.</p>';
+  }
+
+  const modo = (m, nome, ico) => `<button type="button" data-modo="${m}" class="${modoCal === m ? 'ativo' : ''}">${ico}${nome}</button>`;
+  return `<div class="cal-painel">
+    <div class="cal-topo">
+      <span class="cal-icone">${ICO.cal}</span>
+      <h3>${esc(titulo)}</h3>
+      <button type="button" class="cal-seta" data-cal="-1" aria-label="Anterior">${ICO.esq}</button>
+      <button type="button" class="cal-seta" data-cal="1" aria-label="Próximo">${ICO.dir}</button>
+      <div class="cal-modos">${modo('mes', 'Mês', ICO.cal)}${modo('semana', 'Semana', ICO.semana)}${modo('dia', 'Dia', ICO.dia)}</div>
+    </div>
+    ${corpo}
+    <div class="cal-rodape">
+      <span class="cal-info">${ICO.info}</span> Total de ${total} compromisso${total === 1 ? '' : 's'} ${onde}
+      <span class="cal-rodape-acoes">
+        <button type="button" class="btn" data-cal="hoje">${ICO.cal}Hoje</button>
+        <button type="button" class="cal-seta" data-cal="-1" aria-label="Anterior">${ICO.esq}</button>
+        <button type="button" class="cal-seta" data-cal="1" aria-label="Próximo">${ICO.dir}</button>
+      </span>
+    </div>
+  </div>`;
+}
+
+// setas (mês, semana ou dia conforme o modo), Hoje, modos e clique no número do dia
+$('calendarioAgenda').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.cal === 'hoje') dataCal = new Date();
+  else if (b.dataset.cal) {
+    const n = Number(b.dataset.cal);
+    dataCal = modoCal === 'mes' ? new Date(dataCal.getFullYear(), dataCal.getMonth() + n, 1, 12) : somar(dataCal, modoCal === 'semana' ? 7 * n : n);
+  } else if (b.dataset.modo) { modoCal = b.dataset.modo; gravarLocal('modoCal', modoCal); }
+  else if (b.dataset.dia) { dataCal = new Date(b.dataset.dia + 'T12:00:00'); modoCal = 'dia'; gravarLocal('modoCal', modoCal); }
+  else return;
+  garantirPeriodo();
+});
 document.querySelectorAll('[data-visao]').forEach(b => b.addEventListener('click', () => {
   visaoAgenda = b.dataset.visao;
-  try { localStorage.setItem('visaoAgenda', visaoAgenda); } catch { /* só não lembra da escolha */ }
-  if (ultimaAgenda) mostrarAgenda();
+  gravarLocal('visaoAgenda', visaoAgenda);
+  if (visaoAgenda === 'calendario') garantirPeriodo(); else if (ultimaAgenda) mostrarAgenda();
 }));
-$('formAgenda').addEventListener('submit', e => { e.preventDefault(); consultarAgenda(); });
+$('formAgenda').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('agDe').value) dataCal = new Date($('agDe').value + 'T12:00:00');   // o calendário abre no início do período pedido
+  consultarAgenda(periodoDoFormulario());
+});
 
 $('btnSalvarChave').addEventListener('click', async () => {
   const erro = await api.agendaSalvarChave($('cfgChaveAgenda').value);

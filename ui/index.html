@@ -232,40 +232,43 @@
     </section>
 
     <section class="tela" id="tela-agenda">
-      <header class="topo">
+      <header class="topo agenda-topo">
+        <span class="agenda-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg></span>
         <div><h1>Agenda Samsung</h1><p class="sub" id="agendaResumo">Atendimentos de aplicação e serviço por técnico (e2Medical).</p></div>
       </header>
       <div class="faixa-aviso" id="faixaAgendaChave" hidden>
-        <strong>Falta a chave da agenda.</strong> Cadastre em Configurações → Agenda Samsung.
+        <strong>Falta a chave da agenda.</strong> Cadastre em Agenda → Configurações.
       </div>
       <form class="filtros-agenda" id="formAgenda">
-        <label class="campo">De<input type="date" id="agDe"></label>
-        <label class="campo">Até<input type="date" id="agAte"></label>
-        <label class="campo">Técnico<input type="text" id="agTecnico" placeholder="parte do nome"></label>
-        <label class="campo">Chamado<input type="text" id="agChamado" inputmode="numeric"></label>
-        <label class="campo">Tipo
+        <label class="filtro-caixa"><span class="filtro-rotulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>De</span><input type="date" id="agDe"></label>
+        <label class="filtro-caixa"><span class="filtro-rotulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9 15l2 2 4-4"/></svg>Até</span><input type="date" id="agAte"></label>
+        <label class="filtro-caixa"><span class="filtro-rotulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Técnico</span><span class="com-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><input type="text" id="agTecnico" placeholder="parte do nome"></span></label>
+        <label class="filtro-caixa"><span class="filtro-rotulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Chamado</span><span class="com-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg><input type="text" id="agChamado" inputmode="numeric" placeholder="nº do chamado"></span></label>
+        <label class="filtro-caixa"><span class="filtro-rotulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg>Tipo</span>
           <select id="agTipo">
             <option value="">Todos</option>
             <option value="aplicacao">Aplicação</option>
             <option value="servico">Serviço</option>
           </select>
         </label>
-        <button class="btn primario" id="btnAgenda">Consultar</button>
+        <button class="btn primario btn-consultar" id="btnAgenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Consultar</span></button>
       </form>
       <p class="erro-texto" id="agendaErro"></p>
       <div class="visao-agenda" id="visaoAgenda" hidden>
-        <div class="alternar" role="group" aria-label="Forma de ver">
-          <button type="button" data-visao="lista" class="ativo">Lista</button>
-          <button type="button" data-visao="calendario">Calendário</button>
+        <div class="alternar grande" role="group" aria-label="Forma de ver">
+          <button type="button" data-visao="lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Lista</button>
+          <button type="button" data-visao="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>Calendário</button>
         </div>
-        <span class="legenda"><i class="marca aplicacao"></i>Aplicação <i class="marca servico"></i>Serviço <span class="feito">✓ realizado</span></span>
+        <span class="legenda"><i class="marca aplicacao"></i>Aplicação <i class="marca servico"></i>Serviço <i class="marca realizado"></i>Realizado</span>
       </div>
       <div id="calendarioAgenda" hidden></div>
-      <table class="tabela tabela-agenda" id="tabelaAgendaWrap" hidden>
-        <thead><tr><th>Data</th><th>Hora</th><th>Chamado</th><th>Técnico</th><th>Tipo</th><th>Situação</th></tr></thead>
-        <tbody id="tabelaAgenda"></tbody>
-      </table>
-      <p class="vazio" id="vazioAgenda">Escolha o período e clique em Consultar. Sem datas, mostra de hoje até 30 dias depois. A consulta também roda sozinha ao abrir o Nexus e a cada 1 hora.</p>
+      <div class="cal-painel" id="tabelaAgendaWrap" hidden>
+        <table class="tabela tabela-agenda">
+          <thead><tr><th>Data</th><th>Hora</th><th>Chamado</th><th>Técnico</th><th>Tipo</th><th>Situação</th></tr></thead>
+          <tbody id="tabelaAgenda"></tbody>
+        </table>
+      </div>
+      <p class="vazio" id="vazioAgenda">Escolha o período e clique em Consultar. Sem datas, mostra de hoje até 30 dias depois (no calendário, o mês aberto). A consulta também roda sozinha ao abrir o Nexus e a cada 1 hora.</p>
     </section>
 
     <!-- ================= CONFIG ================= -->

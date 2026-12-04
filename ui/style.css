@@ -440,3 +440,84 @@ body.inicio .dica-rolar { left: 50%; }
 body.mais-abaixo .dica-rolar { display: inline-flex; }
 @keyframes quicar { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 4px); } }
 @media (prefers-reduced-motion: reduce) { .dica-rolar { animation: none; } }
+
+/* ---------- agenda: cabeçalho, filtros em caixas e calendário com mês / semana / dia */
+.agenda-topo { justify-content: flex-start; align-items: center; gap: 16px; }
+.agenda-icone { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; color: #fff; flex: none;
+  background: linear-gradient(145deg, #4f8cff, #1d4ed8); box-shadow: 0 8px 22px rgba(46, 111, 230, .4); }
+.agenda-icone svg { width: 28px; height: 28px; }
+.filtros-agenda { grid-template-columns: repeat(2, minmax(0, 1fr)) repeat(2, minmax(0, 1.25fr)) minmax(0, 1fr) auto; gap: 14px; align-items: stretch; }
+.filtro-caixa { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-radius: 12px; color: var(--texto);
+  background: linear-gradient(160deg, rgba(79, 140, 255, .08), transparent 70%), var(--painel); border: 1px solid rgba(79, 140, 255, .22); }
+.filtro-rotulo { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; }
+.filtro-rotulo svg { width: 16px; height: 16px; color: #8fb0ff; }
+.filtro-caixa input, .filtro-caixa select { width: 100%; }
+.com-icone { position: relative; display: block; }
+.com-icone svg { position: absolute; left: 10px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--suave); pointer-events: none; }
+.com-icone input { padding-left: 34px; }
+.btn-consultar { align-self: center; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 12px; font-weight: 600;
+  box-shadow: 0 8px 22px rgba(46, 111, 230, .35); }
+.btn-consultar svg { width: 18px; height: 18px; }
+@media (max-width: 1100px) { .filtros-agenda { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.alternar.grande { border-radius: 12px; }
+.alternar.grande button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; font-size: 14px; }
+.alternar.grande button svg { width: 18px; height: 18px; }
+.alternar.grande button.ativo { background: var(--acento); color: #fff; }
+.marca.realizado { --cor: var(--ok); }
+.legenda .marca { border-radius: 4px; width: 12px; height: 12px; }
+
+.cal-painel { border-radius: 16px; border: 1px solid rgba(79, 140, 255, .28); overflow: hidden;
+  background: linear-gradient(180deg, rgba(79, 140, 255, .06), transparent 160px), var(--painel); box-shadow: 0 14px 34px rgba(0, 0, 0, .3); }
+.cal-painel .tabela { border: 0; border-radius: 0; background: transparent; }
+.cal-topo { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--borda); }
+.cal-topo h3 { margin: 0 8px 0 4px; font-size: 19px; font-weight: 600; }
+.cal-icone, .cal-info { display: grid; place-items: center; color: #fff; border-radius: 10px; background: linear-gradient(145deg, #4f8cff, #1d4ed8); }
+.cal-icone { width: 38px; height: 38px; } .cal-icone svg { width: 20px; height: 20px; }
+.cal-info { width: 26px; height: 26px; border-radius: 50%; } .cal-info svg { width: 16px; height: 16px; }
+.cal-seta { width: 34px; height: 34px; border-radius: 9px; border: 1px solid transparent; background: transparent; display: grid; place-items: center; color: var(--texto); }
+.cal-seta:hover { background: var(--painel-2); border-color: var(--borda); }
+.cal-seta svg { width: 18px; height: 18px; }
+.cal-modos { margin-left: auto; display: inline-flex; gap: 6px; }
+.cal-modos button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--borda); background: transparent; color: var(--texto); }
+.cal-modos button svg { width: 16px; height: 16px; }
+.cal-modos button.ativo { background: var(--acento); border-color: var(--acento); color: #fff; }
+
+.cal-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal-sem { text-align: center; padding: 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--suave);
+  border-bottom: 1px solid var(--borda); border-right: 1px solid var(--borda); }
+.cal-sem:nth-child(7n) { border-right: 0; }
+.cal-dia { min-height: 96px; padding: 6px 7px 8px; border-right: 1px solid var(--borda); border-bottom: 1px solid var(--borda); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cal-grade .cal-dia:nth-child(7n) { border-right: 0; }
+.cal-dia.fora { background: rgba(0, 0, 0, .18); }
+.cal-dia.fora .cal-num { color: var(--suave); opacity: .6; }
+.cal-dia.hoje { box-shadow: inset 0 0 0 2px var(--acento); background: rgba(79, 140, 255, .08); border-radius: 8px; }
+.cal-num { align-self: flex-start; background: none; border: 0; padding: 2px 4px; border-radius: 6px; font-weight: 600; font-size: 14px; color: var(--texto); }
+.cal-num:hover { background: var(--painel-2); }
+.cal-num small { display: block; font-size: 11px; font-weight: 500; text-transform: uppercase; color: var(--suave); }
+.cal-grade.semana .cal-dia { min-height: 360px; }
+.cal-grade.semana .cal-num { font-size: 18px; text-align: left; }
+.cal-vazio { color: var(--suave); font-size: 12px; margin: 4px; }
+
+.ag-item { --cor: var(--acento); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 7px; border-radius: 6px; font-size: 11.5px; line-height: 1.3;
+  border-left: 3px solid var(--cor); background: color-mix(in srgb, var(--cor) 16%, var(--painel-2)); min-width: 0; }
+.ag-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.ag-item i { width: 7px; height: 7px; border-radius: 50%; background: var(--cor); flex: none; }
+.ag-item small { flex-basis: 100%; color: var(--suave); padding-left: 13px; }
+.ag-item.servico, .cal-linha.servico { --cor: var(--aviso); }
+.ag-item.realizado, .cal-linha.realizado { --cor: var(--ok); }
+
+.cal-dia-lista { display: flex; flex-direction: column; }
+.cal-linha { --cor: var(--acento); display: grid; grid-template-columns: 90px 1fr auto auto; gap: 16px; align-items: center; padding: 14px 20px;
+  border-bottom: 1px solid var(--borda); box-shadow: inset 3px 0 var(--cor); }
+.cal-hora { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cal-linha b { display: block; } .cal-linha small { color: var(--suave); }
+.cal-sem-nada { padding: 40px 20px; text-align: center; }
+.tipo-ag { --cor: var(--acento); display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.tipo-ag i { width: 8px; height: 8px; border-radius: 50%; background: var(--cor); }
+.tipo-ag.servico { --cor: var(--aviso); }
+
+.cal-rodape { display: flex; align-items: center; gap: 10px; padding: 12px 16px; color: var(--suave); }
+.cal-rodape-acoes { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.cal-rodape-acoes .btn { display: inline-flex; align-items: center; gap: 7px; }
+.cal-rodape-acoes .btn svg { width: 16px; height: 16px; }
