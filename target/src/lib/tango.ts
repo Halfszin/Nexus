@@ -50,8 +50,18 @@ export function itensPadrao(p: Pick<Pedido, "modelo" | "config" | "qtdMaquinas">
 /** O que vai no pedido: a lista personalizada (se houver) ou os kits do catálogo. Sem preços. */
 export const itensDoPedido = (p: Pedido): ItemPedido[] => p.itens ?? itensPadrao(p)
 
-// linhas de itens do "Pedido de Vendas": B = quantidade, F = descrição (as mesmas que a validação lê)
-export const LINHA_ITENS = 49, ULTIMA_LINHA_ITENS = 93
+// linhas de itens do "Pedido de Vendas" (49 a 93): B = quantidade, F = descrição (as mesmas que a validação lê).
+// Elas são divididas pelos títulos CONFIGURAÇÃO DE KIT LV / KIT CV / OPCIONAL; o script do Excel acha os títulos.
+export type Secao = "EX" | "LV" | "CV" | "OPCIONAL"
+/** Parte do template onde o item entra: os acrescentados da LP vão para CONFIGURAÇÃO DE OPCIONAL. */
+export const secaoDoItem = (bloco: string): Secao => (bloco === "EX" || bloco === "LV" || bloco === "CV" ? bloco : "OPCIONAL")
+/** Lista personalizada separada pelas partes do template; null sem lista personalizada (o template monta pelos kits). */
+export function secoesDoPedido(p: Pedido): Record<Secao, { qtd: number; descricao: string }[]> | null {
+  if (!p.itens) return null
+  const out: Record<Secao, { qtd: number; descricao: string }[]> = { EX: [], LV: [], CV: [], OPCIONAL: [] }
+  for (const i of p.itens) out[secaoDoItem(i.bloco)].push({ qtd: i.qtd, descricao: i.descricao })
+  return out
+}
 const NOME_BLOCO: Record<string, string> = { EX: "EX", LV: "KIT LV", CV: "KIT CV", OPCIONAL: "Opcional" }
 
 /** Itens que podem entrar na configuração do modelo: os dos kits e opcionais do template e os da LP do modelo. */
@@ -106,7 +116,6 @@ const DE_LISTA = new Set(Object.values(CONTROLES))
 export function pendenciasTango(p: Pedido): string[] {
   const out: string[] = []
   const falta = (cond: unknown, msg: string) => !cond && out.push(msg)
-  if (p.itens) falta(p.itens.length <= ULTIMA_LINHA_ITENS - LINHA_ITENS + 1, `Equipamento: no máximo ${ULTIMA_LINHA_ITENS - LINHA_ITENS + 1} itens cabem no template`)
 
   if (p.modelo) {
     falta(MODELOS.includes(p.modelo), "Template: modelo fora da lista do template")
@@ -193,13 +202,8 @@ export function celulas(p: Pedido): Record<string, string | number> {
 
     // equipamento: os componentes saem do catálogo do template pelo modelo e pelos kits
     C47: p.modelo,
-    E47: p.config.ex ? "SIM" : "NÃO",
-    H47: p.config.d4 ? "SIM" : "NÃO",
-    K47: p.config.cardio ? "SIM" : "NÃO",
-    N47: "NÃO",
-    ...(p.config.ex && { F47: p.qtdMaquinas }),
-    ...(p.config.d4 && { I47: p.qtdMaquinas }),
-    ...(p.config.cardio && { L47: p.qtdMaquinas }),
+    // SIM/NÃO de cada parte: pelos kits marcados ou, com a lista personalizada, pelo que tem item em cada parte
+    ...flagsDeConfig(p),
 
     // 3. pagamento: o total (L94) é fórmula = financiado + antecipado + sinal + outros
     ...(p.pagamento === "avista"
@@ -232,14 +236,14 @@ export function celulas(p: Pedido): Record<string, string | number> {
     else if (typeof v === "string" && !DE_LISTA.has(k)) out[k] = v.toLocaleUpperCase("pt-BR")
   }
 
-  // configuração personalizada: o app escreve a lista inteira nas linhas de itens (no lugar das fórmulas do template)
-  // e limpa as linhas que sobram; a descrição fica como no catálogo/LP
-  if (p.itens) {
-    for (let r = LINHA_ITENS; r <= ULTIMA_LINHA_ITENS; r++) {
-      const it = p.itens[r - LINHA_ITENS]
-      out[`B${r}`] = it ? it.qtd : ""
-      out[`F${r}`] = it ? it.descricao : ""
-    }
-  }
   return out
+}
+
+function flagsDeConfig(p: Pedido): Record<string, string | number> {
+  const s = secoesDoPedido(p)
+  const tem = s ? { ex: s.EX.length > 0, lv: s.LV.length > 0, cv: s.CV.length > 0, op: s.OPCIONAL.length > 0 } : { ex: p.config.ex, lv: p.config.d4, cv: p.config.cardio, op: false }
+  return {
+    E47: tem.ex ? "SIM" : "NÃO", H47: tem.lv ? "SIM" : "NÃO", K47: tem.cv ? "SIM" : "NÃO", N47: tem.op ? "SIM" : "NÃO",
+    ...(tem.ex && { F47: p.qtdMaquinas }), ...(tem.lv && { I47: p.qtdMaquinas }), ...(tem.cv && { L47: p.qtdMaquinas }),
+  }
 }

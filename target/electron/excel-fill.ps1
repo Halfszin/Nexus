@@ -45,6 +45,42 @@ try {
         $ws.Range($p.Name).Value2 = [string]$v   # célula protegida gera erro: o pedido não é gerado
       }
     }
+    # configuração personalizada: cada item na sua parte do template. As linhas 49 a 93 são divididas pelos títulos
+    # CONFIGURAÇÃO DE KIT LV / KIT CV / OPCIONAL (que não são tocados); linha sem item fica com '-', como no template
+    if ($j.secoes) {
+      $etapa = 'itens da configuração'
+      $titulo = @{}
+      for ($r = 49; $r -le 93; $r++) {
+        $t = (1..12 | ForEach-Object { [string]$ws.Cells.Item($r, $_).Text }) -join ' '
+        if ($t -match 'CONFIGURA') {
+          if ($t -match 'KIT\s*LV') { $titulo['LV'] = $r }
+          elseif ($t -match 'KIT\s*CV') { $titulo['CV'] = $r }
+          elseif ($t -match 'OPCIONA') { $titulo['OPCIONAL'] = $r }
+        }
+      }
+      if ($titulo.Count -lt 3 -or -not ($titulo.LV -lt $titulo.CV -and $titulo.CV -lt $titulo.OPCIONAL)) {
+        throw "não achei os títulos CONFIGURAÇÃO DE KIT LV, KIT CV e OPCIONAL nas linhas 49 a 93 do template"
+      }
+      $partes = [ordered]@{
+        EX = @(49, ($titulo.LV - 1)); LV = @(($titulo.LV + 1), ($titulo.CV - 1))
+        CV = @(($titulo.CV + 1), ($titulo.OPCIONAL - 1)); OPCIONAL = @(($titulo.OPCIONAL + 1), 93)
+      }
+      $nomes = @{ EX = 'EX'; LV = 'KIT LV'; CV = 'KIT CV'; OPCIONAL = 'OPCIONAL' }
+      foreach ($s in $partes.Keys) {
+        $de = $partes[$s][0]; $ate = $partes[$s][1]
+        $lista = @($j.secoes.$s | Where-Object { $_ })
+        if ($lista.Count -gt ($ate - $de + 1)) { throw "a parte $($nomes[$s]) tem $($lista.Count) itens e o template só tem $($ate - $de + 1) linhas" }
+        for ($r = $de; $r -le $ate; $r++) {
+          $i = $r - $de
+          if ($i -lt $lista.Count) {
+            $ws.Range("B$r").Value2 = [double]$lista[$i].qtd
+            $ws.Range("F$r").Value2 = [string]$lista[$i].descricao
+          }
+          else { $ws.Range("B$r").Value2 = '-'; $ws.Range("F$r").Value2 = '-' }
+        }
+      }
+    }
+
     $etapa = 'conferência'
     $xl.CalculateFull()
 

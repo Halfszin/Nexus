@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { caixasDoPedido, celulas, itensDisponiveis, itensDoPedido, pendenciasTango, sondasEX, tx, LISTAS, MODELOS } from "./tango.ts"
+import { caixasDoPedido, celulas, itensDisponiveis, secaoDoItem, secoesDoPedido, itensDoPedido, pendenciasTango, sondasEX, tx, LISTAS, MODELOS } from "./tango.ts"
 import { PADRAO } from "./rules.ts"
 import { pedidoCompleto } from "./rules.test.ts"
 
@@ -90,28 +90,28 @@ test("telefone vai como número (formato da célula) e IE/número sem apóstrofo
   for (const v of Object.values(c)) if (typeof v === "string") assert.ok(!v.startsWith("'"), `apóstrofo em ${v}`)
 })
 
-test("configuração personalizada: tira e acrescenta itens e escreve as linhas 49 a 93", () => {
+test("configuração personalizada: cada item vai para a sua parte (EX, KIT LV, KIT CV, OPCIONAL)", () => {
   const p = pedidoCompleto()
   const padrao = itensDoPedido(p)
   assert.ok(padrao.length >= 2)
   p.itens = padrao.slice(1) // tirou o primeiro item do EX
   const extra = itensDisponiveis(p.modelo).find(i => i.bloco === "ADICIONAL")!
   assert.ok(extra, "a LP do V4 tem itens para acrescentar")
-  p.itens.push({ ...extra, bloco: "ADICIONAL", qtd: 2 })
+  p.itens.push({ ...extra, bloco: "OPCIONAL", qtd: 2 })
+  const s = secoesDoPedido(p)!
+  assert.deepEqual(s.EX.map(i => i.descricao), padrao.slice(1).map(i => i.descricao))
+  assert.deepEqual(s.OPCIONAL, [{ qtd: 2, descricao: extra.descricao }])
+  assert.deepEqual([s.LV, s.CV], [[], []])
   const c = celulas(p)
-  assert.equal(c.F49, padrao[1].descricao)
-  assert.equal(c.B49, 1)
-  const ultima = 49 + p.itens.length - 1
-  assert.equal(c[`F${ultima}`], extra.descricao)
-  assert.equal(c[`B${ultima}`], 2)
-  assert.equal(c[`F${ultima + 1}`], "") // as linhas que sobram são limpas
-  assert.equal(c.F93, "")
-  assert.equal(c.L49, undefined) // preço individual continua proibido
+  assert.deepEqual([c.E47, c.H47, c.K47, c.N47], ["SIM", "NÃO", "NÃO", "SIM"]) // OPCIONAL: SIM no cabeçalho
+  assert.equal(c.F49, undefined) // as linhas de itens são escritas pelo script, que respeita os títulos das partes
   // com a lista personalizada a B52 é escrita pelo app: duas máquinas não é mais pendência
   p.qtdMaquinas = 2
   assert.ok(!pendenciasTango(p).some(m => m.includes("B52")))
-  // sem lista personalizada, nenhuma linha de item é escrita (o template monta pelos kits)
-  assert.equal(celulas(pedidoCompleto()).F49, undefined)
+  // sem lista personalizada não há partes (o template monta pelos kits) e OPCIONAL fica NÃO
+  assert.equal(secoesDoPedido(pedidoCompleto()), null)
+  assert.equal(celulas(pedidoCompleto()).N47, "NÃO")
+  assert.equal(secaoDoItem("ADICIONAL"), "OPCIONAL")
 })
 
 test("itens disponíveis: kits e opcionais do template e a LP do modelo, sem repetir", () => {

@@ -6,7 +6,7 @@ import {
 } from "../lib/rules"
 import { NavSecoes } from "../components/ui/base"
 import { IconAlerta, IconCheck, IconOk, IconPlus, IconSetaDireita, IconSetaEsquerda, IconX } from "../components/ui/icons"
-import { CATALOGO, CONTROLES, LISTAS, caixasDoPedido, MODELOS, blocoDe, celulas, itensDisponiveis, itensDoPedido, itensPadrao, pendenciasTango, precisaAprovacao, referenciaPromo, temKit } from "../lib/tango"
+import { CATALOGO, CONTROLES, LISTAS, caixasDoPedido, secaoDoItem, secoesDoPedido, MODELOS, blocoDe, celulas, itensDisponiveis, itensDoPedido, itensPadrao, pendenciasTango, precisaAprovacao, referenciaPromo, temKit } from "../lib/tango"
 
 // campos obrigatórios que faltam (chave → motivo), depois de uma tentativa de gerar o pedido
 const Faltam = createContext<Map<string, string>>(new Map())
@@ -272,7 +272,7 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
   const gerar = async () => {
     setGerado({ ok: true, texto: "Gerando no Excel…" })
     try {
-      const r = await api.gerar({ base, celulas: celulas(p), total: (total ?? 0) / 100, controles: CONTROLES, caixas: caixasDoPedido(p), versao: CATALOGO.versao })
+      const r = await api.gerar({ base, celulas: celulas(p), total: (total ?? 0) / 100, controles: CONTROLES, caixas: caixasDoPedido(p), versao: CATALOGO.versao, secoes: secoesDoPedido(p) })
       setGerado(r.ok
         ? { ok: true, pasta: r.pasta, texto: `Gerados na pasta Downloads: ${r.xlsm?.split(/[\\/]/).pop() ?? `${base}.xlsm`} e o PDF. Confira todas as páginas, BO, cadastro, itens, total, pagamento, garantia e campos de assinatura.${r.avisos ? ` Atenção: ${r.avisos}` : ""}${r.log ? ` Registro das caixas de seleção: ${r.log}` : ""}` }
         : { ok: false, pasta: r.pasta, texto: `Pedido NÃO concluído: ${r.erro}${r.log ? ` (registro: ${r.log})` : ""}` })
@@ -404,7 +404,7 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
                 <div className="config-topo">
                   <p className="mudo pequeno">
                     {p.itens
-                      ? <><b className="alerta-txt">Configuração personalizada:</b> o pedido sai exatamente com esta lista (as linhas de itens do template são preenchidas pelo app).</>
+                      ? <><b className="alerta-txt">Configuração personalizada:</b> o pedido sai exatamente com esta lista. Cada item vai para a sua parte do template (EX, KIT LV, KIT CV); os acrescentados entram em CONFIGURAÇÃO DE OPCIONAL.</>
                       : <>Componentes que o template lista para essa escolha ({CATALOGO.versao}). Tire o que não vai ou acrescente transdutores e software da lista. Sem preços individuais.</>}
                   </p>
                   {p.itens && <button type="button" className="fantasma" onClick={async () => (await api.confirmar("Voltar aos itens padrão dos kits marcados? As mudanças da lista se perdem.", "Restaurar")) && set(d => Object.assign(d, { itens: null, configConfirmada: false }))}>Restaurar padrão dos kits</button>}
@@ -415,7 +415,7 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
                     {itens.length === 0 && <tr><td colSpan={6} className="mudo">Escolha o modelo e a configuração, ou acrescente itens abaixo.</td></tr>}
                     {itens.map((it, i) => (
                       <tr key={`${it.codigo}-${i}`}>
-                        <td><span className={`selo ${it.bloco === "ADICIONAL" ? "aviso" : "neutro"}`}>{it.bloco === "ADICIONAL" ? "Adicional" : it.bloco === "OPCIONAL" ? "Opcional" : it.bloco === "EX" ? "EX" : `KIT ${it.bloco}`}</span></td>
+                        <td><span className={`selo ${secaoDoItem(it.bloco) === "OPCIONAL" ? "aviso" : "neutro"}`}>{{ EX: "EX", LV: "KIT LV", CV: "KIT CV", OPCIONAL: "Opcional" }[secaoDoItem(it.bloco)]}</span></td>
                         <td>{it.codigo}</td><td>{it.descricao}</td><td className="mudo pequeno">{it.nota}</td>
                         <td><input className="qtd-item" type="number" min={1} step={1} value={it.qtd} aria-label={`Quantidade de ${it.descricao}`} onChange={e => set(d => editarItens(d, l => (l[i].qtd = Number(e.target.value))))} /></td>
                         <td><button type="button" className="fantasma icone-so perigo" title="Tirar da configuração" aria-label={`Tirar ${it.descricao}`} onClick={() => set(d => editarItens(d, l => l.splice(i, 1)))}><IconX /></button></td>
@@ -432,12 +432,12 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
                       <span><IconPlus /> Acrescentar item ({livres.length} disponíveis para {p.modelo})</span>
                       <select value="" disabled={!livres.length} onChange={e => {
                         const it = livres.find(i => i.codigo === e.target.value)
-                        if (it) set(d => editarItens(d, l => l.push({ codigo: it.codigo, descricao: it.descricao, nota: it.nota, bloco: it.bloco === "ADICIONAL" ? "ADICIONAL" : it.bloco, qtd: d.qtdMaquinas })))
+                        if (it) set(d => editarItens(d, l => l.push({ codigo: it.codigo, descricao: it.descricao, nota: it.nota, bloco: it.bloco === "ADICIONAL" ? "OPCIONAL" : it.bloco, qtd: d.qtdMaquinas })))
                       }}>
                         <option value="">Escolher transdutor, software ou acessório…</option>
                         {secoes.map(s => (
                           <optgroup key={s} label={s}>
-                            {livres.filter(i => i.secao === s).map(i => <option key={i.codigo} value={i.codigo}>{i.descricao}{i.nota ? ` — ${i.nota}` : ""} ({i.codigo})</option>)}
+                            {livres.filter(i => i.secao === s).map(i => <option key={i.codigo} value={i.codigo} title={[i.nota, i.codigo].filter(Boolean).join(" · ")}>{i.descricao}</option>)}
                           </optgroup>
                         ))}
                       </select>

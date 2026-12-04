@@ -95,7 +95,7 @@ const powershell = job =>
     )
   })
 
-async function gerar(_e, { base, celulas, total, controles, caixas = {}, versao }) {
+async function gerar(_e, { base, celulas, total, controles, caixas = {}, versao, secoes = null }) {
   if (process.platform !== "win32") return { ok: false, erro: "Gerar exige o Excel no Windows." }
   // o template da pasta comum (o mesmo para todos); senão o escolhido neste computador
   const comum = await Promise.all(["xlsm", "xlsx"].map(async x => path.join(await raiz(), "Planilhas", `template.${x}`)))
@@ -118,7 +118,7 @@ async function gerar(_e, { base, celulas, total, controles, caixas = {}, versao 
   }
 
   // 1. células (Excel)
-  await gravarJSON(job, { modo: "preencher", template, xlsm, pdf, celulas, total, controles, versao })
+  await gravarJSON(job, { modo: "preencher", template, xlsm, pdf, celulas, total, controles, versao, secoes })
   const r1 = await powershell(job)
   if (!r1.ok) return fim(r1)
 
