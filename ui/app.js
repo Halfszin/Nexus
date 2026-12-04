@@ -2,6 +2,27 @@
 const api = window.nexus;
 const $ = id => document.getElementById(id);
 
+// ---------- tema: escuro (padrão), claro ou igual ao Windows; fica guardado neste computador
+const lerTema = () => { try { return localStorage.getItem('tema') || 'escuro'; } catch { return 'escuro'; } };
+const sistemaClaro = matchMedia('(prefers-color-scheme: light)');
+const temaEfetivo = () => (lerTema() === 'sistema' ? (sistemaClaro.matches ? 'claro' : 'escuro') : lerTema());
+function aplicarTema() {
+  document.documentElement.dataset.tema = temaEfetivo();
+  document.querySelectorAll('input[name="tema"]').forEach(r => { r.checked = r.value === lerTema(); });
+  enviarTemaAoTarget();
+}
+// as telas do TARGET (quadro) seguem o tema do Nexus
+function enviarTemaAoTarget() {
+  const q = document.getElementById('quadroTarget');
+  q?.contentWindow?.postMessage({ tipo: 'tema', tema: temaEfetivo() }, '*');
+}
+function escolherTema(t) {
+  try { localStorage.setItem('tema', t); } catch { /* só não lembra da escolha */ }
+  aplicarTema();
+}
+sistemaClaro.addEventListener('change', aplicarTema);
+aplicarTema();
+
 let eventos = [];
 let config = null;
 let status = { rodando: false, modoTeste: true };
@@ -460,7 +481,7 @@ function mostrarAgenda() {
       <td>${novoDia ? `${esc(dataBr(a.data))}<span class="semana">${esc(diaSemana(a.data))}</span>` : ''}</td>
       <td>${esc(a.hora || '—')}</td>
       <td>${chipChamado(a.chamado)}</td>
-      <td>${esc(a.tecnico || 'sem técnico')}</td>
+      <td>${esc(a.tecnico || 'Sem técnico')}</td>
       <td><span class="tipo-ag ${esc(a.tipo)}"><i></i>${esc(TIPOS[a.tipo] || a.tipo)}</span></td>
       <td><span class="etiqueta ${a.situacao === 'realizado' ? 'on' : ''}">${esc(SITUACOES[a.situacao] || a.situacao)}</span></td>
     </tr>`;
@@ -472,10 +493,10 @@ function mostrarAgenda() {
 const chipChamado = c => c ? `<span class="ag-chamado" data-chamado="${esc(c)}" title="Clique para copiar o chamado">Nº ${esc(c)}</span>` : '';
 function itemAgenda(a, completo) {
   const cls = a.situacao === 'realizado' ? 'realizado' : esc(a.tipo);
-  const dica = `${TIPOS[a.tipo] || a.tipo} · chamado ${a.chamado} · ${SITUACOES[a.situacao] || a.situacao} · ${a.tecnico || 'sem técnico'}`;
+  const dica = `${TIPOS[a.tipo] || a.tipo} · chamado ${a.chamado} · ${SITUACOES[a.situacao] || a.situacao} · ${a.tecnico || 'Sem técnico'}`;
   return `<div class="ag-item ${cls}" title="${esc(dica)}">
     <span class="ag-linha"><i></i><b>${esc(a.hora || '—')}</b>${chipChamado(a.chamado)}</span>
-    <span class="ag-tecnico">${esc(a.tecnico || 'sem técnico')}</span>` +
+    <span class="ag-tecnico">${esc(a.tecnico || 'Sem técnico')}</span>` +
     (completo ? `<small>${esc(TIPOS[a.tipo] || a.tipo)} · ${esc(SITUACOES[a.situacao] || a.situacao)}</small>` : '') + '</div>';
 }
 
@@ -508,7 +529,7 @@ function calendario(lista) {
       const k = isoDe(d);
       return `<div class="cal-dia ${k === hoje ? 'hoje' : ''}">
         <button class="cal-num" data-dia="${k}" title="Ver o dia"><small>${SEM[d.getDay()]}</small>${d.getDate()}</button>
-        ${(porDia[k] || []).map(a => itemAgenda(a, true)).join('') || '<p class="cal-vazio">livre</p>'}</div>`;
+        ${(porDia[k] || []).map(a => itemAgenda(a, true)).join('') || '<p class="cal-vazio">Livre</p>'}</div>`;
     }).join('')}</div>`;
   } else {
     const k = isoDe(dias[0]);
@@ -519,7 +540,7 @@ function calendario(lista) {
     corpo = doDia.length ? `<div class="cal-dia-lista">${doDia.map(a => `
       <div class="cal-linha ${a.situacao === 'realizado' ? 'realizado' : esc(a.tipo)}">
         <span class="cal-hora">${esc(a.hora || '—')}</span>
-        <div><b>${esc(a.tecnico || 'sem técnico')}</b></div>
+        <div><b>${esc(a.tecnico || 'Sem técnico')}</b></div>
         ${chipChamado(a.chamado)}
         <span class="tipo-ag ${esc(a.tipo)}"><i></i>${esc(TIPOS[a.tipo] || a.tipo)}</span>
         <span class="etiqueta ${a.situacao === 'realizado' ? 'on' : ''}">${esc(SITUACOES[a.situacao] || a.situacao)}</span>
@@ -602,6 +623,7 @@ window.addEventListener('message', ev => {
   const d = ev.data;
   if (ev.source !== $('quadroTarget').contentWindow || d?.tipo !== 'target') return;
   Object.assign(estadoTarget, { emAberto: d.emAberto, criarPedidos: d.criarPedidos });
+  enviarTemaAoTarget();   // o quadro avisa quando carrega: responde com o tema
   $('modInfoEmprestimos').hidden = !d.emAberto;
   $('modInfoEmprestimos').textContent = `${d.emAberto} em aberto`;
   if ($('tela-target').classList.contains('ativa')) irPara('target', d.pagina); else renderNav();
@@ -620,7 +642,7 @@ function diasAte(venc) {   // igual ao senhas.js: 0 = vence hoje, negativo = ven
   return Math.round((Date.UTC(a, m - 1, d) - Date.UTC(h.getFullYear(), h.getMonth(), h.getDate())) / 864e5);
 }
 const situacao = dias => dias === null ? '' : dias < 0 ? 'erro' : dias <= 5 ? 'aviso' : 'ok';
-const prazo = dias => dias === null ? 'sem data' : dias < 0 ? `vencida há ${-dias} dia(s)` : dias === 0 ? 'vence hoje' : `faltam ${dias} dia(s)`;
+const prazo = dias => dias === null ? 'Sem data' : dias < 0 ? `Vencida há ${-dias} dia(s)` : dias === 0 ? 'Vence hoje' : `Faltam ${dias} dia(s)`;
 
 async function carregarSenhas() {
   maquinas = (await api.lerSenhas()).maquinas || [];
@@ -664,7 +686,7 @@ function renderSenhas() {
 function cartaoMaquina(m) {
   const dias = m.senhas.map(s => diasAte(s.vencimento)).filter(d => d !== null).sort((a, b) => a - b);
   const vencidas = dias.filter(d => d < 0).length, vencendo = dias.filter(d => d >= 0 && d <= 5).length;
-  const resumo = vencidas ? `${vencidas} vencida(s)` : vencendo ? `${vencendo} vencendo` : dias.length ? 'tudo no prazo' : 'sem senhas';
+  const resumo = vencidas ? `${vencidas} vencida(s)` : vencendo ? `${vencendo} vencendo` : dias.length ? 'Tudo no prazo' : 'Sem senhas';
   const proxima = [...m.senhas].sort((a, b) => a.vencimento.localeCompare(b.vencimento))[0];
   return `<button class="maq-cartao ${situacao(dias.length ? dias[0] : null)}" data-acao="abrir-maq" data-maq="${esc(m.id)}">
     <span class="maq-cartao-topo"><span class="maq-cartao-icone">${document.querySelector('.modulo.senhas .mod-icone').innerHTML}</span>
@@ -672,7 +694,7 @@ function cartaoMaquina(m) {
     <strong>${esc(m.modelo)}</strong>
     <span class="maq-cartao-serie">Nº de série ${esc(m.serie)}</span>
     <span class="maq-cartao-rodape"><span>${m.senhas.length} senha(s)</span>
-      <span>${proxima ? `próximo vencimento ${esc(dataBr(proxima.vencimento))}` : 'adicione a primeira senha'}</span></span>
+      <span>${proxima ? `Próximo vencimento ${esc(dataBr(proxima.vencimento))}` : 'Adicione a primeira senha'}</span></span>
   </button>`;
 }
 
@@ -726,10 +748,10 @@ $('btnExportarSenhas').addEventListener('click', async () => {
   const linhas = [];
   for (const m of [...maquinas].sort((a, b) => a.modelo.localeCompare(b.modelo) || a.serie.localeCompare(b.serie))) {
     const senhas = [...m.senhas].sort((a, b) => a.vencimento.localeCompare(b.vencimento));
-    if (!senhas.length) linhas.push([m.modelo, m.serie, '', '', 'sem senhas']);
+    if (!senhas.length) linhas.push([m.modelo, m.serie, '', '', 'Sem senhas']);
     for (const s of senhas) {
       const dias = diasAte(s.vencimento);
-      linhas.push([m.modelo, m.serie, s.nome, s.vencimento, prazo(dias).replace(/^./, c => c.toUpperCase()), dias ?? '', s.incluida || '']);
+      linhas.push([m.modelo, m.serie, s.nome, s.vencimento, prazo(dias), dias ?? '', s.incluida || '']);
     }
   }
   const r = await api.exportarExcel({ nome: 'Senhas das máquinas', aba: 'Senhas', linhas,
@@ -800,6 +822,9 @@ $('listaMaquinas').addEventListener('click', async e => {
 // clique na notificação de senha abre esta tela; a contagem muda de um dia para o outro
 api.onIr(tela => irPara(tela));
 setInterval(() => { if (maquinas.length) renderSenhas(); }, 60 * 60 * 1000);
+
+document.querySelectorAll('input[name="tema"]').forEach(r => r.addEventListener('change', () => escolherTema(r.value)));
+$('btnTema').addEventListener('click', () => escolherTema(temaEfetivo() === 'claro' ? 'escuro' : 'claro'));
 
 // ---------- sem barra de rolagem: faixa e seta embaixo avisam que há mais conteúdo
 {

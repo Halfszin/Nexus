@@ -420,6 +420,14 @@ label.falta > span:first-child { color: var(--erro-fg); }
   --bg: #0f1115; --painel: #141822; --painel-2: #1b2130; --borda: #252c3d; --borda-forte: #34405a;
   --acento: #4f8cff; --acento-hover: #2e6fe6; --mudo: #8b93a3;
 }
+/* tema claro do Nexus: as mesmas cores do Nexus claro */
+:root[data-tema="claro"]:has(.app.embutido) {
+  --bg: #f4f6f9; --painel: #ffffff; --painel-2: #eef1f5; --borda: #dfe3ea; --borda-forte: #c3cad6;
+  --texto: #18202e; --titulo: #0f172a; --mudo: #5d6878;
+  --acento: #2563eb; --acento-hover: #1d4ed8; --acento-suave: #e6eefc; --acento-borda: #b9cdf7;
+}
+:root[data-tema="claro"] .embutido .painel { box-shadow: 0 8px 24px rgb(15 23 42 / 6%); }
+:root[data-tema="claro"] .metricas.cartoes .metrica { box-shadow: 0 8px 22px rgb(15 23 42 / 7%); }
 .app.embutido {
   background:
     radial-gradient(900px 420px at 85% -10%, rgb(79 140 255 / 10%), transparent 70%),
@@ -450,7 +458,7 @@ label.falta > span:first-child { color: var(--erro-fg); }
   background: linear-gradient(145deg, rgb(var(--c) / 95%), rgb(var(--c) / 55%)); box-shadow: 0 6px 16px rgb(var(--c) / 35%); }
 .metrica-icone .icone { width: 24px; height: 24px; }
 .metrica-texto { display: flex; flex-direction: column; gap: 2px; position: relative; z-index: 1; }
-.metricas.cartoes .metrica small { color: #c9cfdc; }
+.metricas.cartoes .metrica small { color: var(--texto); opacity: .8; }
 .metricas.cartoes .metrica b { font-size: 30px; }
 
 /* painéis e linhas com mais respiro, ícone em cada equipamento */

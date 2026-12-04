@@ -111,8 +111,8 @@ export default function Emprestimos({ lista, carregando, salvar, foco, limparFoc
     <div className="pilha">
       {lista.length > 0 && <Metricas itens={[
         { rotulo: "Em aberto", valor: nAbertos, detalhe: `${todos.filter(x => !x.e.devolvido && x.s.status === "meio").length} na metade do prazo`, onClick: filtrar("abertos"), icone: <IconMaleta />, cor: "azul" },
-        { rotulo: `Expiram em até ${AVISO_DIAS} dias`, valor: nExpirando, tom: nExpirando ? "alerta" : undefined, detalhe: nExpirando ? "precisam de atenção" : "nenhum perto de vencer", onClick: filtrar("expirando"), icone: <IconRelogio />, cor: "roxo" },
-        { rotulo: "Vencidos", valor: nVencidos, tom: nVencidos ? "erro" : undefined, detalhe: nVencidos ? "registre a devolução ou cobre o cliente" : "nenhum vencido", onClick: filtrar("vencidos"), icone: <IconAlerta />, cor: "verde" },
+        { rotulo: `Expiram em até ${AVISO_DIAS} dias`, valor: nExpirando, tom: nExpirando ? "alerta" : undefined, detalhe: nExpirando ? "Precisam de atenção" : "Nenhum perto de vencer", onClick: filtrar("expirando"), icone: <IconRelogio />, cor: "roxo" },
+        { rotulo: "Vencidos", valor: nVencidos, tom: nVencidos ? "erro" : undefined, detalhe: nVencidos ? "Registre a devolução ou cobre o cliente" : "Nenhum vencido", onClick: filtrar("vencidos"), icone: <IconAlerta />, cor: "verde" },
         { rotulo: "Devolvidos no mês", valor: devolvidos.filter(x => (x.e.dataDevolucao ?? "").startsWith(mes)).length, detalhe: `${devolvidos.filter(x => !x.s.noPrazo).length} com atraso no total`, onClick: filtrar("devolvidos"), icone: <IconDevolver />, cor: "laranja" },
       ]} />}
       <div className="barra-ferramentas">

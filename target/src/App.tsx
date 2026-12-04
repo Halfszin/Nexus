@@ -65,7 +65,15 @@ export default function App() {
     )
   }, [])
   usarVendedores(ajustes.listaVendedores, ajustes.vendedores)
-  const tema = EMBUTIDO ? "escuro" : ajustes.tema ?? "claro" // no Nexus, sempre escuro como o resto do app
+  // no Nexus, o tema é o do Nexus (ele manda pelo postMessage ao carregar e quando muda)
+  const [temaNexus, setTemaNexus] = useState<"claro" | "escuro">("escuro")
+  useEffect(() => {
+    if (!EMBUTIDO) return
+    const f = (e: MessageEvent) => e.source === parent && e.data?.tipo === "tema" && setTemaNexus(e.data.tema === "claro" ? "claro" : "escuro")
+    addEventListener("message", f)
+    return () => removeEventListener("message", f)
+  }, [])
+  const tema = EMBUTIDO ? temaNexus : ajustes.tema ?? "claro"
   useEffect(() => {
     document.documentElement.dataset.tema = tema
   }, [tema])
@@ -189,7 +197,7 @@ export default function App() {
           <button type="button" className="fantasma" onClick={() => setNovaVersao("")}>Depois</button>
         </div>
       )}
-      <span className="dica-rolar" aria-hidden="true">role para ver mais ↓</span>
+      <span className="dica-rolar" aria-hidden="true">Role para ver mais ↓</span>
       <main className="conteudo">
         {/* fica montado (só escondido) para não perder os arquivos anexados ao trocar de página */}
         <div hidden={atual !== "validar"}><Validador /></div>

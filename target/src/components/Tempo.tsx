@@ -9,7 +9,7 @@ export function Tempo({ s, devolvido = false }: { s: ReturnType<typeof situacao>
       <div className="tempo-barra" role="progressbar" aria-valuemin={0} aria-valuemax={s.prazo} aria-valuenow={Math.min(s.dia, s.prazo)} aria-label={`Dia ${s.dia} de ${s.prazo}`}>
         <span className={`tempo-cheio ${cor}`} style={{ width: `${pct}%` }} />
       </div>
-      <small>dia {s.dia} de {s.prazo}</small>
+      <small>Dia {s.dia} de {s.prazo}</small>
     </div>
   )
 }
