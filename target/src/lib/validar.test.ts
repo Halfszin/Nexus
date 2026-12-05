@@ -211,3 +211,11 @@ test("valores mostrados no padrão brasileiro", () => {
   assert.match(exibir("total", "300000"), /^R\$\s?300\.000,00$/)
   assert.equal(exibir("forma", "ANTECIPADO"), "ANTECIPADO")
 })
+
+test("Claudia: pedido fora do CETRUS (Visita, sem escola/evento) é válido; do CETRUS pede conferência", () => {
+  const fora = planilha(m => ((m.M9 = "Claudia Caetano"), (m.I8 = "Visita"), delete m.I9))
+  const achados = validar(fora.campos, fora.itens, SP).filter(a => /evento/i.test(a.campo))
+  assert.ok(!achados.some(a => a.status === "erro"), JSON.stringify(achados))
+  const cetrus = planilha(m => ((m.M9 = "Claudia Caetano"), (m.I8 = "Escola"), (m.I9 = "CETRUS")))
+  assert.ok(validar(cetrus.campos, cetrus.itens, SP).some(a => /evento/i.test(a.campo) && a.status === "aviso"))
+})

@@ -145,8 +145,9 @@ export function sugerirLocal(razao: string): { local: string; tipo: "clinica" | 
 }
 
 /**
- * Nome escola/evento (I9): só recebe o nome da escola ou do evento. Claudia Caetano → sugere CETRUS (confirmar);
- * demais vendedores → vazio, a não ser que o meio de conhecimento seja Escola ou Evento (aí o nome é obrigatório).
+ * Nome escola/evento (I9): só recebe o nome da escola ou do evento (obrigatório quando o meio é Escola ou Evento).
+ * Claudia Caetano vende pelo CETRUS (Escola, evento "CETRUS") ou fora dele (Visita, sem escola/evento): o app sugere
+ * o CETRUS e pede a confirmação com ela; os demais vendedores começam sem evento.
  */
 export const pedeNomeEvento = (meio: string) => /^(escola|evento)$/i.test(meio.trim())
 export function eventoPara(vendedor: string): { evento: string; precisaConfirmar: boolean } {
@@ -260,7 +261,7 @@ export function obrigatorios(p: Pedido): { campo: string; msg: string }[] {
     ["vendedor", vendedores().includes(p.vendedor), "Vendedor"],
     ["especialidade", p.especialidade.trim(), "Especialidade"],
     ["meio", p.meio.trim(), "Meio de conhecimento"],
-    ["evento", !(pedeNomeEvento(p.meio) || p.vendedor === "Claudia Caetano") || p.evento.trim(), "Nome da escola ou do evento"],
+    ["evento", !pedeNomeEvento(p.meio) || p.evento.trim(), "Nome da escola ou do evento"],
     ["local", p.local.trim(), "LOCAL"],
     ["nome", c.nome.trim(), "Nome / razão social"],
     ["doc", validarDoc(c.doc).ok, "CPF / CNPJ válido"],
@@ -304,8 +305,8 @@ export function pendencias(p: Pedido): string[] {
 
   falta(normalizarBO(p.bo), "BO ausente ou inválida")
   falta(vendedores().includes(p.vendedor), "Vendedor não selecionado da lista autorizada")
-  if (p.vendedor === "Claudia Caetano") falta(p.eventoConfirmado && p.evento.trim(), "Confirmar NOME ESCOLA/EVENTO (CETRUS ou outro evento)")
-  else if (pedeNomeEvento(p.meio)) falta(p.evento.trim(), `Informar o nome ${/escola/i.test(p.meio) ? "da escola" : "do evento"}`)
+  if (p.vendedor === "Claudia Caetano") falta(p.eventoConfirmado, "Confirmar com a Claudia: pedido do CETRUS (Escola) ou fora do CETRUS (Visita)")
+  if (pedeNomeEvento(p.meio)) falta(p.evento.trim(), `Informar o nome ${/escola/i.test(p.meio) ? "da escola" : "do evento"}`)
   falta(p.garantia.trim(), "Garantia")
   const loc = sugerirLocal(p.cliente.nome).tipo
   falta(p.local, "LOCAL: escolher na lista do template")

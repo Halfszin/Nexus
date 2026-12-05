@@ -140,7 +140,8 @@ export function validar(c: Campos, itens: ItemLido[], cep?: CEPInfo, nomesArquiv
 
   const vend = vendedores().find(v => igual(v, c.vendedor))
   checa(vend, "vendedor", vend ?? "", c.vendedor ? `"${c.vendedor}" não está na lista de vendedores autorizados` : "não preenchido")
-  if (vend === "Claudia Caetano") add(tem("evento") ? "aviso" : "erro", "evento", tem("evento") ? `"${c.evento}": confirmar com a vendedora (CETRUS ou outro evento)` : "não preenchido")
+  // Claudia vende pelo CETRUS (com o nome do evento) ou fora dele, como Visita (sem escola/evento): os dois valem
+  if (vend === "Claudia Caetano" && tem("evento")) add("aviso", "evento", `"${c.evento}": confirmar com a vendedora (pedido do CETRUS)`)
   // nome escola/evento só é preenchido quando o meio de conhecimento é Escola ou Evento
   else if (pedeNomeEvento(c.meio ?? "")) checa(tem("evento"), "evento", c.evento, `o meio de conhecimento é ${c.meio}: informe o nome ${/escola/i.test(c.meio) ? "da escola" : "do evento"}`)
 

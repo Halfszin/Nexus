@@ -87,6 +87,13 @@ test("pendências", () => {
 
   const claudia = pedidoCompleto(); claudia.vendedor = "Claudia Caetano"
   assert.ok(pendencias(claudia).some(m => m.includes("CETRUS")))
+  // fora do CETRUS: Visita, sem escola/evento, confirmado com ela → sem pendência de evento
+  Object.assign(claudia, { evento: "", meio: "Visita", eventoConfirmado: true })
+  assert.ok(!pendencias(claudia).some(m => /CETRUS|escola|evento/i.test(m)), pendencias(claudia).join("; "))
+  assert.ok(!obrigatorios(claudia).some(o => o.campo === "evento"))
+  // do CETRUS: Escola com o nome do evento
+  Object.assign(claudia, { evento: "CETRUS", meio: "Escola" })
+  assert.ok(!pendencias(claudia).some(m => /CETRUS|escola|evento/i.test(m)))
 
   const parcelado = pedidoCompleto()
   Object.assign(parcelado, { pagamento: "outro", forma: "ANTECIPADO + BB", sinal: "100.000,00", financiamento: "150.000,00" })

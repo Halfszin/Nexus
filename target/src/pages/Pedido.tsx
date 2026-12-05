@@ -316,17 +316,18 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
               <Lista label="Vendedor" campo="vendedor" value={p.vendedor} opcoes={vendedores()} vazio="Selecione…" onChange={v => set(d => escolherVendedor(d, v))} />
               {p.vendedor === "Claudia Caetano" ? (
                 <div className="larga destaque">
-                  <p>Deixaremos como CETRUS ou colocaremos outro evento?</p>
-                  <div className="acoes">
-                    <F label="Nome escola/evento" campo="evento" value={p.evento} onChange={v => set(d => (Object.assign(d, { evento: v, eventoConfirmado: false }), cetrusEscola(d)))} />
-                    <Check checked={p.eventoConfirmado} onChange={v => set(d => (d.eventoConfirmado = v))}>Confirmado com o vendedor</Check>
+                  <p>Este pedido da Claudia é do CETRUS ou fora do CETRUS?</p>
+                  <div className="acoes" role="radiogroup" aria-label="CETRUS">
+                    <label className="check"><input type="radio" checked={/CETRUS/i.test(p.evento)} onChange={() => set(d => (Object.assign(d, { evento: "CETRUS", eventoConfirmado: false }), cetrusEscola(d)))} /> Do CETRUS (meio de conhecimento: Escola)</label>
+                    <label className="check"><input type="radio" checked={!/CETRUS/i.test(p.evento)} onChange={() => set(d => Object.assign(d, { evento: "", meio: PADRAO.meio, eventoConfirmado: false }))} /> Fora do CETRUS (meio de conhecimento: Visita)</label>
                   </div>
+                  <Check checked={p.eventoConfirmado} onChange={v => set(d => (d.eventoConfirmado = v))}>Confirmado com a vendedora</Check>
                 </div>
               ) : null}
               <Lista label="Especialidade" campo="especialidade" value={p.especialidade} opcoes={LISTAS.especialidade} onChange={v => set(d => (d.especialidade = v))} />
               <Lista label="Meio de conhecimento" campo="meio" value={p.meio} opcoes={LISTAS.meio} onChange={v => set(d => (d.meio = v))} />
               {/* o nome escola/evento só existe quando o meio é Escola ou Evento; o meio continua com a lista própria */}
-              {p.vendedor !== "Claudia Caetano" && pedeNomeEvento(p.meio) && (
+              {pedeNomeEvento(p.meio) && (p.vendedor !== "Claudia Caetano" || !/CETRUS/i.test(p.evento)) && (
                 <F label={/escola/i.test(p.meio) ? "Nome da escola" : "Nome do evento"} campo="evento" value={p.evento} onChange={v => set(d => (d.evento = v))} />
               )}
               <Lista label="LOCAL" campo="local" value={p.local} opcoes={LISTAS.local} vazio="Escolher…" onChange={v => set(d => Object.assign(d, { local: v, localConfirmado: false }))} />
