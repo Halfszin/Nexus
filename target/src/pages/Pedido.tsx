@@ -316,10 +316,10 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
               <Lista label="Vendedor" campo="vendedor" value={p.vendedor} opcoes={vendedores()} vazio="Selecione…" onChange={v => set(d => escolherVendedor(d, v))} />
               {p.vendedor === "Claudia Caetano" ? (
                 <div className="larga destaque">
-                  <p>Este pedido da Claudia é do CETRUS ou fora do CETRUS?</p>
+                  <p>Este pedido da Claudia é da CETRUS ou fora da CETRUS?</p>
                   <div className="acoes" role="radiogroup" aria-label="CETRUS">
-                    <label className="check"><input type="radio" checked={/CETRUS/i.test(p.evento)} onChange={() => set(d => (Object.assign(d, { evento: "CETRUS", eventoConfirmado: false }), cetrusEscola(d)))} /> Do CETRUS (meio de conhecimento: Escola)</label>
-                    <label className="check"><input type="radio" checked={!/CETRUS/i.test(p.evento)} onChange={() => set(d => Object.assign(d, { evento: "", meio: PADRAO.meio, eventoConfirmado: false }))} /> Fora do CETRUS (meio de conhecimento: Visita)</label>
+                    <label className="check"><input type="radio" checked={/CETRUS/i.test(p.evento)} onChange={() => set(d => (Object.assign(d, { evento: "CETRUS", eventoConfirmado: false }), cetrusEscola(d)))} /> Da CETRUS (meio de conhecimento: Escola)</label>
+                    <label className="check"><input type="radio" checked={!/CETRUS/i.test(p.evento)} onChange={() => set(d => Object.assign(d, { evento: "", meio: PADRAO.meio, eventoConfirmado: false }))} /> Fora da CETRUS (meio de conhecimento: Visita)</label>
                   </div>
                   <Check checked={p.eventoConfirmado} onChange={v => set(d => (d.eventoConfirmado = v))}>Confirmado com a vendedora</Check>
                 </div>

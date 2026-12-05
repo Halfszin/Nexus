@@ -146,7 +146,7 @@ export function sugerirLocal(razao: string): { local: string; tipo: "clinica" | 
 
 /**
  * Nome escola/evento (I9): só recebe o nome da escola ou do evento (obrigatório quando o meio é Escola ou Evento).
- * Claudia Caetano vende pelo CETRUS (Escola, evento "CETRUS") ou fora dele (Visita, sem escola/evento): o app sugere
+ * Claudia Caetano vende pela CETRUS (Escola, evento "CETRUS") ou fora dele (Visita, sem escola/evento): o app sugere
  * o CETRUS e pede a confirmação com ela; os demais vendedores começam sem evento.
  */
 export const pedeNomeEvento = (meio: string) => /^(escola|evento)$/i.test(meio.trim())
@@ -305,7 +305,7 @@ export function pendencias(p: Pedido): string[] {
 
   falta(normalizarBO(p.bo), "BO ausente ou inválida")
   falta(vendedores().includes(p.vendedor), "Vendedor não selecionado da lista autorizada")
-  if (p.vendedor === "Claudia Caetano") falta(p.eventoConfirmado, "Confirmar com a Claudia: pedido do CETRUS (Escola) ou fora do CETRUS (Visita)")
+  if (p.vendedor === "Claudia Caetano") falta(p.eventoConfirmado, "Confirmar com a Claudia: pedido da CETRUS (Escola) ou fora da CETRUS (Visita)")
   if (pedeNomeEvento(p.meio)) falta(p.evento.trim(), `Informar o nome ${/escola/i.test(p.meio) ? "da escola" : "do evento"}`)
   falta(p.garantia.trim(), "Garantia")
   const loc = sugerirLocal(p.cliente.nome).tipo

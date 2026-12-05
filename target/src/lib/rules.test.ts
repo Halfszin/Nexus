@@ -87,11 +87,11 @@ test("pendências", () => {
 
   const claudia = pedidoCompleto(); claudia.vendedor = "Claudia Caetano"
   assert.ok(pendencias(claudia).some(m => m.includes("CETRUS")))
-  // fora do CETRUS: Visita, sem escola/evento, confirmado com ela → sem pendência de evento
+  // fora da CETRUS: Visita, sem escola/evento, confirmado com ela → sem pendência de evento
   Object.assign(claudia, { evento: "", meio: "Visita", eventoConfirmado: true })
   assert.ok(!pendencias(claudia).some(m => /CETRUS|escola|evento/i.test(m)), pendencias(claudia).join("; "))
   assert.ok(!obrigatorios(claudia).some(o => o.campo === "evento"))
-  // do CETRUS: Escola com o nome do evento
+  // da CETRUS: Escola com o nome do evento
   Object.assign(claudia, { evento: "CETRUS", meio: "Escola" })
   assert.ok(!pendencias(claudia).some(m => /CETRUS|escola|evento/i.test(m)))
 
