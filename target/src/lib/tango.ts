@@ -3,7 +3,7 @@
 import catalogoPadrao from "./catalogo.json" with { type: "json" }
 import lpPadrao from "./lp.json" with { type: "json" }
 import { chavePreco, modeloBase, type Catalogo, type ItemCat, type ListaLP } from "./planilhas.ts"
-import { PADRAO, centavos, normalizarBO, validarDoc, type ItemPedido, type Pedido } from "./rules.ts"
+import { PADRAO, centavos, normalizarBO, parcelas, validarDoc, type ItemPedido, type Pedido } from "./rules.ts"
 
 export let CATALOGO = catalogoPadrao as Catalogo
 // template salvo antes de existir a lista de garantia: usa as opções do template 10.26
@@ -158,6 +158,12 @@ export function caixasDoPedido(p: Pedido): Record<string, string> {
   return out
 }
 
+// outra condição: as parcelas (com "100% DLL" e tudo em branco, o valor todo é o financiado) e o banco da forma
+function pagamentoOutro(p: Pedido) {
+  const pc = parcelas(p) ?? { antecipado: 0, sinal: 0, financiamento: 0, outros: 0, banco: "" }
+  return { E98: p.forma, E99: pc.antecipado / 100, L98: pc.financiamento / 100, L99: pc.sinal / 100, E100: pc.outros / 100, L100: pc.banco || "-" }
+}
+
 /** Valor de cada célula do "Pedido de Vendas". Células vazias não são escritas (ficam como no template). */
 export function celulas(p: Pedido): Record<string, string | number> {
   const c = p.cliente
@@ -208,7 +214,7 @@ export function celulas(p: Pedido): Record<string, string | number> {
     // 3. pagamento: o total (L94) é fórmula = financiado + antecipado + sinal + outros
     ...(p.pagamento === "avista"
       ? { E98: "ANTECIPADO", E99: total, L98: 0, L99: 0, E100: 0, L100: "-" }
-      : { E98: p.forma, E99: reais(p.antecipado), L98: reais(p.financiamento), L99: reais(p.sinal), E100: reais(p.outros), L100: p.banco.trim() || "-" }),
+      : pagamentoOutro(p)),
     C109: p.observacoes.trim(),
     C358: p.garantia,
   }

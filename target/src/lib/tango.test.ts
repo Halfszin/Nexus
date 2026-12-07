@@ -119,3 +119,10 @@ test("itens disponíveis: kits e opcionais do template e a LP do modelo, sem rep
   assert.ok(l.some(i => i.bloco === "EX"))
   assert.equal(new Set(l.map(i => i.codigo)).size, l.length)
 })
+
+test("100% DLL com as parcelas em branco: o template recebe o valor todo como financiado e o banco DLL", () => {
+  const p = pedidoCompleto()
+  Object.assign(p, { pagamento: "outro", forma: "100% DLL", antecipado: "", sinal: "", financiamento: "", outros: "", banco: "" })
+  const c = celulas(p)
+  assert.deepEqual([c.E98, c.E99, c.L98, c.L99, c.E100, c.L100], ["100% DLL", 0, 300000, 0, 0, "DLL"])
+})

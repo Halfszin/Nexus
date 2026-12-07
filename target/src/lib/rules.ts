@@ -299,6 +299,25 @@ export function obrigatorios(p: Pedido): { campo: string; msg: string }[] {
   return lista.filter(([, ok]) => !ok).map(([campo, , msg]) => ({ campo, msg }))
 }
 
+/** Banco/financiadora que a forma de pagamento já diz ("100% DLL" → DLL, "ANTECIPADO + BB" → BB). */
+export const bancoDaForma = (forma: string) => (/^(OUTROS|ANTECIPADO)$/i.test(forma.trim()) ? "" : forma.replace(/^100%\s*|^ANTECIPADO\s*\+\s*/i, "").trim())
+
+/**
+ * Parcelas do pagamento em centavos (o total do template é financiado + antecipado + sinal + outros). Com tudo em
+ * branco e forma de um pagador só ("100% DLL", "100% BANCO PROPRIO", "CREDITO SAMSUNG"), o valor todo é o financiamento;
+ * as formas "ANTECIPADO + …" pedem a divisão. null se algum valor digitado for inválido.
+ */
+export function parcelas(p: Pedido): { antecipado: number; sinal: number; financiamento: number; outros: number; banco: string } | null {
+  const campos = [p.antecipado, p.sinal, p.financiamento, p.outros]
+  const v = campos.map(x => (x.trim() ? centavos(x) : 0))
+  if (v.some(x => x === null)) return null
+  const [antecipado, sinal, financiamento, outros] = v as number[]
+  const banco = p.banco.trim() || bancoDaForma(p.forma)
+  if (campos.every(x => !x.trim()) && /^(100%|CREDITO SAMSUNG)/i.test(p.forma.trim()))
+    return { antecipado: 0, sinal: 0, financiamento: centavos(p.valorGlobal) ?? 0, outros: 0, banco }
+  return { antecipado, sinal, financiamento, outros, banco }
+}
+
 export function pendencias(p: Pedido): string[] {
   const out: string[] = []
   const falta = (cond: unknown, msg: string) => !cond && out.push(msg)
@@ -339,11 +358,12 @@ export function pendencias(p: Pedido): string[] {
   const total = centavos(p.valorGlobal)
   falta(total && total > 0, "Valor do pedido")
   if (p.pagamento === "outro" && total) {
-    const partes = [p.antecipado, p.sinal, p.financiamento, p.outros].map(v => (v.trim() ? centavos(v) : 0))
-    if (partes.some(v => v === null)) out.push("Pagamento: valor inválido")
-    else falta((partes as number[]).reduce((a, b) => a + b, 0) === total, "Pagamento: as parcelas não somam o valor global")
-    if ((centavos(p.financiamento) ?? 0) > 0) falta(p.banco.trim(), "Pagamento: informar o banco do financiamento")
     falta(p.forma && p.forma !== "ANTECIPADO", "Pagamento: escolher a forma de pagamento")
+    const pc = parcelas(p)
+    if (!pc) out.push("Pagamento: valor inválido")
+    else if (pc.financiamento + pc.antecipado + pc.sinal + pc.outros !== total)
+      out.push(/^ANTECIPADO \+/.test(p.forma) ? `Pagamento: informe quanto é antecipado e quanto é financiado (${p.forma})` : "Pagamento: as parcelas não somam o valor global")
+    else if (pc.financiamento > 0) falta(pc.banco, "Pagamento: informar o banco do financiamento")
   }
   falta(p.pagamentoConfirmado, "Confirmar a condição de pagamento")
   return out

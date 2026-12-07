@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react"
 import { api, textoDoPDF } from "../lib/api"
 import {
-  PADRAO, formatarValor, garantiaPadrao, mascaraDoc, vendedores, brl, centavos, eventoPara, lerTexto, nomeArquivo, novoPedido, obrigatorios, pedeNomeEvento, pendencias,
+  PADRAO, bancoDaForma, formatarValor, parcelas, garantiaPadrao, mascaraDoc, vendedores, brl, centavos, eventoPara, lerTexto, nomeArquivo, novoPedido, obrigatorios, pedeNomeEvento, pendencias,
   sufixoConfig, sugerirLocal, validarDoc, type Endereco, type Pedido,
 } from "../lib/rules"
 import { NavSecoes } from "../components/ui/base"
@@ -470,11 +470,18 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
                   <F label="Financiamento (R$)" inputMode="decimal" value={p.financiamento} aoSair={() => set(d => (d.financiamento = formatarValor(d.financiamento)))} onChange={v => set(d => (d.financiamento = v))} />
                   <F label="Outros (R$)" inputMode="decimal" value={p.outros} aoSair={() => set(d => (d.outros = formatarValor(d.outros)))} onChange={v => set(d => (d.outros = v))} />
                   <Lista label="Forma de pagamento" value={p.forma === "ANTECIPADO" ? "" : p.forma} vazio="Escolher…" opcoes={LISTAS.formaPagamento.filter(f => f !== "ANTECIPADO")} onChange={v => set(d => (d.forma = v))} />
-                  <F label="Banco (se financiamento)" value={p.banco} onChange={v => set(d => (d.banco = v))} />
-                  <p className="pequeno mudo">
-                    Soma: {brl([p.antecipado, p.sinal, p.financiamento, p.outros].reduce((s, v) => s + (centavos(v) ?? 0), 0))}
-                    {total ? ` de ${brl(total)}` : ""}
-                  </p>
+                  <F label="Banco (se financiamento)" value={p.banco} placeholder={bancoDaForma(p.forma)} onChange={v => set(d => (d.banco = v))} />
+                  {(() => {
+                    const pc = parcelas(p)
+                    const automatico = pc && [p.antecipado, p.sinal, p.financiamento, p.outros].every(v => !v.trim()) && pc.financiamento > 0
+                    return (
+                      <p className="pequeno mudo larga">
+                        {automatico
+                          ? <>{p.forma}: o valor todo vai como financiamento ({brl(pc.financiamento)}{pc.banco ? `, ${pc.banco}` : ""}). Preencha as parcelas só se for diferente.</>
+                          : <>Soma: {brl(pc ? pc.antecipado + pc.sinal + pc.financiamento + pc.outros : 0)}{total ? ` de ${brl(total)}` : ""}{/^ANTECIPADO \+/.test(p.forma) ? ` · ${p.forma}: informe quanto é antecipado e quanto é financiado` : ""}</>}
+                      </p>
+                    )
+                  })()}
                 </>
               )}
               <Check checked={p.pagamentoConfirmado} onChange={v => set(d => (d.pagamentoConfirmado = v))}>Condição de pagamento confirmada</Check>

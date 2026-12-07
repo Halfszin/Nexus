@@ -2,7 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import {
   avisoDoDia, formatarValor, garantiaPadrao, normalizarBO, sugerirLocal, eventoPara, validarDoc, centavos, nomeArquivo, pendencias, novoPedido,
-  situacao, situacaoDe, obrigatorios, prazoValido, mascaraDoc, hojeSP, serialExcel, lerTexto, type Pedido,
+  situacao, situacaoDe, obrigatorios, parcelas, prazoValido, mascaraDoc, hojeSP, serialExcel, lerTexto, type Pedido,
 } from "./rules.ts"
 
 test("BO", () => {
@@ -97,9 +97,13 @@ test("pendências", () => {
 
   const parcelado = pedidoCompleto()
   Object.assign(parcelado, { pagamento: "outro", forma: "ANTECIPADO + BB", sinal: "100.000,00", financiamento: "150.000,00" })
-  assert.ok(pendencias(parcelado).some(m => m.includes("não somam")))
+  assert.ok(pendencias(parcelado).some(m => m.includes("quanto é antecipado e quanto é financiado")))
+  Object.assign(parcelado, { outros: "50.000,00" })
+  assert.deepEqual(pendencias(parcelado), []) // o banco vem da forma (BB)
+  // forma que não diz o banco: com financiamento, o banco é obrigatório
+  parcelado.forma = "OUTROS"
   assert.ok(pendencias(parcelado).some(m => m.includes("banco")))
-  Object.assign(parcelado, { outros: "50.000,00", banco: "BB" })
+  parcelado.banco = "BB"
   assert.deepEqual(pendencias(parcelado), [])
 
   // CEP que os Correios não acham é preenchido à mão e não bloqueia
@@ -213,4 +217,21 @@ test("lista personalizada vazia não conta como configuração", () => {
   assert.ok(pendencias(p).some(m => m.includes("nenhuma configuração")))
   p.itens = [{ codigo: "X", descricao: "TRANSDUTOR", nota: "", qtd: 0, bloco: "ADICIONAL" }]
   assert.ok(pendencias(p).some(m => m.includes("quantidade de cada item")))
+})
+
+test("pagamento 100% (DLL, banco próprio, crédito Samsung): só valor e forma bastam", () => {
+  const p = pedidoCompleto()
+  Object.assign(p, { pagamento: "outro", forma: "100% DLL", antecipado: "", sinal: "", financiamento: "", outros: "", banco: "", pagamentoConfirmado: true })
+  assert.ok(!pendencias(p).some(m => /Pagamento/.test(m)), pendencias(p).join("; "))
+  assert.deepEqual(parcelas(p), { antecipado: 0, sinal: 0, financiamento: centavos(p.valorGlobal), outros: 0, banco: "DLL" })
+  p.forma = "100% PLATAFORMA SANTANDER"
+  assert.equal(parcelas(p)?.banco, "PLATAFORMA SANTANDER")
+  // ANTECIPADO + DLL: precisa da divisão
+  p.forma = "ANTECIPADO + DLL"
+  assert.ok(pendencias(p).some(m => /quanto é antecipado e quanto é financiado/.test(m)))
+  Object.assign(p, { antecipado: "100.000,00", financiamento: "200.000,00" })
+  assert.ok(!pendencias(p).some(m => /Pagamento/.test(m)), pendencias(p).join("; ")) // banco vem da forma (DLL)
+  // OUTROS sem parcelas continua pedindo a soma
+  Object.assign(p, { forma: "OUTROS", antecipado: "", financiamento: "" })
+  assert.ok(pendencias(p).some(m => /não somam/.test(m)))
 })
