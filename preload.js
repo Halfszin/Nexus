@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('nexus', {
   agendaApagarChave: () => ipcRenderer.invoke('agenda:apagarChave'),
   agendaConsultar: f => ipcRenderer.invoke('agenda:consultar', f),
   confirmar: (msg, botao) => ipcRenderer.invoke('confirmar', msg, botao),
+  temaJanela: tema => ipcRenderer.invoke('janela:tema', tema),
   exportarExcel: d => ipcRenderer.invoke('exportar:excel', d),
   lerSenhas: () => ipcRenderer.invoke('senhas:ler'),
   gravarSenhas: d => ipcRenderer.invoke('senhas:gravar', d),

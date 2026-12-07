@@ -10,6 +10,7 @@ function aplicarTema() {
   document.documentElement.dataset.tema = temaEfetivo();
   document.querySelectorAll('input[name="tema"]').forEach(r => { r.checked = r.value === lerTema(); });
   enviarTemaAoTarget();
+  window.nexus?.temaJanela?.(temaEfetivo());   // botões da janela na cor do tema
 }
 // as telas do TARGET (quadro) seguem o tema do Nexus
 function enviarTemaAoTarget() {
@@ -96,9 +97,10 @@ function moduloDe(tela, alvo) {
 }
 function renderNav() {
   document.body.classList.toggle('inicio', !moduloAtual);
-  if (!moduloAtual) return;
+  if (!moduloAtual) { $('barraModulo').textContent = ''; return; }
   const m = MODULOS[moduloAtual];
   $('moduloNome').textContent = m.nome;
+  $('barraModulo').textContent = m.nome;
   $('moduloAtual').className = 'modulo-atual ' + m.cor;
   const icone = document.querySelector(`.modulo.${m.cor} .mod-icone`) || document.querySelector('.icone-btn[data-tela="geral"]');
   $('moduloIcone').innerHTML = icone ? icone.innerHTML : '';

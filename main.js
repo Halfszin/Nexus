@@ -176,6 +176,14 @@ function lerNovosEventos(silencioso = false) {
 }
 
 // ---------- janela e bandeja
+const ALTURA_BARRA = 36;
+const COR_BARRA = {
+  escuro: { color: '#161920', symbolColor: '#e7e9ee', height: ALTURA_BARRA },
+  claro: { color: '#ffffff', symbolColor: '#18202e', height: ALTURA_BARRA }
+};
+ipcMain.handle('janela:tema', (_, tema) => {
+  if (win && !win.isDestroyed()) win.setTitleBarOverlay(COR_BARRA[tema === 'claro' ? 'claro' : 'escuro']);
+});
 function criarJanela(oculto) {
   win = new BrowserWindow({
     width: 1180,
@@ -186,6 +194,9 @@ function criarJanela(oculto) {
     icon: ICONE,
     backgroundColor: '#0f1115',
     autoHideMenuBar: true,
+    // barra de título própria (ui/index.html): só os botões minimizar/maximizar/fechar do Windows ficam, na cor do tema
+    titleBarStyle: 'hidden',
+    titleBarOverlay: COR_BARRA.escuro,
     show: !oculto,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
