@@ -115,6 +115,14 @@
       "aba_destino": "30,06",
       "coluna_chave": "BO",
       "apagar_da_origem": true,
+      "criar_se_nao_achar": true,
+      "dados_de_regra": "Pedido novo",
+      "campos_extras": [
+        { "coluna": "STATUS", "descricao": "pago", "tipo": "texto", "valor": "PAGO" },
+        { "coluna": "MÊS", "descricao": "mês do e-mail de pagamento", "tipo": "texto", "auto": "mes" },
+        { "coluna": "QUARTER", "descricao": "trimestre do e-mail de pagamento", "tipo": "texto", "auto": "quarter" },
+        { "coluna": "PEDIDO", "descricao": "B3B se o e-mail envolve @bluehealth, senão SAMSUNG", "tipo": "texto", "valor": "SAMSUNG", "se_contem": { "bluehealth": "B3B" } }
+      ],
       "campos": [
         {
           "coluna": "BO",

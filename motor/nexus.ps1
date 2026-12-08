@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.20.0'
+$Versao = '0.21.0'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -216,14 +216,23 @@ $corpo
     try { return ($m.Value | ConvertFrom-Json) } catch { Write-Log "JSON inválido do Claude: $($m.Value)" 'ERRO'; return $null }
 }
 
+$MesesPt = 'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'
+
 function Invoke-Extracao($Info, $Regra) {
-    $campos = Get-Campos $Regra
+    # campos_extras (ex.: STATUS, MÊS, QUARTER, PEDIDO no pagamento) também são calculados aqui
+    $campos = @(Get-Campos $Regra) + @($Regra.campos_extras | Where-Object { $_ })
     $dados = [ordered]@{}   # na ordem dos campos da regra, para o painel mostrar igual
     $faltando = @()
     $texto = "Assunto: $($Info.Assunto)`r`n$($Info.Corpo)"
+    $envolvidos = "$($Info.Remetente) $($Info.Para) $($Info.CC) $($Info.Corpo)"   # para "se_contem" (ex.: @bluehealth)
+    $quando = if ($Info.Data) { [datetime]$Info.Data } else { Get-Date }
     foreach ($c in $campos) {
         $v = $null
-        if ($null -ne $c.valor -and "$($c.valor)" -ne '') { $v = [string]$c.valor }   # valor fixo (ex.: STATUS = "PEDIDO ENVIADO")
+        $se = if ($c.se_contem) { $c.se_contem.PSObject.Properties | Where-Object { Test-Contem $envolvidos $_.Name } | Select-Object -First 1 }
+        if ($se) { $v = [string]$se.Value }   # ex.: e-mail com @bluehealth -> PEDIDO = B3B
+        elseif ($c.auto -eq 'mes') { $v = $MesesPt[$quando.Month - 1] }   # mês do e-mail, por extenso
+        elseif ($c.auto -eq 'quarter') { $v = 'Q' + [math]::Ceiling($quando.Month / 3) }   # trimestre comum (jan-mar = Q1)
+        elseif ($null -ne $c.valor -and "$($c.valor)" -ne '') { $v = [string]$c.valor }   # valor fixo (ex.: STATUS = "PEDIDO ENVIADO")
         elseif ($c.anexo) { if ($Info.Item) { $v = Get-CelulaAnexo $Info.Item ([string]$c.anexo) } }   # célula da planilha anexada
         elseif ($c.regex) {
             $m = [regex]::Match($texto, [string]$c.regex, 'IgnoreCase, Multiline')
@@ -542,7 +551,11 @@ function Move-LinhaPlanilha($Wb, $Regra, $Dados) {
     $colD = Get-Coluna $cabD $Regra.coluna_chave $Regra.aba_destino
     $chave = $Dados[[string]$Regra.coluna_chave]
     $linhas = Find-Linhas $origem $colO $chave
-    if ($linhas.Count -eq 0) { return (New-Resultado $false "'$chave' não encontrado na aba $($Regra.aba_origem).") }
+    if ($linhas.Count -eq 0) {
+        $r0 = New-Resultado $false "'$chave' não encontrado na aba $($Regra.aba_origem)."
+        $r0 | Add-Member NoteProperty NaoAchou $true
+        return $r0
+    }
     if ($linhas.Count -gt 1) { return (New-Resultado $false "'$chave' aparece $($linhas.Count) vezes na aba $($Regra.aba_origem) (linhas $($linhas -join ', ')). Não movi para evitar erro.") }
     foreach ($c in @($Regra.campos_extras)) { if ($c) { [void](Get-Coluna $cabD $c.coluna $Regra.aba_destino) } }
 
@@ -562,6 +575,53 @@ function Move-LinhaPlanilha($Wb, $Regra, $Dados) {
     }
     if ($Regra.apagar_da_origem) { [void]$origem.Rows.Item($ro).EntireRow.Delete() }
     New-Resultado $true "'$chave' movido de $($Regra.aba_origem) (linha $ro) para $($Regra.aba_destino) (linha $rd)."
+}
+
+function New-LinhaDestino($Wb, $Regra, $Dados, $Tipos, [string]$Origem) {
+    $ws = Get-Aba $Wb $Regra.aba_destino
+    $cab = Get-Cabecalho $ws
+    $col = Get-Coluna $cab $Regra.coluna_chave $Regra.aba_destino
+    $chave = $Dados[[string]$Regra.coluna_chave]
+    $ja = Find-Linhas $ws $col $chave
+    if ($ja.Count -gt 0) { return (New-Resultado $false "'$chave' não estava em $($Regra.aba_origem), mas já está na aba $($Regra.aba_destino) (linha $($ja -join ', ')). Nada foi criado.") }
+    $r = New-Linha $ws $col
+    $preenchidas = @{}
+    foreach ($k in @($Dados.Keys)) {
+        $ck = ConvertTo-Chave $k
+        if (-not $cab.ContainsKey($ck)) { continue }   # ex.: GARANTIA do pedido não existe na 30,06
+        Set-Celula $ws $r $cab[$ck] $Dados[$k] $Tipos[$ck]
+        if ($null -ne $Dados[$k] -and ([string]$Dados[$k]).Trim()) { $preenchidas[$ck] = $true }
+    }
+    $lin = [int]$Cfg.planilha.linha_cabecalho
+    $branco = @($cab.Keys | Where-Object { -not $preenchidas.ContainsKey($_) } | Sort-Object { $cab[$_] } | ForEach-Object { [string]$ws.Cells.Item($lin, $cab[$_]).Value2 })
+    $msg = "'$chave' não estava em $($Regra.aba_origem): criado direto na aba $($Regra.aba_destino) (linha $r) $Origem."
+    if ($branco.Count) { $msg += " Ficou em branco (preencha à mão): $($branco -join ', ')." }
+    New-Resultado $true $msg
+}
+
+# Dados do pedido para o pagamento sem linha em PEDIDOS: o e-mail da regra "dados_de_regra" (o PEDIDO NOVO enviado)
+# com o mesmo BO no assunto, lido com as mesmas regras do pedido novo (inclusive o VENDEDOR do anexo).
+function Get-DadosDoPedido($Regra, [string]$Chave) {
+    $rp = @($Cfg.regras | Where-Object { $_.nome -eq $Regra.dados_de_regra }) | Select-Object -First 1
+    if (-not $rp -or -not $Chave) { return $null }
+    if (-not $script:Pastas) { Connect-Outlook -SemEventos }
+    $achado = $null; $quando = [datetime]::MinValue; $dir = ''
+    foreach ($p in $script:Pastas) {
+        if ($rp.direcao -and $rp.direcao -ne 'qualquer' -and $rp.direcao -ne $p.Direcao) { continue }
+        try { $itens = $p.Items.Restrict("@SQL=""urn:schemas:httpmail:subject"" LIKE '%$($Chave -replace "'", "''")%'") } catch { continue }
+        foreach ($it in $itens) {
+            if ($it.Class -ne 43 -or -not (Test-Contem ([string]$it.Subject) $rp.assunto_contem)) { continue }
+            $d = if ($p.Direcao -eq 'enviado') { $it.SentOn } else { $it.ReceivedTime }
+            if ($d -gt $quando) { $achado = $it; $quando = $d; $dir = $p.Direcao }   # o mais recente
+        }
+    }
+    if (-not $achado) { Write-Log "Não achei no Outlook o e-mail '$(@($rp.assunto_contem) -join '/')' do $Chave." 'AVISO'; return $null }
+    $info = [pscustomobject]@{
+        Assunto = [string]$achado.Subject; Remetente = (Get-Remetente $achado); Para = [string]$achado.To; CC = [string]$achado.CC
+        Direcao = $dir; Data = $quando; Corpo = [string]$achado.Body; Item = $achado
+    }
+    Write-Log "Dados do $Chave pelo e-mail '$($info.Assunto)' de $($quando.ToString('dd/MM/yyyy'))."
+    [pscustomobject]@{ Dados = (Invoke-Extracao $info $rp); Regra = $rp; Origem = "com os dados do e-mail '$($rp.nome)' de $($quando.ToString('dd/MM/yyyy'))" }
 }
 
 function Set-StatusPlanilha($Wb, $Regra, $Dados) {
@@ -643,7 +703,7 @@ function Invoke-Email($Item, [string]$Direcao, [string]$Conta, [switch]$Forcar) 
         Write-Log "E-mail $Direcao '$assunto' (conta '$Conta') -> regra '$($regra.nome)'" 'INFO' 'email' $base
         $data = if ($Direcao -eq 'enviado') { $Item.SentOn } else { $Item.ReceivedTime }
         $info = [pscustomobject]@{
-            Assunto = $assunto; Remetente = $remetente; Para = [string]$Item.To; Direcao = $Direcao
+            Assunto = $assunto; Remetente = $remetente; Para = [string]$Item.To; CC = [string]$Item.CC; Direcao = $Direcao
             Data = $data; Corpo = [string]$Item.Body; Item = $Item
         }
         $dados = Invoke-Extracao $info $regra
@@ -656,7 +716,22 @@ function Invoke-Email($Item, [string]$Direcao, [string]$Conta, [switch]$Forcar) 
         else {
             switch ($regra.acao) {
                 'adicionar_linha' { $res = Invoke-Planilha ${function:Add-LinhaPlanilha} @($regra, $dados) }
-                'mover_linha' { $res = Invoke-Planilha ${function:Move-LinhaPlanilha} @($regra, $dados) }
+                'mover_linha' {
+                    $res = Invoke-Planilha ${function:Move-LinhaPlanilha} @($regra, $dados)
+                    if ($res.NaoAchou -and $regra.criar_se_nao_achar) {
+                        $pd = Get-DadosDoPedido $regra ([string]$chave)
+                        $tipos = @{}
+                        $origem = 'só com os dados do e-mail de pagamento (o e-mail do pedido novo não foi achado)'
+                        if ($pd) {
+                            $origem = $pd.Origem
+                            foreach ($c in @(Get-Campos $pd.Regra)) { $tipos[(ConvertTo-Chave $c.coluna)] = [string]$c.tipo }
+                            # o que o pagamento já tem (BO, STATUS = PAGO, MÊS, QUARTER, PEDIDO) vale; o resto vem do pedido
+                            foreach ($k in @($pd.Dados.Keys)) { if (-not $dados.Contains($k) -or [string]::IsNullOrWhiteSpace([string]$dados[$k])) { $dados[$k] = $pd.Dados[$k] } }
+                        }
+                        foreach ($c in @(Get-Campos $regra) + @($regra.campos_extras | Where-Object { $_ })) { if ($c.tipo) { $tipos[(ConvertTo-Chave $c.coluna)] = [string]$c.tipo } }
+                        $res = Invoke-Planilha ${function:New-LinhaDestino} @($regra, $dados, $tipos, $origem)
+                    }
+                }
                 'alterar_status' { $res = Invoke-Planilha ${function:Set-StatusPlanilha} @($regra, $dados) }
                 default { throw "Ação desconhecida no config: $($regra.acao)" }
             }

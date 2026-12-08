@@ -88,6 +88,8 @@ Cadastre a chave (`e2a_...`) em **Configurações → Agenda Samsung**. Ela fica
 
 ## Regras
 
+**Pagamento:** e-mail com "PAGAMENTO" no assunto move a linha do BO de PEDIDOS para a 30,06 como PAGO, com MÊS e QUARTER do e-mail e PEDIDO = B3B (e-mail com @bluehealth) ou SAMSUNG. Se o BO não está em PEDIDOS, o Nexus procura o e-mail PEDIDO NOVO desse BO no Outlook e cria a linha direto na 30,06 com os dados dele.
+
 Cada regra diz: quando o assunto/remetente contém X, extrair os campos e fazer uma ação na planilha.
 As colunas precisam ter **o mesmo texto do cabeçalho** (maiúsculas e acentos não importam).
 
