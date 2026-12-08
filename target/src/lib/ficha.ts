@@ -3,8 +3,10 @@
 // "Condição de pagamento definida"), então o e-mail enviado com ela continua sendo lido para a FATURAMENTO.
 import { PADRAO, brl, centavos, type Pedido } from "./rules.ts"
 
-export type LinhaFicha = { chave: string; rotulo: string; valor: string; negrito?: boolean }
-const CAMPOS: { chave: string; rotulo: string; negrito?: boolean }[] = [
+export type LinhaFicha = { chave: string; rotulo: string; valor: string; negrito?: boolean; fixo?: boolean }
+// "fixo": não muda por pedido nem é editado (o preço é sempre aprovado pelo Gianpaolo)
+export const APROVADOR = "GIANPAOLO"
+const CAMPOS: { chave: string; rotulo: string; negrito?: boolean; fixo?: boolean }[] = [
   { chave: "maquina", rotulo: "MÁQUINA" },
   { chave: "cliente", rotulo: "NOME DO CLIENTE" },
   { chave: "tipo", rotulo: "Tipo Venda" },
@@ -13,7 +15,7 @@ const CAMPOS: { chave: string; rotulo: string; negrito?: boolean }[] = [
   { chave: "brs", rotulo: "BRs" },
   { chave: "endereco", rotulo: "Confirmação do Endereço", negrito: true },
   { chave: "svc", rotulo: "SVC_Info" },
-  { chave: "aprovado", rotulo: "Preço Aprovado por" },
+  { chave: "aprovado", rotulo: "Preço Aprovado por", fixo: true },
   { chave: "inicio", rotulo: "Início da Negociação" },
 ]
 
@@ -38,14 +40,14 @@ export function fichaPadrao(p: Pedido): Record<string, string> {
     brs: "",
     endereco: endereco.toLocaleUpperCase("pt-BR"),
     svc: `USO ${PADRAO.uso.toLocaleUpperCase("pt-BR")}`,
-    aprovado: "",
+    aprovado: APROVADOR,
     inicio: "",
   }
 }
 
 /** Linhas da ficha: o que foi editado à mão vale; o resto vem do pedido. */
 export function linhasFicha(p: Pedido): LinhaFicha[] {
-  const base = { ...fichaPadrao(p), ...(p.ficha ?? {}) }
+  const base: Record<string, string> = { ...fichaPadrao(p), ...(p.ficha ?? {}), aprovado: APROVADOR }
   return CAMPOS.map(c => ({ ...c, valor: c.chave === "tipo" ? textoTipoVenda(base.tipo) : base[c.chave] ?? "" }))
 }
 

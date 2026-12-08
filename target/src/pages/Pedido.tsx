@@ -60,7 +60,7 @@ function Lista({ label, value, opcoes, onChange, vazio, campo }: { label: string
 }
 
 /** Ficha do pedido para o e-mail: editável aqui, copiada como tabela (cola assim no Outlook e no Excel). */
-function FichaPedido({ p, setP, aprovacao }: { p: Pedido; setP: React.Dispatch<React.SetStateAction<Pedido>>; aprovacao: boolean }) {
+function FichaPedido({ p, setP }: { p: Pedido; setP: React.Dispatch<React.SetStateAction<Pedido>> }) {
   const [copiado, setCopiado] = useState("")
   const linhas = linhasFicha(p)
   // editar a ficha não desfaz a confirmação do resumo (é só o texto do e-mail)
@@ -84,7 +84,7 @@ function FichaPedido({ p, setP, aprovacao }: { p: Pedido; setP: React.Dispatch<R
       <table className="ficha-tabela">
         <tbody>
           {linhas.map(l => (
-            <tr key={l.chave} className={l.chave === "aprovado" && aprovacao && !l.valor.trim() ? "falta" : undefined}>
+            <tr key={l.chave}>
               <th>{l.rotulo}</th>
               <td>
                 {l.chave === "tipo" ? (
@@ -93,9 +93,11 @@ function FichaPedido({ p, setP, aprovacao }: { p: Pedido; setP: React.Dispatch<R
                       <label key={t} className="check"><input type="radio" checked={(t === "Revenda") === /revenda/i.test(tipo)} onChange={() => mudar("tipo", t)} /> {t}</label>
                     ))}
                   </span>
+                ) : l.fixo ? (
+                  <span className="ficha-fixo" title="Fixo: não é editado">{l.valor}</span>
                 ) : (
                   <input value={l.valor} className={l.negrito ? "negrito" : undefined} aria-label={l.rotulo} onChange={e => mudar(l.chave, e.target.value)}
-                    placeholder={l.chave === "aprovado" && aprovacao ? "preço igual ou abaixo da promoção: quem aprovou?" : ""} />
+                    onBlur={() => { if (l.chave === "valor") { const c = centavos(l.valor.replace(/^R\$\s*/, "")); if (c) mudar("valor", brl(c)) } }} />
                 )}
               </td>
             </tr>
@@ -563,7 +565,7 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
               <dt>Arquivo</dt><dd className="pequeno">{base}</dd>
             </dl>
             {aprovacao && <p className="aviso-aprovacao">{aprovacao}</p>}
-            <FichaPedido p={p} setP={setP} aprovacao={!!aprovacao} />
+            <FichaPedido p={p} setP={setP} />
             {faltam.length > 0 ? null : pend.length > 0 ? (
               <div className="pend">
                 <b>{pend.length} pendência(s)</b>

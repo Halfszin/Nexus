@@ -1,7 +1,7 @@
 // TARGET dentro do Nexus: validar pedido, empréstimos, novo pedido (TANGO) e CEP.
 // Veio do electron/main.cjs do TARGET; a janela, a bandeja e a atualização são as do Nexus.
 // Os canais do IPC começam com "target:" para não misturar com os do Nexus.
-const { app, BrowserWindow, ipcMain, dialog, shell, clipboard } = require("electron")
+const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, ClipboardItem } = require("electron")
 const path = require("node:path")
 const fs = require("node:fs/promises")
 const fsSync = require("node:fs")
@@ -314,7 +314,8 @@ ipcMain.handle("target:avisar", async (e, mensagem) => {
   focar(e)
 })
 ipcMain.handle("target:abrir", (_e, p) => shell.openPath(p))
-ipcMain.handle("target:copiar", (_e, { html, texto }) => clipboard.write({ html, text: texto }))
+// Electron 45: a área de transferência recebe ClipboardItem (HTML + texto); o formato antigo ({ html, text }) foi recusado
+ipcMain.handle("target:copiar", (_e, { html, texto }) => clipboard.write([new ClipboardItem({ "text/html": html, "text/plain": texto })]))
 
 
 app.commandLine.appendSwitch("lang", "pt-BR") // datas dd/mm/aaaa e textos nativos em português

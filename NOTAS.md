@@ -1,5 +1,10 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.22.2
+- Pedidos → Ficha do pedido: **Copiar tabela** voltou a funcionar (cola no e-mail como tabela).
+- "Preço Aprovado por" fica fixo em GIANPAOLO e não pode ser alterado.
+- VALOR TOTAL da ficha é formatado em R$ ao sair do campo.
+
 ## Contexto
 - Usuário: Rafael, backoffice de vendas. Windows (Dell, usuário `rafae`), Outlook **clássico**, conta corporativa.
 - Planilha: `C:\Users\rafae\OneDrive\Documentos\TRABALHO\0 PLANILHAS IMPORTANTES\FATURAMENTO` (extensão presumida .xlsx; o motor tenta .xlsx/.xlsm/.xls). Às vezes aberta no Excel.

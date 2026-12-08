@@ -14,8 +14,9 @@ test("ficha do pedido sai do pedido e pode ser editada", () => {
   assert.equal(f.condicao, "100% DLL")
   assert.equal(f.endereco, "RUA DA PEDRINHA, 103 TORRE 2 APTO 304, GUANABARA, ANANINDEUA/PA 67110-280")
   assert.equal(f.svc, "USO HUMANO")
-  p.ficha = { aprovado: "GIANPAOLO" }
+  p.ficha = { aprovado: "OUTRA PESSOA", brs: "BR-1" } // "Preço Aprovado por" é fixo: a edição não vale
   const l = linhasFicha(p)
+  assert.equal(l.find(x => x.chave === "brs")!.valor, "BR-1")
   assert.deepEqual(l.map(x => x.rotulo), ["MÁQUINA", "NOME DO CLIENTE", "Tipo Venda", "VALOR TOTAL", "Condição de pagamento definida", "BRs", "Confirmação do Endereço", "SVC_Info", "Preço Aprovado por", "Início da Negociação"])
   assert.equal(l.find(x => x.chave === "aprovado")!.valor, "GIANPAOLO")
   assert.match(textoTipoVenda("Consumo"), /Revenda \( {4}\).*Consumo \( X \)/)
