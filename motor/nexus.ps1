@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.22.0'
+$Versao = '0.22.1'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -552,6 +552,13 @@ function Move-LinhaPlanilha($Wb, $Regra, $Dados) {
     $chave = $Dados[[string]$Regra.coluna_chave]
     $linhas = Find-Linhas $origem $colO $chave
     if ($linhas.Count -eq 0) {
+        $ja = Find-Linhas $destino $colD $chave
+        if ($ja.Count -gt 0) {
+            $st = if ($cabD.ContainsKey('status')) { [string]$destino.Cells.Item($ja[0], $cabD['status']).Value2 } else { '' }
+            $r1 = New-Resultado $false "'$chave' já está na aba $($Regra.aba_destino) (linha $($ja -join ', ')$(if ($st) { ", STATUS: $st" })): o pagamento já tinha sido registrado (se for outra parcela de um pagamento parcial, não há o que mudar)."
+            $r1 | Add-Member NoteProperty JaFeito $true
+            return $r1
+        }
         $r0 = New-Resultado $false "'$chave' não encontrado na aba $($Regra.aba_origem)."
         $r0 | Add-Member NoteProperty NaoAchou $true
         return $r0
@@ -738,9 +745,10 @@ function Invoke-Email($Item, [string]$Direcao, [string]$Conta, [switch]$Forcar) 
         }
 
         if ($ModoTeste -and $res.Alterou) { $res.Msg = "[TESTE] $($res.Msg) Feito na cópia de teste (células em amarelo); a planilha real não mudou." }
-        $nivel = if ($res.Alterou) { 'OK' } else { 'AVISO' }
-        Write-Log $res.Msg $nivel 'resultado' ($base + @{ alterou = [bool]$res.Alterou; chave = [string]$chave; dados = $dados })
-        Show-Aviso "Nexus - $($regra.nome)" $res.Msg $(if ($res.Alterou) { 'Info' } else { 'Warning' })
+        $jaFeito = [bool]$res.JaFeito   # já estava certo na planilha: não é aviso
+        $nivel = if ($res.Alterou) { 'OK' } elseif ($jaFeito) { 'INFO' } else { 'AVISO' }
+        Write-Log $res.Msg $nivel 'resultado' ($base + @{ alterou = [bool]$res.Alterou; jaFeito = $jaFeito; chave = [string]$chave; dados = $dados })
+        Show-Aviso "Nexus - $($regra.nome)" $res.Msg $(if ($res.Alterou -or $jaFeito) { 'Info' } else { 'Warning' })
         if (-not $Forcar) { Set-Processado $id }
     }
     catch {

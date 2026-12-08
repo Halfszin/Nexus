@@ -160,7 +160,7 @@ function agruparEmails() {
     if (!e.ref || !['email', 'resultado', 'erro'].includes(e.tipo)) continue;
     const g = mapa.get(e.ref) || { ref: e.ref, t: e.t };
     for (const k of ['assunto', 'conta', 'direcao', 'regra', 'acao', 'modo']) if (e[k]) g[k] = e[k];
-    if (e.tipo === 'resultado') Object.assign(g, { resultado: e.msg, alterou: !!e.alterou, dados: e.dados, estado: e.alterou ? 'ok' : 'aviso' });
+    if (e.tipo === 'resultado') Object.assign(g, { resultado: e.msg, alterou: !!e.alterou, dados: e.dados, estado: e.alterou ? 'ok' : e.jaFeito ? 'certo' : 'aviso' });
     if (e.tipo === 'erro') Object.assign(g, { resultado: e.msg, estado: 'erro' });
     mapa.set(e.ref, g);
   }
@@ -169,6 +169,7 @@ function agruparEmails() {
 
 const ESTADOS = {
   ok: { icone: '✓', titulo: 'Feito' },
+  certo: { icone: '✓', titulo: 'Já estava certo' },
   aviso: { icone: '!', titulo: 'Não alterou' },
   erro: { icone: '✕', titulo: 'Erro' },
   andamento: { icone: '…', titulo: 'Processando' }

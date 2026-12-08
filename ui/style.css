@@ -298,6 +298,8 @@ dialog::backdrop { background: var(--fundo-modal); }
 .email-resultado { display: flex; gap: 10px; align-items: baseline; padding-top: 6px; border-top: 1px solid var(--borda); }
 .email-resultado .icone { font-weight: 700; width: 14px; text-align: center; }
 .email.ok .email-resultado .icone, .email.ok .email-resultado strong { color: var(--ok); }
+.email.certo { border-left-color: var(--ok); opacity: .85; }
+.email.certo .email-resultado .icone, .email.certo .email-resultado strong { color: var(--ok); }
 .email.aviso .email-resultado .icone, .email.aviso .email-resultado strong { color: var(--aviso); }
 .email.erro .email-resultado .icone, .email.erro .email-resultado strong { color: var(--erro); }
 .etiqueta.teste { background: rgba(241, 180, 76, 0.18); color: var(--aviso); font-weight: 600; }
