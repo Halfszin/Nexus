@@ -30,6 +30,7 @@ type Api = {
   abrirRascunho(): Promise<Pedido | null>
   gerar(job: { base: string; celulas: Record<string, string | number>; total: number; controles: Record<string, string>; caixas?: Record<string, string>; versao: string; secoes?: Record<string, { qtd: number; descricao: string }[]> | null }): Promise<Gerado>
   abrir(caminho: string): Promise<string>
+  copiar(c: { html: string; texto: string }): Promise<void>
   confirmar(mensagem: string, botao?: string): Promise<boolean>
   avisar(mensagem: string): Promise<void>
   propostaConfig(): Promise<ConfProposta>

@@ -56,6 +56,7 @@ contextBridge.exposeInMainWorld('target', {
   abrirRascunho: call('rascunho:abrir'),
   gerar: call('gerar'),
   abrir: call('abrir'),
+  copiar: call('copiar'),
   confirmar: call('confirmar'),
   avisar: call('avisar'),
   propostaConfig: call('proposta:config'),

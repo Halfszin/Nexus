@@ -5,6 +5,7 @@ import {
   sufixoConfig, sugerirLocal, validarDoc, type Endereco, type Pedido,
 } from "../lib/rules"
 import { NavSecoes } from "../components/ui/base"
+import { fichaHtml, fichaTexto, linhasFicha } from "../lib/ficha"
 import { IconAlerta, IconCheck, IconOk, IconPlus, IconSetaDireita, IconSetaEsquerda, IconX } from "../components/ui/icons"
 import { CATALOGO, CONTROLES, LISTAS, caixasDoPedido, secaoDoItem, secoesDoPedido, MODELOS, blocoDe, celulas, itensDisponiveis, itensDoPedido, itensPadrao, pendenciasTango, precisaAprovacao, referenciaPromo, temKit } from "../lib/tango"
 
@@ -55,6 +56,54 @@ function Lista({ label, value, opcoes, onChange, vazio, campo }: { label: string
         {opcoes.map(o => <option key={o}>{o}</option>)}
       </select>
     </Rotulo>
+  )
+}
+
+/** Ficha do pedido para o e-mail: editável aqui, copiada como tabela (cola assim no Outlook e no Excel). */
+function FichaPedido({ p, setP, aprovacao }: { p: Pedido; setP: React.Dispatch<React.SetStateAction<Pedido>>; aprovacao: boolean }) {
+  const [copiado, setCopiado] = useState("")
+  const linhas = linhasFicha(p)
+  // editar a ficha não desfaz a confirmação do resumo (é só o texto do e-mail)
+  const mudar = (chave: string, v: string) => setP(d => ({ ...d, ficha: { ...(d.ficha ?? {}), [chave]: v } }))
+  const copiar = async () => {
+    try {
+      await api.copiar({ html: fichaHtml(linhas), texto: fichaTexto(linhas) })
+      setCopiado("Tabela copiada: cole no e-mail (Ctrl+V).")
+    } catch (e) {
+      setCopiado(`Não foi possível copiar: ${(e as Error).message}`)
+    }
+  }
+  const tipo = p.ficha?.tipo ?? PADRAO.intencao
+  return (
+    <div className="ficha">
+      <div className="ficha-topo">
+        <div><b>Ficha do pedido para o e-mail</b><span className="mudo pequeno">Editável. "Copiar tabela" leva a tabela pronta para colar no e-mail do pedido formalizado.</span></div>
+        {p.ficha && <button type="button" className="fantasma" onClick={() => setP(d => ({ ...d, ficha: undefined }))}>Refazer pelo pedido</button>}
+        <button type="button" className="primario" onClick={copiar}>Copiar tabela</button>
+      </div>
+      <table className="ficha-tabela">
+        <tbody>
+          {linhas.map(l => (
+            <tr key={l.chave} className={l.chave === "aprovado" && aprovacao && !l.valor.trim() ? "falta" : undefined}>
+              <th>{l.rotulo}</th>
+              <td>
+                {l.chave === "tipo" ? (
+                  <span className="ficha-tipo">
+                    {["Revenda", "Consumo"].map(t => (
+                      <label key={t} className="check"><input type="radio" checked={(t === "Revenda") === /revenda/i.test(tipo)} onChange={() => mudar("tipo", t)} /> {t}</label>
+                    ))}
+                  </span>
+                ) : (
+                  <input value={l.valor} className={l.negrito ? "negrito" : undefined} aria-label={l.rotulo} onChange={e => mudar(l.chave, e.target.value)}
+                    placeholder={l.chave === "aprovado" && aprovacao ? "preço igual ou abaixo da promoção: quem aprovou?" : ""} />
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {copiado && <p className="pequeno ok-txt" role="status">{copiado}</p>}
+    </div>
   )
 }
 
@@ -514,6 +563,7 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
               <dt>Arquivo</dt><dd className="pequeno">{base}</dd>
             </dl>
             {aprovacao && <p className="aviso-aprovacao">{aprovacao}</p>}
+            <FichaPedido p={p} setP={setP} aprovacao={!!aprovacao} />
             {faltam.length > 0 ? null : pend.length > 0 ? (
               <div className="pend">
                 <b>{pend.length} pendência(s)</b>

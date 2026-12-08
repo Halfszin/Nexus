@@ -87,6 +87,7 @@ export type Pedido = {
   pagamentoConfirmado: boolean
   observacoes: string
   garantia: string // uma opção da caixa de garantia do template (C358)
+  ficha?: Record<string, string> // ficha do pedido para o e-mail (campos editados à mão; o resto vem do pedido)
   resumoConfirmado: boolean
 }
 
