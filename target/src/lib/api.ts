@@ -41,9 +41,6 @@ type Api = {
   propostaCNPJ(cnpj: string): Promise<{ razao?: string; fantasia?: string; cidade?: string; uf?: string; erro?: string }>
   propostaGerar(job: { modelo: string; cfg: Record<string, unknown>; nome: string }): Promise<{ ok: boolean; erro?: string; docx?: string; pdf?: string | null; avisos?: string[]; pasta?: string }>
   exportarExcel(d: { nome: string; aba: string; colunas: string[]; linhas: (string | number | undefined)[][] }): Promise<{ caminho?: string; cancelado?: boolean; erro?: string }>
-  versao(): Promise<string>
-  atualizarAgora(): Promise<void>
-  aoAtualizar(cb: (info: { versao: string }) => void): void
 }
 
 // Dentro do Nexus estas telas rodam num quadro (iframe) e o Electron nem sempre roda o preload nele: a ponte

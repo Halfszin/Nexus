@@ -19,7 +19,6 @@
     "@vitejs/plugin-react": "4.4.1",
     "electron": "^45.5.0",
     "electron-builder": "^26.0.0",
-    "motion": "12.43.0",
     "pdfjs-dist": "4.10.38",
     "react": "19.1.0",
     "react-dom": "19.1.0",

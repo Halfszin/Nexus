@@ -1,24 +1,18 @@
 import { useEffect, useState } from "react"
-import { FloatingDock } from "./components/ui/floating-dock"
-import FloatingDockDemo from "./components/floating-dock-demo"
-import logo from "./assets/logo.svg"
-import { IconCalendarTime, IconFileCheck, IconFileInvoice, IconHome, IconSettings } from "./components/ui/icons"
 import { api, type Ajustes } from "./lib/api"
 import type { Catalogo, ListaLP } from "./lib/planilhas"
 import { AVISO_DIAS, PRAZO_MAX, avisoDoDia, hojeSP, situacaoDe, usarVendedores, type Emprestimo } from "./lib/rules"
 import { CATALOGO, LP, usarPlanilhas } from "./lib/tango"
-import Painel from "./pages/Painel"
 import PedidoPage from "./pages/Pedido"
 import Emprestimos from "./pages/Emprestimos"
 import Validador from "./pages/Validador"
 import Configuracoes from "./pages/Configuracoes"
 import Propostas from "./pages/Propostas"
 
-const PAGINAS = ["painel", "validar", "emprestimos", "pedido", "configuracoes", "propostas"] as const
+const PAGINAS = ["validar", "emprestimos", "pedido", "configuracoes", "propostas"] as const
 type Pagina = (typeof PAGINAS)[number]
 const TITULOS: Record<Pagina, { nome: string; descricao: string; grupo?: string }> = {
   validar: { nome: "Validar pedido", descricao: "Confira o pedido pelas regras do manual, do template de pedido e da lista de preços", grupo: "Pedidos" },
-  painel: { nome: "Empréstimos", descricao: "Empréstimos que precisam de ação e a situação dos equipamentos emprestados", grupo: "Painel" },
   emprestimos: { nome: "Empréstimos", grupo: "Controle de equipamentos", descricao: `Prazo de até ${PRAZO_MAX} dias contado da emissão da nota · aviso ${AVISO_DIAS} dias antes de vencer` },
   pedido: { nome: "Novo pedido de venda", descricao: "Preenchimento do template de pedido (em desenvolvimento)" },
   propostas: { nome: "Nova proposta", grupo: "Propostas", descricao: "Proposta comercial em Word e PDF a partir do pedido do vendedor e do modelo do equipamento" },
@@ -27,9 +21,9 @@ const TITULOS: Record<Pagina, { nome: string; descricao: string; grupo?: string 
 // "#/configuracoes/emprestimos": a parte depois da barra escolhe as seções (no Nexus, as de cada módulo)
 const SECOES: Record<string, string[]> = { emprestimos: ["pasta"], pedidos: ["planilhas", "vendedores", "modulos"] }
 const secoesDaHash = () => SECOES[location.hash.replace(/^#\/?/, "").split("/")[1] ?? ""]
-const daHash = (): Pagina | "floating-dock" => {
+const daHash = (): Pagina => {
   const h = location.hash.replace(/^#\/?/, "").split("/")[0]
-  return h === "floating-dock" ? h : (PAGINAS as readonly string[]).includes(h) ? (h as Pagina) : "painel"
+  return (PAGINAS as readonly string[]).includes(h) ? (h as Pagina) : "emprestimos"
 }
 
 // dentro do Nexus (target/index.html?embutido): o menu é o do Nexus, e a atualização também
@@ -41,15 +35,6 @@ export default function App() {
   const [emprestimos, setEmprestimos] = useState<Emprestimo[] | null>(null)
   const [erro, setErro] = useState("")
   const [ajustes, setAjustes] = useState<Ajustes>({})
-  const [foco, setFoco] = useState<string | null>(null) // empréstimo aberto a partir do Painel
-  const [novaVersao, setNovaVersao] = useState("") // atualização já baixada, instala ao fechar ou em "Reiniciar agora"
-  useEffect(() => {
-    try {
-      Promise.resolve(api.aoAtualizar(i => setNovaVersao(i.versao))).catch(() => {})
-    } catch {
-      /* fora do app instalado: sem atualização automática */
-    }
-  }, [])
 
   useEffect(() => {
     const f = () => (setPagina(daHash()), setHash(location.hash)) // a hash inteira: troca as seções de Configurações
@@ -143,24 +128,13 @@ export default function App() {
   const salvarAjustes = async (patch: Partial<Ajustes>) => setAjustes(await api.salvarAjustes(patch))
 
   // criação de pedidos fica desligada até ser ativada em Configurações
-  // no Nexus o Painel foi juntado aos Empréstimos (indicadores no topo da mesma tela)
-  const atual = EMBUTIDO && pagina === "painel" ? "emprestimos" : (pagina === "pedido" && !ajustes.criarPedidos) || pagina === "floating-dock" ? "painel" : pagina
-
-  const ir = (p: Pagina) => () => (location.hash = `/${p}`)
-  const emAberto = (emprestimos ?? []).filter(e => !e.devolvido).length // badge do menu: empréstimos não devolvidos
-  const itens = [
-    { title: "Painel", icon: <IconHome />, onClick: ir("painel"), active: atual === "painel" },
-    { title: "Empréstimos", icon: <IconCalendarTime />, onClick: ir("emprestimos"), active: atual === "emprestimos", badge: emAberto || undefined },
-    { title: "Validar pedido", icon: <IconFileCheck />, onClick: ir("validar"), active: atual === "validar" },
-    ...(ajustes.criarPedidos ? [{ title: "Novo pedido", icon: <IconFileInvoice />, onClick: ir("pedido"), active: atual === "pedido" }] : []),
-    { title: "Configurações", icon: <IconSettings />, onClick: ir("configuracoes"), active: atual === "configuracoes" },
-  ]
+  const atual = pagina === "pedido" && !ajustes.criarPedidos ? "emprestimos" : pagina
+  const emAberto = (emprestimos ?? []).filter(e => !e.devolvido).length // selo do menu do Nexus: empréstimos não devolvidos
 
   // conta ao menu do Nexus a página aberta, se "Novo pedido" está ligado e quantos empréstimos estão fora
   useEffect(() => {
     if (EMBUTIDO) parent.postMessage({ tipo: "target", pagina: atual, criarPedidos: !!ajustes.criarPedidos, emAberto }, "*")
   }, [atual, ajustes.criarPedidos, emAberto])
-  if (pagina === "floating-dock") return <FloatingDockDemo />
 
   const secoes = secoesDaHash()
   const titulo = atual === "propostas" && hash.includes("/config")
@@ -171,15 +145,6 @@ export default function App() {
   const versao = (v: string) => v.match(/\d+\.\d+/)?.[0] ?? v
   return (
     <div className={EMBUTIDO ? "app embutido" : "app"}>
-      {/* barra lateral: marca no topo e o menu (Floating Dock) no meio, de ponta a ponta da altura */}
-      {!EMBUTIDO && <aside className="lateral">
-        <div className="lateral-marca" title="TARGET · Pedidos e empréstimos">
-          <img src={logo} alt="" />
-          <strong>TARGET</strong>
-        </div>
-        <FloatingDock items={itens} theme={tema === "escuro" ? "dark" : "light"} vertical label="Menu do TARGET" desktopClassName="dock-lateral" mobileClassName="dock-fixa-mobile" />
-        <span className="lateral-rodape" title={`${CATALOGO.versao} · LP ${LP.versao}`}>v{versao(CATALOGO.versao)}</span>
-      </aside>}
       <div className="principal">
       <header className="topo">
         <div className="topo-pagina">
@@ -194,19 +159,11 @@ export default function App() {
         </div>
       </header>
       {erro && <p className="aviso erro" role="alert">{erro}</p>}
-      {novaVersao && !EMBUTIDO && (
-        <div className="atualizacao" role="status">
-          <span>Versão {novaVersao} do TARGET pronta. Ela é instalada ao fechar o app.</span>
-          <button type="button" className="primario" onClick={() => api.atualizarAgora()}>Reiniciar agora</button>
-          <button type="button" className="fantasma" onClick={() => setNovaVersao("")}>Depois</button>
-        </div>
-      )}
       <span className="dica-rolar" aria-hidden="true">Role para ver mais ↓</span>
       <main className="conteudo">
         {/* fica montado (só escondido) para não perder os arquivos anexados ao trocar de página */}
         <div hidden={atual !== "validar"}><Validador /></div>
-        {atual === "painel" && <Painel emprestimos={emprestimos ?? []} carregando={!emprestimos} salvar={salvarEmprestimos} abrir={id => (setFoco(id), (location.hash = "/emprestimos"))} />}
-        {atual === "emprestimos" && <Emprestimos lista={emprestimos ?? []} carregando={!emprestimos} salvar={salvarEmprestimos} foco={foco} limparFoco={() => setFoco(null)} />}
+        {atual === "emprestimos" && <Emprestimos lista={emprestimos ?? []} carregando={!emprestimos} salvar={salvarEmprestimos} />}
         {atual === "pedido" && <PedidoPage preencher={!!ajustes.preencherTexto} />}
         {atual === "propostas" && <Propostas config={hash.includes("/config")} />}
         {atual === "configuracoes" && <Configuracoes key={hash} ajustes={ajustes} salvar={salvarAjustes} secoes={secoes} />}

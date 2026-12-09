@@ -82,7 +82,7 @@ const MODULOS = {
   senhas: { nome: 'Senhas', cor: 'senhas', itens: [{ tela: 'senhas', nome: 'Máquinas', selo: () => alertaSenhas, alerta: true }, { tela: 'senhas-config', nome: 'Configurações' }] },
   geral: { nome: 'Nexus', cor: 'geral', itens: [{ tela: 'geral', nome: 'Configurações gerais' }] }
 };
-const estadoTarget = { emAberto: 0, criarPedidos: false, pagina: 'painel' };
+const estadoTarget = { emAberto: 0, criarPedidos: false, pagina: 'emprestimos' };
 let alertaSenhas = 0;
 let moduloAtual = null, itemAtual = null;
 

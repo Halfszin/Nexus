@@ -331,16 +331,74 @@ function Get-CelulaAnexo($Item, [string]$Ref) {
     }
 }
 
+# Lista de objetos abertos do Windows (ROT): cada planilha aberta em QUALQUER Excel (inclusive um segundo Excel
+# ou um invisível) se registra ali. GetActiveObject só enxerga o primeiro Excel.
+if (-not ('NexusRot' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+public static class NexusRot {
+    [DllImport("ole32.dll")] static extern int GetRunningObjectTable(int r, out IRunningObjectTable rot);
+    [DllImport("ole32.dll")] static extern int CreateBindCtx(int r, out IBindCtx ctx);
+    public static object Achar(string caminho, string nome) {
+        IRunningObjectTable rot; IBindCtx ctx; IEnumMoniker lista;
+        if (GetRunningObjectTable(0, out rot) != 0 || CreateBindCtx(0, out ctx) != 0) return null;
+        rot.EnumRunning(out lista);
+        IMoniker[] m = new IMoniker[1];
+        while (lista.Next(1, m, IntPtr.Zero) == 0) {
+            string n;
+            try { m[0].GetDisplayName(ctx, null, out n); } catch { continue; }
+            if (n == null) continue;
+            string d = Uri.UnescapeDataString(n);   // OneDrive: https://.../FATURAMENTO%20X.xlsx
+            if (string.Equals(d, caminho, StringComparison.OrdinalIgnoreCase)
+                || d.EndsWith("/" + nome, StringComparison.OrdinalIgnoreCase) || d.EndsWith("\\" + nome, StringComparison.OrdinalIgnoreCase)) {
+                object o;
+                if (rot.GetObject(m[0], out o) == 0) return o;
+            }
+        }
+        return null;
+    }
+}
+'@
+}
+
 function Find-PastaAberta([string]$Caminho) {
     # Acha a planilha entre as abertas no Excel. Na pasta do OneDrive o Excel registra o arquivo pelo
     # endereço https da nuvem, não pelo caminho C:\..., por isso compara também pelo nome do arquivo.
     # shortcut: dois arquivos com o mesmo nome em pastas diferentes abertos ao mesmo tempo confundem; comparar a pasta se isso acontecer
-    try { $xl = [Runtime.InteropServices.Marshal]::GetActiveObject('Excel.Application') } catch { return $null }
     $nome = [IO.Path]::GetFileName($Caminho)
-    foreach ($wb in $xl.Workbooks) {
-        if ($wb.FullName -ieq $Caminho -or $wb.Name -ieq $nome) { return $wb }
-    }
+    try {
+        $xl = [Runtime.InteropServices.Marshal]::GetActiveObject('Excel.Application')
+        foreach ($wb in $xl.Workbooks) {
+            if ($wb.FullName -ieq $Caminho -or $wb.Name -ieq $nome) { return $wb }
+        }
+    } catch {}
+    # não está no primeiro Excel: procura em todos (segundo Excel aberto, Excel invisível que ficou para trás)
+    try { $wb = [NexusRot]::Achar($Caminho, $nome); if ($wb -and $wb.Name -ieq $nome) { return $wb } } catch {}
     $null
+}
+
+function Get-DonoPlanilha([string]$Caminho) {
+    # Quem abriu: o Excel cria um arquivo "~$..." ao lado da planilha com o nome do usuário (1º byte = tamanho do nome).
+    # nome longo: "~$" troca as 2 primeiras letras (FATURAMENTO.xlsx -> ~$TURAMENTO.xlsx); nome curto: "~$" na frente
+    $dir = [IO.Path]::GetDirectoryName($Caminho); $nome = [IO.Path]::GetFileName($Caminho)
+    foreach ($arq in @(('~$' + $nome.Substring([Math]::Min(2, $nome.Length))), ('~$' + $nome))) {
+        try {
+            $b = [IO.File]::ReadAllBytes((Join-Path $dir $arq))
+            if ($b.Length -gt 1 -and $b[0] -gt 0 -and $b[0] -lt $b.Length) { return [Text.Encoding]::Default.GetString($b, 1, $b[0]).Trim() }
+        } catch {}
+    }
+    ''
+}
+
+function Stop-ExcelInvisivel {
+    # Excel sem nenhuma janela segurando a planilha: ficou para trás de um travamento (do Nexus ou de outro programa).
+    # Excel com janela nunca é fechado à força (poderia ter trabalho sem salvar).
+    foreach ($p in @(Get-Process EXCEL -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -eq 0 })) {
+        Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+        Write-Log "Fechei um Excel invisível (sem janela) que segurava a planilha (processo $($p.Id))." 'AVISO'
+    }
 }
 
 function Get-CaminhoPlanilha {
@@ -406,6 +464,7 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
             $msg = $_.Exception.Message
             if ($msg -eq $MsgBloqueada -and $tentativa -lt 12) {
                 if ($tentativa -eq 1) { Stop-ExcelNexus }   # um Excel invisível do próprio Nexus pode estar segurando o arquivo
+                if ($tentativa -eq 2) { Stop-ExcelInvisivel }   # nem achado em nenhum Excel: um Excel travado sem janela
                 # bloqueio do OneDrive costuma durar poucos segundos
                 Write-Log "Planilha em uso por outro programa (tentativa $tentativa de 12). Aguardando 10 s..." 'AVISO'
                 Start-Sleep -Seconds 10
@@ -417,7 +476,11 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
                 Start-Sleep -Seconds 10
                 continue
             }
-            if ($msg -eq $MsgBloqueada) { throw "$MsgBloqueada. Esperei 2 minutos. Feche os EXCEL.EXE no Gerenciador de Tarefas (aba Detalhes) ou pause o OneDrive e use 'Testar e-mail selecionado'." }
+            if ($msg -eq $MsgBloqueada) {
+                $quem = Get-DonoPlanilha $caminho
+                if ($quem) { throw "A planilha está aberta por '$quem' (em outro computador ou num Excel que o Nexus não alcança). Esperei 2 minutos. Peça para fechar a planilha e use 'Testar e-mail selecionado'." }
+                throw "$MsgBloqueada. Esperei 2 minutos. Pause o OneDrive e use 'Testar e-mail selecionado'."
+            }
             throw
         }
         finally {

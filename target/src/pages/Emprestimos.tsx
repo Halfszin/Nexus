@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { api, textoDoArquivo } from "../lib/api"
 import { lerNF } from "../lib/nf"
 import { LP, MODELOS } from "../lib/tango"
@@ -19,24 +19,18 @@ const POR_PAGINA = 20
 type Visao = "cartoes" | "lista"
 const lerVisao = (): Visao => { try { return localStorage.getItem("visaoEmprestimos") === "lista" ? "lista" : "cartoes" } catch { return "cartoes" } }
 
-type Props = { lista: Emprestimo[]; carregando: boolean; salvar: (l: Emprestimo[]) => Promise<void> | void; foco: string | null; limparFoco: () => void }
+type Props = { lista: Emprestimo[]; carregando: boolean; salvar: (l: Emprestimo[]) => Promise<void> | void }
 
-export default function Emprestimos({ lista, carregando, salvar, foco, limparFoco }: Props) {
+export default function Emprestimos({ lista, carregando, salvar }: Props) {
   const [busca, setBusca] = useState("")
   const [filtro, setFiltro] = useState<Filtro>("abertos")
   const [ordem, setOrdem] = useState<{ col: Coluna; desc: boolean }>({ col: "vencimento", desc: false })
   const [pagina, setPagina] = useState(0)
-  const [detalhe, setDetalhe] = useState<string | null>(foco)
+  const [detalhe, setDetalhe] = useState<string | null>(null)
   const [form, setForm] = useState<{ editando: Emprestimo | null } | null>(null)
   const [aviso, setAviso] = useState<Msg>({ texto: "" })
   const [visao, setVisao] = useState<Visao>(lerVisao) // cartões é o padrão; a escolha fica lembrada
   const trocarVisao = (v: Visao) => { setVisao(v); try { localStorage.setItem("visaoEmprestimos", v) } catch { /* só não lembra */ } }
-
-  useEffect(() => {
-    if (!foco) return
-    setDetalhe(foco)
-    limparFoco()
-  }, [foco]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const hoje = hojeSP()
   const todos = useMemo(() => lista.map(e => ({ e, s: situacaoDe(e, hoje) })), [lista, hoje])

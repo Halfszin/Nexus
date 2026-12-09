@@ -272,8 +272,6 @@ dialog::backdrop { background: var(--fundo-modal); }
 .filtros-agenda input[type="date"] { color-scheme: var(--esquema); }
 
 /* menu por área */
-.grupo { margin: 16px 12px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--suave); opacity: 0.75; }
-.grupo:first-child { margin-top: 0; }
 
 /* faixa com botão */
 .faixa-acao { display: flex; gap: 16px; align-items: center; justify-content: space-between; }

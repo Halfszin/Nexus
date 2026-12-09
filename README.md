@@ -49,12 +49,13 @@ Na primeira execução o Nexus copia o `config.json` padrão para lá. Depois, e
 
 O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem assinatura digital: clique em **Mais informações > Executar assim mesmo**.
 
-- O painel inicia o motor sozinho. Fechar a janela só esconde na bandeja (perto do relógio); para sair, clique com o botão direito no ícone > Sair.
+- O motor do Outlook não liga sozinho na primeira vez: ligue em **Outlook → Iniciar**. Fechar a janela só esconde na bandeja (perto do relógio); para sair, clique com o botão direito no ícone > Sair.
 - **Modo teste** (padrão): o Nexus faz tudo de verdade, mas numa cópia da planilha (`FATURAMENTO - TESTE NEXUS`, na mesma pasta). Cada célula preenchida fica amarela, com um comentário dizendo de qual e-mail veio. A FATURAMENTO real não muda. Para recomeçar o teste, apague a cópia.
 - Em **E-mails tratados**, cada e-mail com regra aparece com o que foi lido dele e o que foi feito (ou por que não). Os e-mails sem regra ficam numa lista à parte.
   Selecione um e-mail no Outlook e clique em **Testar e-mail selecionado**.
 - Quando estiver tudo certo, troque para **Real** no topo do painel.
 - Antes de cada alteração é feito um backup da planilha (tela Backups).
+- **Planilha aberta:** o Nexus altera a planilha mesmo com ela aberta no Excel (em qualquer janela do Excel, inclusive um segundo Excel). Se um Excel invisível travado estiver segurando o arquivo, ele é fechado à força; Excel com janela nunca é fechado (pode ter trabalho sem salvar). Se a planilha estiver aberta por outra pessoa, o aviso diz quem.
 - Em Configurações dá para ligar **Abrir o Nexus junto com o Windows**.
 
 Sem o painel, o motor também roda sozinho: `motor\iniciar.bat` e `motor\testar.bat`.
@@ -71,15 +72,13 @@ Cadastre cada máquina (equipamento e número de série) e, dentro dela, as senh
 
 Cole o pedido do vendedor (WhatsApp ou e-mail) e o Nexus monta a proposta comercial em **Word e PDF** a partir do modelo .docx do equipamento: cliente, saudação, assinatura do vendedor, tabela de configuração com os SKUs da LP, valor por extenso, garantia e opcionais não inclusos. Tudo pode ser conferido e editado antes de gerar; os modelos e a LP nunca são alterados. Configure uma vez em **Propostas → Configurações**: a pasta MODELO DE PROPOSTAS, o MODELOS.docx (assinaturas) e a LP.
 
-## Pedidos e empréstimos (TARGET)
+## Empréstimo e Pedidos (antigo TARGET)
 
-O TARGET agora faz parte do Nexus (área **Pedidos e empréstimos** do menu):
-- **Validar pedido**: arraste o Excel do TANGO, o PDF ou a foto do pedido e veja o que está errado, o que conferir e o que está certo.
-- **Empréstimos** e **Painel de empréstimos**: anexe a NF e o Nexus preenche os dados; prazo de 30 dias com aviso do Windows.
-- **Novo pedido**: aparece no menu quando ligado em **Ajustes de pedidos**.
-- **Ajustes de pedidos**: template de pedido, lista de preços (LP), vendedores, pasta compartilhada da equipe e tema.
+O TARGET agora faz parte do Nexus, em dois módulos do Início:
+- **Empréstimo**: anexe a NF e o Nexus preenche os dados; indicadores no topo, cartões ou lista, prazo com aviso do Windows e exportação para Excel. Em Configurações fica a pasta da equipe (empréstimos, NFs e senhas).
+- **Pedidos**: **Validar pedido** (arraste o Excel do TANGO, o PDF ou a foto do pedido e veja o que está errado, o que conferir e o que está certo) e **Novo pedido** (ligado em Pedidos → Configurações, junto com template de pedido, lista de preços e vendedores).
 
-Os empréstimos e as NFs continuam em `Documentos\TARGET` (ou na pasta compartilhada). Quem já usava o TARGET instalado não perde nada: os ajustes dele são trazidos na primeira vez que o Nexus abre. Detalhes das regras: `target/README.md`.
+Os empréstimos e as NFs ficam em `Documentos\TARGET` (ou na pasta compartilhada). Quem usava o TARGET instalado não perde nada: os ajustes dele são trazidos na primeira vez que o Nexus abre. Detalhes das regras: `target/README.md`.
 
 ## Agenda Samsung
 
@@ -104,10 +103,6 @@ Um campo com `"anexo": "Pedido de Vendas!M9"` lê essa célula da planilha do pe
 Um campo com `"valor"` grava sempre esse texto (ex.: `"STATUS"` = `"PEDIDO ENVIADO"`). Com `"maiusculas": true` em `planilha`, os textos vão em maiúsculas.
 O botão **Usar regras padrão do Nexus** (tela Regras) troca as suas regras pelas que vêm com a versão instalada.
 
-## Atualizar (GitHub)
+## Atualizar
 
-O código fica num repositório **privado** no GitHub. Para pegar a versão nova no notebook, feche o Nexus e, na pasta do projeto:
-```
-git pull
-```
-Se o `package.json` mudou, rode `npm install` antes de `npm start` ou `npm run dist`.
+O Nexus instalado se atualiza sozinho pelas Releases do GitHub (veja "Instalador e atualização automática"). Para trabalhar no código: `git pull` na pasta do projeto e, se o `package.json` mudou, `npm install` antes de `npm start` ou `npm run dist`.

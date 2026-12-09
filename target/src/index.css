@@ -4,7 +4,6 @@
    raio 6 (controles), 10 (superfícies), 999 (chips). Sombra só em superfícies sobrepostas (gaveta, menus). */
 :root {
   --bg: #f4f3ee;
-  --lateral: #ffffff;
   --painel: #ffffff;
   --painel-2: #f7f6f2;
   --borda: #e7e4dc;
@@ -34,7 +33,6 @@
 }
 :root[data-tema="escuro"] {
   --bg: #1b1c2e;
-  --lateral: #15162a;
   --painel: #23253c;
   --painel-2: #2a2c46;
   --borda: #32354f;
@@ -61,18 +59,8 @@ h2 { font-size: 14px; }
 p { margin: 0; }
 .icone { width: 16px; height: 16px; flex: none; }
 
-/* ===== estrutura: barra lateral (marca + menu) e área principal ===== */
-.app { min-height: 100svh; padding-left: 88px; }
-.app.embutido { padding-left: 0; }
-.lateral {
-  position: fixed; inset: 0 auto 0 0; z-index: 10; width: 88px;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  padding: 18px 0 16px; background: var(--lateral); border-right: 1px solid var(--borda);
-}
-.lateral-marca { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.lateral-marca img { width: 40px; height: 40px; display: block; }
-.lateral-marca strong { font-size: 10px; letter-spacing: .22em; color: var(--titulo); padding-left: .22em; }
-.lateral-rodape { font-size: 11px; color: var(--mudo); }
+/* ===== estrutura ===== */
+.app { min-height: 100svh; }
 .principal { min-width: 0; }
 .topo {
   position: sticky; top: 0; z-index: 5;
@@ -93,26 +81,7 @@ p { margin: 0; }
 .conteudo { max-width: 1320px; margin: 0 auto; padding: var(--e5) var(--e6) var(--e7); }
 .pilha { display: grid; gap: var(--e4); align-content: start; min-width: 0; }
 
-/* o menu (Floating Dock) mora dentro da barra lateral: sem caixa própria, para não parecer um segundo menu */
-.lateral .dock-lateral { position: static; margin: 0; background: transparent; border: 0; box-shadow: none; }
-.dock-lateral[data-fd-theme="light"] {
-  --fd-bg: transparent; --fd-item: #eef2fb; --fd-icon: #1d4ed8; --fd-ring: #1d4ed8;
-  --fd-tip-bg: #0f172a; --fd-tip-border: #0f172a; --fd-tip-text: #ffffff;
-}
-.dock-lateral[data-fd-theme="dark"] {
-  --fd-bg: transparent; --fd-item: #23253c; --fd-icon: #c3c7e0; --fd-active: #8fb0ff; --fd-active-bg: #2f3a6a;
-  --fd-tip-bg: #2a2c46; --fd-tip-border: #3a3d5e;
-}
-.dock-fixa-mobile { position: fixed; bottom: 20px; left: 16px; z-index: 10; }
-/* janela estreita: botões com borda e sombra para não sumirem sobre os cards brancos; ativo em azul, como na coluna */
-.dock-fixa-mobile[data-fd-theme="light"] { --fd-bg: #ffffff; --fd-toggle: #ffffff; --fd-icon: #1d4ed8; --fd-toggle-icon: #1d4ed8; }
-.dock-fixa-mobile .fd-mobile__item, .dock-fixa-mobile .fd-mobile__toggle { border: 1px solid var(--borda); box-shadow: var(--sombra-media); }
-.dock-fixa-mobile .fd-mobile__item[aria-current] { background: var(--fd-active-bg); }
-.dock-fixa-mobile .fd-mobile__item[aria-current] .fd-icon { color: var(--fd-active); }
 @media (max-width: 767px) {
-  .app { padding-left: 0; padding-bottom: 80px; }
-  .lateral { width: 0; padding: 0; border: 0; background: none; } /* fica só o botão do menu, no canto */
-  .lateral-marca, .lateral-rodape { display: none; }
   .conteudo { padding: 16px; } .topo { padding: 10px 16px; }
 }
 
@@ -131,17 +100,17 @@ input:disabled, select:disabled { opacity: .55; cursor: not-allowed; }
 input[type="checkbox"], input[type="radio"] { width: 15px; height: 15px; accent-color: var(--acento); }
 input[aria-invalid="true"] { border-color: var(--erro-fg); }
 input.lido { border-color: var(--acento-borda); background: var(--acento-suave); } /* veio da nota fiscal */
-button:where(:not(.fd-dock__item, .fd-mobile__item, .fd-mobile__toggle)):focus-visible, a:focus-visible, .soltar:focus-within, .botao:focus-within { outline: 2px solid var(--acento); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, .soltar:focus-within, .botao:focus-within { outline: 2px solid var(--acento); outline-offset: 2px; }
 
-/* botões do app; os do menu (fd-*) têm o próprio estilo e ficam de fora, sem mudar a força do seletor */
-button:where(:not(.fd-dock__item, .fd-mobile__item, .fd-mobile__toggle)), .botao {
+/* botões do app */
+button, .botao {
   font: inherit; font-size: 13px; font-weight: 500; color: var(--texto); background: var(--painel);
   border: 1px solid var(--borda-forte); border-radius: var(--raio-c); height: 32px; padding: 0 12px;
   cursor: pointer; display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
   transition: background .15s, border-color .15s, color .15s;
 }
-button:where(:not(.fd-dock__item, .fd-mobile__item, .fd-mobile__toggle)):hover:not(:disabled), .botao:hover { background: var(--painel-2); border-color: var(--mudo); }
-button:where(:not(.fd-dock__item, .fd-mobile__item, .fd-mobile__toggle)):disabled { opacity: .45; cursor: not-allowed; }
+button:hover:not(:disabled), .botao:hover { background: var(--painel-2); border-color: var(--mudo); }
+button:disabled { opacity: .45; cursor: not-allowed; }
 button.primario, .botao.primario { background: var(--acento); border-color: var(--acento); color: #fff; }
 button.primario:hover:not(:disabled), .botao.primario:hover { background: var(--acento-hover); border-color: var(--acento-hover); }
 button.fantasma { background: transparent; border-color: transparent; color: var(--acento); padding: 0 var(--e2); }
@@ -410,10 +379,6 @@ label.falta > span:first-child { color: var(--erro-fg); }
   .linha { flex-wrap: wrap; }
 }
 .lista-simples { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-
-/* aviso de atualização baixada: canto inferior direito, acima do conteúdo */
-.atualizacao { position: fixed; right: calc(var(--e5) + env(safe-area-inset-right, 0px)); bottom: calc(var(--e5) + env(safe-area-inset-bottom, 0px)); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e3); max-width: min(520px, calc(100vw - 2 * var(--e4))); padding: var(--e3) var(--e4); background: var(--painel); border: 1px solid var(--acento-borda); border-radius: var(--raio); box-shadow: var(--sombra-media); }
-.atualizacao span { flex: 1 1 220px; }
 
 /* ===== dentro do Nexus (?embutido): mesmas cores do Nexus e o visual do painel de empréstimos ===== */
 :root[data-tema="escuro"]:has(.app.embutido) {
