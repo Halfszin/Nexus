@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.22.4
+- Senhas: avisa das senhas repetidas que já estavam salvas (mesmo nome e vencimento na mesma máquina): no Início, no cartão da máquina e marcadas como "Repetida" na lista; some ao excluir a cópia.
+
 ## 0.22.3
 - Senhas: lista em ordem pelo nome, com os que começam com número primeiro (2 antes de 10), depois A–Z; os cartões das máquinas seguem a mesma ordem.
 - Senhas: não deixa salvar a mesma senha (mesmo nome e mesmo vencimento) duas vezes na mesma máquina; avisa que já está registrada.

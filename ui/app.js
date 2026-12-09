@@ -685,6 +685,14 @@ async function salvarSenhas() {
 const porNome = (a, b) => a.localeCompare(b, 'pt-BR', { numeric: true, sensitivity: 'base' });
 const senhasEmOrdem = m => [...m.senhas].sort((a, b) => porNome(a.nome, b.nome) || a.vencimento.localeCompare(b.vencimento));
 
+// senhas repetidas na mesma máquina (mesmo nome e vencimento), inclusive as salvas antes do bloqueio da 0.22.3
+const chaveSenha = s => `${s.nome.trim().toLowerCase()}|${s.vencimento}`;
+function repetidas(m) {
+  const n = {};
+  for (const s of m.senhas) n[chaveSenha(s)] = (n[chaveSenha(s)] || 0) + 1;
+  return new Set(Object.keys(n).filter(k => n[k] > 1));
+}
+
 function renderSenhas() {
   const todas = maquinas.flatMap(m => m.senhas.map(s => diasAte(s.vencimento)));
   const vencendo = todas.filter(d => d !== null && d >= 0 && d <= 5).length;
@@ -693,11 +701,12 @@ function renderSenhas() {
   $('sNoPrazo').textContent = todas.filter(d => d > 5).length;
   $('sVencendo').textContent = vencendo;
   $('sVencidas').textContent = vencidas;
-  const alerta = vencendo + vencidas;
+  const comRepetida = maquinas.filter(m => repetidas(m).size).length;
+  const alerta = vencendo + vencidas + comRepetida;
   alertaSenhas = alerta;
   $('modInfoSenhas').hidden = !alerta;
   renderNav();
-  $('modInfoSenhas').textContent = [vencidas && `${vencidas} vencida(s)`, vencendo && `${vencendo} vencendo`].filter(Boolean).join(' · ');
+  $('modInfoSenhas').textContent = [vencidas && `${vencidas} vencida(s)`, vencendo && `${vencendo} vencendo`, comRepetida && `senha repetida em ${comRepetida} máquina(s)`].filter(Boolean).join(' · ');
 
   const q = $('buscaSenhas').value.trim().toLowerCase();
   const visiveis = [...maquinas].sort((a, b) => porNome(a.modelo, b.modelo) || porNome(a.serie, b.serie)).filter(m => !q || `${m.modelo} ${m.serie} ${m.senhas.map(s => s.nome).join(' ')}`.toLowerCase().includes(q));
@@ -725,6 +734,7 @@ function cartaoMaquina(m) {
       <span class="prazo ${situacao(dias.length ? dias[0] : null)}">${esc(resumo)}</span></span>
     <strong>${esc(m.modelo)}</strong>
     <span class="maq-cartao-serie">Nº de série ${esc(m.serie)}</span>
+    ${repetidas(m).size ? '<span class="prazo aviso maq-repetida">Tem senha repetida: abra para excluir a cópia</span>' : ''}
     <span class="maq-cartao-rodape"><span>${m.senhas.length} senha(s)</span>
       <span>${proxima ? `Próximo vencimento ${esc(dataBr(proxima.vencimento))}` : 'Adicione a primeira senha'}</span></span>
   </button>`;
@@ -733,6 +743,7 @@ function cartaoMaquina(m) {
 function detalheMaquina(m) {
   return [m].map(m => {
     const senhas = senhasEmOrdem(m);
+    const rep = repetidas(m);
     const dPior = senhas.map(s => diasAte(s.vencimento)).filter(d => d !== null);
     const pior = dPior.length ? Math.min(...dPior) : null;
     const form = (s = {}) => `
@@ -749,7 +760,7 @@ function detalheMaquina(m) {
       const total = s.incluida ? diasAte(s.vencimento) - diasAte(s.incluida) : 0;
       const pct = total > 0 ? Math.min(100, Math.max(0, 100 * (total - Math.max(dias, 0)) / total)) : (dias <= 0 ? 100 : 0);
       return `<tr class="${situacao(dias)}">
-        <td><strong>${esc(s.nome)}</strong></td>
+        <td><strong>${esc(s.nome)}</strong>${rep.has(chaveSenha(s)) ? ' <span class="prazo aviso" title="Mesmo nome e vencimento de outra senha desta máquina">Repetida</span>' : ''}</td>
         <td>${esc(dataBr(s.vencimento))}<span class="semana">${esc(diaSemana(s.vencimento))}</span></td>
         <td><span class="prazo ${situacao(dias)}">${esc(prazo(dias))}</span><span class="barra ${situacao(dias)}"><i data-pct="${pct.toFixed(0)}"></i></span></td>
         <td><div class="acoes-linha">
@@ -768,6 +779,7 @@ function detalheMaquina(m) {
           <button class="btn mini perigo" data-acao="excluir-maq" data-maq="${esc(m.id)}">Excluir</button>
         </div>
       </div>
+      ${rep.size ? `<p class="aviso-repetida">⚠ ${rep.size === 1 ? 'Uma senha está registrada' : `${rep.size} senhas estão registradas`} mais de uma vez nesta máquina (mesmo nome e vencimento). Exclua a cópia marcada como <strong>Repetida</strong>.</p>` : ''}
       ${editando?.maq === m.id && editando.senha === 'nova' ? form() : ''}
       ${senhas.length ? `<table class="tabela-senhas"><thead><tr><th>Senha</th><th>Vencimento</th><th>Contagem</th><th></th></tr></thead><tbody>${linhas}</tbody></table>`
         : '<p class="vazio pequeno">Nenhuma senha nesta máquina ainda. Clique em <strong>+ Senha</strong>.</p>'}
