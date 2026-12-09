@@ -677,8 +677,12 @@ function diasAte(venc) {   // igual ao senhas.js: 0 = vence hoje, negativo = ven
 const situacao = dias => dias === null ? '' : dias < 0 ? 'erro' : dias <= 5 ? 'aviso' : 'ok';
 const prazo = dias => dias === null ? 'Sem data' : dias < 0 ? `Vencida há ${-dias} dia(s)` : dias === 0 ? 'Vence hoje' : `Faltam ${dias} dia(s)`;
 
+let gravacoesSenhas = 0;   // leitura que começou antes de uma gravação traz a lista velha: é descartada
 async function carregarSenhas() {
-  maquinas = (await api.lerSenhas()).maquinas || [];
+  const g = gravacoesSenhas;
+  const lidas = (await api.lerSenhas()).maquinas || [];
+  if (g !== gravacoesSenhas) return;
+  maquinas = lidas;
   renderSenhas();
   mostrarLocalSenhas();
 }
@@ -702,6 +706,7 @@ const podeReler = () => $('tela-senhas').classList.contains('ativa') && !editand
 setInterval(() => { if (podeReler()) carregarSenhas(); }, 30000);
 addEventListener('focus', () => { if (podeReler()) carregarSenhas(); });
 async function salvarSenhas() {
+  gravacoesSenhas++;
   try { await api.gravarSenhas({ maquinas }); } catch (e) { toast('Não foi possível salvar: ' + e.message); }
   renderSenhas();
 }
@@ -902,12 +907,14 @@ $('listaMaquinas').addEventListener('click', async e => {
   if (acao === 'excluir-senha') {
     const s = m.senhas.find(x => x.id === b.dataset.senha);
     if (!await api.confirmar(`Excluir a senha "${s.nome}" do ${m.modelo} (nº de série ${m.serie})?`)) return;
-    m.senhas = m.senhas.filter(x => x !== s);
+    // a janela volta ao foco quando a confirmação fecha e a lista é relida da pasta: procura de novo pelo id
+    const atual = maquinas.find(x => x.id === m.id);
+    if (atual) atual.senhas = atual.senhas.filter(x => x.id !== s.id);
     await salvarSenhas();
   }
   if (acao === 'excluir-maq') {
     if (!await api.confirmar(`Excluir o ${m.modelo} (nº de série ${m.serie}) e as ${m.senhas.length} senha(s) dele?`)) return;
-    maquinas = maquinas.filter(x => x !== m);
+    maquinas = maquinas.filter(x => x.id !== m.id);
     maqAberta = null;
     await salvarSenhas();
   }

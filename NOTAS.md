@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.22.7
+- Senhas: excluir senha ou máquina não tinha efeito (ao fechar a confirmação a janela voltava ao foco, a lista era relida da pasta e a exclusão caía numa cópia velha). Agora a exclusão vale; excluir máquina apaga também as cópias de conflito da nuvem dela.
+
 ## 0.22.6
 - Configurações gerais → Atualização: versão instalada, download da nova com porcentagem, "Procurar atualização" e "Reiniciar e atualizar".
 - Planilha aberta: o motor acha a planilha em qualquer Excel aberto (não só no primeiro), fecha à força só Excel invisível travado (nunca um com janela) e, se outra pessoa estiver com ela aberta, o aviso diz quem.

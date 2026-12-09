@@ -44,10 +44,13 @@ function armazemSenhas(dir) {
       lidos.set(m.id, JSON.stringify(m));
     }
     // só o que foi lido antes e saiu da lista: máquina que um colega acabou de criar não some
-    for (const id of [...lidos.keys()]) {
-      if (ids.has(id)) continue;
-      fs.rmSync(arqDe(id), { force: true });
-      lidos.delete(id);
+    const sairam = [...lidos.keys()].filter(id => !ids.has(id));
+    if (sairam.length) {
+      // apaga também as cópias de conflito da nuvem ("id-PC.json"), senão a máquina volta na próxima leitura
+      let nomes = [];
+      try { nomes = fs.readdirSync(dir).filter(n => n.endsWith('.json')); } catch { /* pasta sincronizando */ }
+      for (const n of nomes) if (sairam.includes(lerJSON(path.join(dir, n), null)?.id)) fs.rmSync(path.join(dir, n), { force: true });
+      for (const id of sairam) { fs.rmSync(arqDe(id), { force: true }); lidos.delete(id); }
     }
   }
 
