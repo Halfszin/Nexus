@@ -681,6 +681,10 @@ async function salvarSenhas() {
   renderSenhas();
 }
 
+// nomes que começam com número vêm primeiro (2 antes de 10), depois a ordem alfabética
+const porNome = (a, b) => a.localeCompare(b, 'pt-BR', { numeric: true, sensitivity: 'base' });
+const senhasEmOrdem = m => [...m.senhas].sort((a, b) => porNome(a.nome, b.nome) || a.vencimento.localeCompare(b.vencimento));
+
 function renderSenhas() {
   const todas = maquinas.flatMap(m => m.senhas.map(s => diasAte(s.vencimento)));
   const vencendo = todas.filter(d => d !== null && d >= 0 && d <= 5).length;
@@ -696,7 +700,7 @@ function renderSenhas() {
   $('modInfoSenhas').textContent = [vencidas && `${vencidas} vencida(s)`, vencendo && `${vencendo} vencendo`].filter(Boolean).join(' · ');
 
   const q = $('buscaSenhas').value.trim().toLowerCase();
-  const visiveis = maquinas.filter(m => !q || `${m.modelo} ${m.serie} ${m.senhas.map(s => s.nome).join(' ')}`.toLowerCase().includes(q));
+  const visiveis = [...maquinas].sort((a, b) => porNome(a.modelo, b.modelo) || porNome(a.serie, b.serie)).filter(m => !q || `${m.modelo} ${m.serie} ${m.senhas.map(s => s.nome).join(' ')}`.toLowerCase().includes(q));
   const aberta = maquinas.find(m => m.id === maqAberta);
   if (!aberta) maqAberta = null;
   $('vazioSenhas').hidden = maquinas.length > 0;
@@ -728,8 +732,9 @@ function cartaoMaquina(m) {
 
 function detalheMaquina(m) {
   return [m].map(m => {
-    const senhas = [...m.senhas].sort((a, b) => a.vencimento.localeCompare(b.vencimento));
-    const pior = senhas.length ? diasAte(senhas[0].vencimento) : null;
+    const senhas = senhasEmOrdem(m);
+    const dPior = senhas.map(s => diasAte(s.vencimento)).filter(d => d !== null);
+    const pior = dPior.length ? Math.min(...dPior) : null;
     const form = (s = {}) => `
       <form class="form-linha form-senha" data-maq="${esc(m.id)}" data-senha="${esc(s.id || 'nova')}">
         <label class="campo">Nome da senha<input type="text" name="nome" value="${esc(s.nome || '')}" placeholder="ex.: Senha 1" required></label>
@@ -770,12 +775,12 @@ function detalheMaquina(m) {
   }).join('');
 }
 
-// uma linha por senha (máquina sem senha também entra), por equipamento e vencimento
+// uma linha por senha (máquina sem senha também entra), por equipamento e nome da senha
 $('btnExportarSenhas').addEventListener('click', async () => {
   if (!maquinas.length) return toast('Nenhuma máquina cadastrada para exportar');
   const linhas = [];
-  for (const m of [...maquinas].sort((a, b) => a.modelo.localeCompare(b.modelo) || a.serie.localeCompare(b.serie))) {
-    const senhas = [...m.senhas].sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+  for (const m of [...maquinas].sort((a, b) => porNome(a.modelo, b.modelo) || porNome(a.serie, b.serie))) {
+    const senhas = senhasEmOrdem(m);
     if (!senhas.length) linhas.push([m.modelo, m.serie, '', '', 'Sem senhas']);
     for (const s of senhas) {
       const dias = diasAte(s.vencimento);
@@ -814,6 +819,9 @@ $('listaMaquinas').addEventListener('submit', async e => {
   const nome = f.nome.value.trim(), vencimento = f.vencimento.value;
   if (!m || !nome || !vencimento) return;
   const s = m.senhas.find(x => x.id === f.dataset.senha);
+  if (m.senhas.some(x => x.id !== s?.id && x.nome.trim().toLowerCase() === nome.toLowerCase() && x.vencimento === vencimento)) {
+    toast(`Não é possível salvar: a senha "${nome}" com vencimento ${dataBr(vencimento)} já está registrada para esta máquina`); return;
+  }
   if (s) Object.assign(s, { nome, vencimento });
   else m.senhas.push({ id: novoId(), nome, vencimento, incluida: hojeIso() });
   editando = null;

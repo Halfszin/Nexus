@@ -1,5 +1,9 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.22.3
+- Senhas: lista em ordem pelo nome, com os que começam com número primeiro (2 antes de 10), depois A–Z; os cartões das máquinas seguem a mesma ordem.
+- Senhas: não deixa salvar a mesma senha (mesmo nome e mesmo vencimento) duas vezes na mesma máquina; avisa que já está registrada.
+
 ## 0.22.2
 - Pedidos → Ficha do pedido: **Copiar tabela** voltou a funcionar (cola no e-mail como tabela).
 - "Preço Aprovado por" fica fixo em GIANPAOLO e não pode ser alterado.
