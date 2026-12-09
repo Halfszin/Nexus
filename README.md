@@ -38,7 +38,7 @@ npm start
 
 O GitHub gera o instalador sozinho (`.github/workflows/instalador.yml`): quando chega no `main` uma `version` nova no `package.json`, ele roda os testes, confere o `nexus.ps1` no PowerShell 5.1 (sintaxe, BOM e CRLF), monta o `Nexus-Setup-X.Y.Z.exe` no Windows e publica em **Releases** (https://github.com/Halfszin/Nexus/releases) junto com o `latest.yml`.
 
-O Nexus instalado procura versão nova ao abrir e a cada 4 horas, baixa em segundo plano e mostra **Reiniciar e atualizar** na barra lateral (se você não clicar, ela entra quando sair do Nexus). Configuração, logs e backups ficam em `%APPDATA%\Nexus` e não se perdem.
+O Nexus instalado procura versão nova ao abrir e a cada 4 horas, baixa em segundo plano e mostra **Reiniciar e atualizar** na barra lateral (se você não clicar, ela entra quando sair do Nexus). Em **Configurações gerais → Atualização** aparecem a versão instalada, o download da nova (com a porcentagem), o botão **Procurar atualização** e o **Reiniciar e atualizar**. Configuração, logs e backups ficam em `%APPDATA%\Nexus` e não se perdem.
 
 Para publicar uma versão nova: subir a `version` no `package.json` e enviar para o `main`. Envio sem versão nova não gera nada. Também dá para rodar à mão em Actions → Instalador do Windows → Run workflow (regera a versão atual).
 

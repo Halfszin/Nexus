@@ -625,3 +625,11 @@ body { padding-top: 36px; }
 .barra-titulo img { width: 16px; height: 16px; border-radius: 4px; }
 .barra-nome { color: var(--texto); font-weight: 600; letter-spacing: .01em; }
 .barra-modulo:not(:empty)::before { content: "·"; margin-right: 8px; color: var(--borda-forte); }
+
+/* Configurações gerais → Atualização */
+.caixa-atualizacao { display: grid; gap: 10px; max-width: 560px; padding: 16px; border: 1px solid var(--borda); border-radius: 12px; background: var(--painel); }
+.atu-linha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.atu-estado { font-weight: 600; }
+.atu-estado.ok { color: var(--ok); } .atu-estado.aviso { color: var(--aviso); } .atu-estado.erro { color: var(--erro); }
+.atu-barra { height: 6px; border-radius: 999px; background: var(--borda); overflow: hidden; }
+.atu-barra i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .3s; }

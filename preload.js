@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('nexus', {
   autostart: () => ipcRenderer.invoke('app:autostart'),
   setAutostart: v => ipcRenderer.invoke('app:setAutostart', v),
   atualizar: () => ipcRenderer.invoke('app:atualizar'),
+  procurarAtualizacao: () => ipcRenderer.invoke('app:procurar'),
   agendaTemChave: () => ipcRenderer.invoke('agenda:temChave'),
   agendaSalvarChave: c => ipcRenderer.invoke('agenda:salvarChave', c),
   agendaApagarChave: () => ipcRenderer.invoke('agenda:apagarChave'),

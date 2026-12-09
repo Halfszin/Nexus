@@ -127,12 +127,36 @@ function irPara(tela, paginaTarget) {
   if (tela === 'senhas-config') mostrarLocalSenhas();
 }
 
+// Configurações gerais → Atualização: download da versão nova e o botão de reiniciar
+function mostrarAtualizacao(s) {
+  const d = s.download || {}, MB = b => (b / 1048576).toFixed(0) + ' MB';
+  const hora = d.em ? new Date(d.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+  const [estado, classe, detalhe] = {
+    dev: ['Modo desenvolvimento', '', 'A atualização automática só funciona no Nexus instalado.'],
+    procurando: ['Procurando versão nova...', '', ''],
+    atual: ['Você está na versão mais nova', 'ok', `Procurado às ${hora}. O Nexus procura sozinho ao abrir e a cada 4 horas.`],
+    baixando: [`Baixando a versão ${d.versao || 'nova'}... ${d.pct ?? 0}%`, 'aviso', d.total ? `Tamanho: ${MB(d.total)}. Pode continuar usando o Nexus.` : 'Pode continuar usando o Nexus.'],
+    pronta: [`Versão ${d.versao} baixada e pronta`, 'ok', 'Clique em Reiniciar e atualizar (leva alguns segundos), ou ela entra quando você sair do Nexus.'],
+    erro: ['Não foi possível procurar agora', 'erro', d.msg || ''],
+  }[d.fase] || ['', '', ''];
+  $('atuInstalada').textContent = s.versao ? 'v' + s.versao : '';
+  $('atuEstado').textContent = estado;
+  $('atuEstado').className = 'atu-estado ' + classe;
+  $('atuDetalhe').textContent = detalhe;
+  $('atuBarra').hidden = d.fase !== 'baixando';
+  $('atuProgresso').style.width = (d.pct || 0) + '%';
+  $('btnAtualizarConfig').disabled = !s.atualizacao;
+  $('btnProcurarAtualizacao').disabled = ['dev', 'procurando', 'baixando', 'pronta'].includes(d.fase);
+}
+$('btnProcurarAtualizacao').addEventListener('click', () => api.procurarAtualizacao());
+
 // ---------- status
 function aplicarStatus(s) {
   status = s;
   $('versao').textContent = s.versao ? 'v' + s.versao : '';
   $('btnAtualizar').hidden = $('btnAtualizarInicio').hidden = !s.atualizacao;
   $('btnAtualizar').title = s.atualizacao ? `Instalar a versão ${s.atualizacao} agora` : '';
+  mostrarAtualizacao(s);
   const el = $('statusMotor');
   el.classList.toggle('rodando', s.rodando && !s.modoTeste);
   el.classList.toggle('teste', s.rodando && s.modoTeste);
@@ -964,7 +988,7 @@ $('btnRegrasPadrao').addEventListener('click', async () => {
   await salvarConfig('Regras padrão aplicadas');
 });
 
-for (const id of ['btnAtualizar', 'btnAtualizarInicio']) $(id).addEventListener('click', () => {
+for (const id of ['btnAtualizar', 'btnAtualizarInicio', 'btnAtualizarConfig']) $(id).addEventListener('click', () => {
   $(id).disabled = true;
   $(id).textContent = 'Atualizando...';
   api.atualizar();

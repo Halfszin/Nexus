@@ -263,6 +263,17 @@
 
         <h2>Aplicativo</h2>
         <label class="chave"><input type="checkbox" id="cfgAutostart"> Abrir o Nexus junto com o Windows (minimizado)</label>
+
+        <h2>Atualização</h2>
+        <div class="caixa-atualizacao">
+          <div class="atu-linha"><span>Versão instalada <strong id="atuInstalada"></strong></span><span class="atu-estado" id="atuEstado"></span></div>
+          <div class="atu-barra" id="atuBarra" hidden><i id="atuProgresso"></i></div>
+          <p class="sub" id="atuDetalhe"></p>
+          <div class="acoes-linha">
+            <button class="btn" type="button" id="btnProcurarAtualizacao">Procurar atualização</button>
+            <button class="btn primario" type="button" id="btnAtualizarConfig" disabled>Reiniciar e atualizar</button>
+          </div>
+        </div>
       </div>
     </section>
 

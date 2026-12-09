@@ -32,7 +32,8 @@ let win = null;
 let tray = null;
 let motor = null;
 let saindo = false;
-let estado = { rodando: false, pid: null, externo: false, modoTeste: true, versao: app.getVersion(), atualizacao: null };
+let estado = { rodando: false, pid: null, externo: false, modoTeste: true, versao: app.getVersion(), atualizacao: null,
+  download: { fase: app.isPackaged ? 'procurando' : 'dev' } };   // tela Configurações gerais → Atualização
 const eventosHoje = [];
 
 app.setAppUserModelId('Nexus');
@@ -411,16 +412,25 @@ ipcMain.handle('senhas:pasta', async () => {
 
 // ---------- atualização automática (Releases do GitHub: Halfszin/Nexus, público)
 // Só no app instalado. Baixa em segundo plano; instala ao clicar em "Reiniciar e atualizar" ou ao sair pelo menu.
+const fase = d => { estado.download = { ...d, em: new Date().toISOString() }; publicarEstado(); };
+let verificar = () => {};
 function configurarAtualizacao() {
   if (!app.isPackaged) return;
   const { autoUpdater } = require('electron-updater');
+  autoUpdater.on('checking-for-update', () => { if (!estado.atualizacao) fase({ fase: 'procurando' }); });
+  autoUpdater.on('update-not-available', () => fase({ fase: 'atual' }));
+  // progresso: publica só quando muda o número inteiro (o evento chega muitas vezes por segundo)
+  autoUpdater.on('download-progress', p => {
+    const pct = Math.floor(p.percent || 0);
+    if (estado.download.fase !== 'baixando' || estado.download.pct !== pct) fase({ fase: 'baixando', versao: estado.download.versao, pct, total: p.total });
+  });
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.disableDifferentialDownload = true;   // o .blockmap não é publicado: baixa o instalador inteiro
-  autoUpdater.on('update-available', i => eventoLocal('INFO', `Versão ${i.version} do Nexus encontrada. Baixando em segundo plano...`));
+  autoUpdater.on('update-available', i => { fase({ fase: 'baixando', versao: i.version, pct: 0 }); eventoLocal('INFO', `Versão ${i.version} do Nexus encontrada. Baixando em segundo plano...`); });
   autoUpdater.on('update-downloaded', i => {
     estado.atualizacao = i.version;
-    publicarEstado();
+    fase({ fase: 'pronta', versao: i.version });
     eventoLocal('OK', `Versão ${i.version} pronta. Clique em "Reiniciar e atualizar" (ou ela entra quando você sair do Nexus).`);
     if (Notification.isSupported()) {
       const n = new Notification({ title: 'Nexus', body: `Versão ${i.version} pronta. Clique para reiniciar e atualizar.`, icon: ICONE });
@@ -428,8 +438,12 @@ function configurarAtualizacao() {
       n.show();
     }
   });
-  autoUpdater.on('error', e => eventoLocal('INFO', 'Não consegui procurar atualização agora: ' + (e?.message || e).toString().split('\n')[0]));
-  const verificar = () => autoUpdater.checkForUpdates().catch(() => { /* o evento 'error' já registra */ });
+  autoUpdater.on('error', e => {
+    const msg = (e?.message || e).toString().split('\n')[0];
+    if (!estado.atualizacao) fase({ fase: 'erro', msg });
+    eventoLocal('INFO', 'Não consegui procurar atualização agora: ' + msg);
+  });
+  verificar = () => { if (!estado.atualizacao) autoUpdater.checkForUpdates().catch(() => { /* o evento 'error' já registra */ }); };
   verificar();
   setInterval(verificar, 4 * 60 * 60 * 1000);
 }
@@ -441,6 +455,7 @@ async function atualizarAgora() {
   require('electron-updater').autoUpdater.quitAndInstall(true, true);   // instala sem perguntas e abre o Nexus de novo
 }
 ipcMain.handle('app:atualizar', () => atualizarAgora());
+ipcMain.handle('app:procurar', () => verificar());
 
 // ---------- início
 app.whenReady().then(() => {
