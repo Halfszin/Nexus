@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.22.5
+- Senhas: campo "Procurar senha pelo nome" dentro da máquina (filtra a lista enquanto digita). Abrir a máquina a partir da busca geral por nome de senha já abre filtrado.
+
 ## 0.22.4
 - Senhas: avisa das senhas repetidas que já estavam salvas (mesmo nome e vencimento na mesma máquina): no Início, no cartão da máquina e marcadas como "Repetida" na lista; some ao excluir a cópia.
 

@@ -640,6 +640,7 @@ window.addEventListener('message', ev => {
 // ---------- senhas das máquinas (lógica dos avisos em senhas.js, no processo principal)
 let maquinas = [];
 let editando = null;   // { maq, senha } : senha = id em edição ou 'nova'
+let buscaMaq = '';     // busca de senha pelo nome dentro da máquina aberta
 let maqAberta = null;  // máquina aberta (lista das senhas dela); null = cartões de todas
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const hojeIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -719,6 +720,7 @@ function renderSenhas() {
     : visiveis.map(cartaoMaquina).join('') || (maquinas.length ? '<p class="vazio">Nada encontrado com essa busca.</p>' : '');
   // a largura vai pelo JS: a política de segurança da página bloqueia style="" escrito no HTML
   document.querySelectorAll('.barra i[data-pct]').forEach(i => { i.style.width = i.dataset.pct + '%'; });
+  filtrarSenhasMaq();
   const campo = document.querySelector('.form-senha input[name="nome"]');
   if (campo && !campo.value) campo.focus();
 }
@@ -740,6 +742,18 @@ function cartaoMaquina(m) {
   </button>`;
 }
 
+// filtra as linhas sem redesenhar a tela (redesenhar tiraria o cursor do campo de busca)
+function filtrarSenhasMaq() {
+  const campo = document.querySelector('.busca-senha-maq');
+  if (!campo) return;
+  campo.value = buscaMaq;
+  const q = buscaMaq.trim().toLowerCase();
+  let n = 0;
+  document.querySelectorAll('.tabela-senhas tbody tr[data-nome]').forEach(tr => { const ok = !q || tr.dataset.nome.includes(q); tr.hidden = !ok; n += ok; });
+  const nada = document.querySelector('.busca-senha-nada');
+  if (nada) nada.hidden = !q || n > 0;
+}
+
 function detalheMaquina(m) {
   return [m].map(m => {
     const senhas = senhasEmOrdem(m);
@@ -759,7 +773,7 @@ function detalheMaquina(m) {
       // barra: do dia em que a senha foi incluída até o vencimento
       const total = s.incluida ? diasAte(s.vencimento) - diasAte(s.incluida) : 0;
       const pct = total > 0 ? Math.min(100, Math.max(0, 100 * (total - Math.max(dias, 0)) / total)) : (dias <= 0 ? 100 : 0);
-      return `<tr class="${situacao(dias)}">
+      return `<tr class="${situacao(dias)}" data-nome="${esc(s.nome.trim().toLowerCase())}">
         <td><strong>${esc(s.nome)}</strong>${rep.has(chaveSenha(s)) ? ' <span class="prazo aviso" title="Mesmo nome e vencimento de outra senha desta máquina">Repetida</span>' : ''}</td>
         <td>${esc(dataBr(s.vencimento))}<span class="semana">${esc(diaSemana(s.vencimento))}</span></td>
         <td><span class="prazo ${situacao(dias)}">${esc(prazo(dias))}</span><span class="barra ${situacao(dias)}"><i data-pct="${pct.toFixed(0)}"></i></span></td>
@@ -781,7 +795,8 @@ function detalheMaquina(m) {
       </div>
       ${rep.size ? `<p class="aviso-repetida">⚠ ${rep.size === 1 ? 'Uma senha está registrada' : `${rep.size} senhas estão registradas`} mais de uma vez nesta máquina (mesmo nome e vencimento). Exclua a cópia marcada como <strong>Repetida</strong>.</p>` : ''}
       ${editando?.maq === m.id && editando.senha === 'nova' ? form() : ''}
-      ${senhas.length ? `<table class="tabela-senhas"><thead><tr><th>Senha</th><th>Vencimento</th><th>Contagem</th><th></th></tr></thead><tbody>${linhas}</tbody></table>`
+      ${senhas.length > 1 ? '<input type="search" class="busca-senha-maq" placeholder="Procurar senha pelo nome" aria-label="Procurar senha pelo nome">' : ''}
+      ${senhas.length ? `<p class="vazio pequeno busca-senha-nada" hidden>Nenhuma senha com esse nome nesta máquina.</p><table class="tabela-senhas"><thead><tr><th>Senha</th><th>Vencimento</th><th>Contagem</th><th></th></tr></thead><tbody>${linhas}</tbody></table>`
         : '<p class="vazio pequeno">Nenhuma senha nesta máquina ainda. Clique em <strong>+ Senha</strong>.</p>'}
     </div>`;
   }).join('');
@@ -825,6 +840,7 @@ $('formMaquina').addEventListener('submit', async e => {
   toast(m ? 'Máquina atualizada' : 'Máquina cadastrada: agora adicione as senhas dela');
 });
 $('buscaSenhas').addEventListener('input', renderSenhas);
+$('listaMaquinas').addEventListener('input', e => { if (e.target.matches('.busca-senha-maq')) { buscaMaq = e.target.value; filtrarSenhasMaq(); } });
 $('listaMaquinas').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, m = maquinas.find(x => x.id === f.dataset.maq);
@@ -846,8 +862,13 @@ $('listaMaquinas').addEventListener('click', async e => {
   const m = maquinas.find(x => x.id === b.dataset.maq);
   const acao = b.dataset.acao;
   if (acao === 'cancelar') { editando = null; renderSenhas(); }
-  if (acao === 'abrir-maq') { maqAberta = m.id; editando = null; renderSenhas(); }
-  if (acao === 'voltar') { maqAberta = null; editando = null; renderSenhas(); }
+  if (acao === 'abrir-maq') {
+    // veio de uma busca pelo nome da senha: já abre filtrando por ela
+    const q = $('buscaSenhas').value.trim().toLowerCase();
+    buscaMaq = q && m.senhas.some(s => s.nome.toLowerCase().includes(q)) ? q : '';
+    maqAberta = m.id; editando = null; renderSenhas();
+  }
+  if (acao === 'voltar') { maqAberta = null; editando = null; buscaMaq = ''; renderSenhas(); }
   if (acao === 'nova-senha') { editando = { maq: m.id, senha: 'nova' }; renderSenhas(); }
   if (acao === 'editar-senha') { editando = { maq: m.id, senha: b.dataset.senha }; renderSenhas(); }
   if (acao === 'editar-maq') {
