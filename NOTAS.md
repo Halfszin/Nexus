@@ -1,5 +1,10 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.22.6
+- Configurações gerais → Atualização: versão instalada, download da nova com porcentagem, "Procurar atualização" e "Reiniciar e atualizar".
+- Planilha aberta: o motor acha a planilha em qualquer Excel aberto (não só no primeiro), fecha à força só Excel invisível travado (nunca um com janela) e, se outra pessoa estiver com ela aberta, o aviso diz quem.
+- Limpeza: removido o que só servia ao TARGET como app separado e sobras sem uso (~890 linhas). README atualizado.
+
 ## 0.22.5
 - Senhas: campo "Procurar senha pelo nome" dentro da máquina (filtra a lista enquanto digita). Abrir a máquina a partir da busca geral por nome de senha já abre filtrado.
 
