@@ -162,10 +162,16 @@
           "tipo": "texto",
           "regex": "(BO_\\d+)"
         },
+        { "coluna": "CLIENTE", "descricao": "Ship-To Name da tabela (reserva: vale o do PEDIDO NOVO, se achado)", "tipo": "texto", "reserva": true, "regex": "\\d{4,}[ \\t]*[\\t\\r\\n]+[ \\t]*([^\\t\\r\\n]+?)[ \\t]*[\\t\\r\\n]+[ \\t]*[^\\t\\r\\n]+?[ \\t]*[\\t\\r\\n]+[ \\t]*[A-Z]{2}[ \\t]*[\\t\\r\\n]+[ \\t]*BO_\\d+" },
+        { "coluna": "CIDADE", "descricao": "City da tabela (reserva)", "tipo": "texto", "reserva": true, "regex": "\\d{4,}[ \\t]*[\\t\\r\\n]+[ \\t]*[^\\t\\r\\n]+?[ \\t]*[\\t\\r\\n]+[ \\t]*([^\\t\\r\\n]+?)[ \\t]*[\\t\\r\\n]+[ \\t]*[A-Z]{2}[ \\t]*[\\t\\r\\n]+[ \\t]*BO_\\d+" },
+        { "coluna": "ESTADO", "descricao": "Region da tabela (reserva)", "tipo": "texto", "reserva": true, "regex": "[ \\t]*[\\t\\r\\n]+[ \\t]*([A-Z]{2})[ \\t]*[\\t\\r\\n]+[ \\t]*BO_\\d+" },
+        { "coluna": "VALOR", "descricao": "A/R Amount da tabela, o número antes da Booking Dt (reserva)", "tipo": "numero", "reserva": true, "regex": "BO_\\d+[\\s\\S]{0,800}?[ \\t]*[\\t\\r\\n]+[ \\t]*(\\d[\\d.,]*)[ \\t]*[\\t\\r\\n]+[ \\t]*\\d{1,2}/\\d{1,2}/\\d{4}" },
+        { "coluna": "QUANTIDADE", "descricao": "Dlv.Qty da tabela (reserva)", "tipo": "numero", "reserva": true, "regex": "BO_\\d+[ \\t]*[\\t\\r\\n]+[ \\t]*\\d+[ \\t]*[\\t\\r\\n]+[ \\t]*\\d+[ \\t]*[\\t\\r\\n]+[ \\t]*[^\\t\\r\\n]+?[ \\t]*[\\t\\r\\n]+[ \\t]*(\\d+)[ \\t]*[\\t\\r\\n]+[ \\t]*" },
         { "coluna": "PREVISÃO DE ENTREGA", "descricao": "data da coluna Booking Dt da tabela (a primeira data depois do BO)", "tipo": "data", "regex": "BO_\\d+[\\s\\S]{0,800}?(\\d{1,2}/\\d{1,2}/\\d{4})" }
       ],
       "gravar_junto": ["PREVISÃO DE ENTREGA"],
-      "criar_colunas": ["PREVISÃO DE ENTREGA"]
+      "criar_colunas": ["PREVISÃO DE ENTREGA"],
+      "usar_claude": false
     },
     {
       "nome": "Previsão de entrega (resposta)",

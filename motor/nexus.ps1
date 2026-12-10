@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.24.1'
+$Versao = '0.24.2'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -768,7 +768,12 @@ function New-RegistroFaltante($Regra, $Dados, [string]$Chave) {
         $origem = $pd.Origem
         foreach ($c in @(Get-Campos $pd.Regra)) { $tipos[(ConvertTo-Chave $c.coluna)] = [string]$c.tipo }
         # o que o e-mail atual já tem (BO, STATUS, MÊS, QUARTER, PEDIDO) vale; o resto vem do pedido
-        foreach ($k in @($pd.Dados.Keys)) { if (-not $Dados.Contains($k) -or [string]::IsNullOrWhiteSpace([string]$Dados[$k])) { $Dados[$k] = $pd.Dados[$k] } }
+        # campos "reserva" (ex.: CLIENTE da tabela do seda.run) só valem se o pedido não trouxer
+        $reserva = @{}; foreach ($c in @(Get-Campos $Regra)) { if ($c.reserva) { $reserva[[string]$c.coluna] = $true } }
+        foreach ($k in @($pd.Dados.Keys)) {
+            $temPedido = -not [string]::IsNullOrWhiteSpace([string]$pd.Dados[$k])
+            if (-not $Dados.Contains($k) -or [string]::IsNullOrWhiteSpace([string]$Dados[$k]) -or ($reserva.ContainsKey([string]$k) -and $temPedido)) { $Dados[$k] = $pd.Dados[$k] }
+        }
         # "@bluehealth" pode estar só no e-mail do pedido (ex.: PEDIDO = B3B)
         foreach ($c in @($Regra.campos_extras | Where-Object { $_ -and $_.se_contem })) {
             foreach ($p in $c.se_contem.PSObject.Properties) { if ($pd.Texto.IndexOf($p.Name, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $Dados[[string]$c.coluna] = $p.Value } }

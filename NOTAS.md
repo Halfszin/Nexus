@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.24.2
+- seda.run sem o e-mail PEDIDO NOVO no Outlook: a linha criada na 30,06 usa a tabela do próprio agendamento (Ship-To Name → CLIENTE, City → CIDADE, Region → ESTADO, A/R Amount → VALOR, Dlv.Qty → QUANTIDADE). São campos "reserva": quando o PEDIDO NOVO é achado, valem os dados dele. EQUIPAMENTO (Material é código SAP) e VENDEDOR ficam para preencher à mão. A regra não chama o Claude (`usar_claude: false`).
+
 ## 0.24.1
 - Quadro Hoje: a lista que abre ao clicar no cartão foi refeita (cabeçalho com o módulo, a contagem e ×; linhas limpas com ícone de situação, nome e detalhe em duas linhas, selo colorido com o prazo e seta; rodapé "Abrir X →"). Também publica a 0.24.0, que ficou em rascunho por um erro do GitHub.
 

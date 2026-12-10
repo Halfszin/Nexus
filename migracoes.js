@@ -27,6 +27,14 @@ function corrigirRegras(config, padrao) {
       if (resp && !lista.some(x => x.nome === resp.nome)) lista.splice(lista.indexOf(r) + 1, 0, JSON.parse(JSON.stringify(resp)));
       feitas.push('Regra "Comissão SEDA" agora grava a PREVISÃO DE ENTREGA (Booking Dt), e a nova regra "Previsão de entrega (resposta)" atualiza a data quando alguém responde o Agendamento de Entrega.');
     }
+    // 0.24.2: sem o PEDIDO NOVO, a linha criada pelo seda.run usa a tabela do próprio e-mail (cliente, cidade, UF, valor)
+    if (r.nome === 'Comissão SEDA' && Array.isArray(r.campos) && r.gravar_junto && !r.campos.some(c => c.reserva) && sedaPadrao?.campos?.some(c => c.reserva)) {
+      const novos = sedaPadrao.campos.filter(c => c.reserva && !r.campos.some(x => x.coluna === c.coluna)).map(c => ({ ...c }));
+      const i = r.campos.findIndex(c => c.coluna === 'PREVISÃO DE ENTREGA');
+      r.campos.splice(i < 0 ? r.campos.length : i, 0, ...novos);
+      r.usar_claude = false;
+      feitas.push('Regra "Comissão SEDA": sem o e-mail PEDIDO NOVO, a linha criada na 30,06 usa cliente, cidade, UF, valor e quantidade da tabela do próprio e-mail do seda.run.');
+    }
   }
   return feitas;
 }

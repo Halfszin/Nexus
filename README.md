@@ -95,6 +95,8 @@ Cadastre a chave (`e2a_...`) em **Configurações → Agenda Samsung**. Ela fica
 
 Fluxo: **Pedido novo** (cria em PEDIDOS) → **Pagamento** (move para a 30,06 como PAGO) → **seda.run** (troca para PAGO COMISSÃO).
 
+Se o e-mail PEDIDO NOVO do BO não estiver no Outlook, a linha é criada com o que a tabela do agendamento traz: cliente (Ship-To Name), cidade, UF, valor (A/R Amount) e quantidade. EQUIPAMENTO e VENDEDOR ficam em branco, e o aviso diz isso.
+
 **Previsão de entrega:** o e-mail do seda.run também grava a data da coluna *Booking Dt* na coluna **PREVISÃO DE ENTREGA** da linha do BO. Quando alguém responde o "Agendamento de Entrega" (RES:) com "considerar a data de entrega para DD/MM/AAAA", a regra **Previsão de entrega (resposta)** troca a data. O BO é lido do e-mail original citado na resposta. Se a coluna PREVISÃO DE ENTREGA não existir em PEDIDOS ou na 30,06, o Nexus a cria no fim do cabeçalho. Se a data já for a mesma, não muda nada. Para reprocessar um e-mail antigo, use "Testar e-mail selecionado".
 
 Cada regra diz: quando o assunto/remetente contém X, extrair os campos e fazer uma ação na planilha.
