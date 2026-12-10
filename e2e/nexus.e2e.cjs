@@ -47,7 +47,7 @@ const naPasta = async serie => {
 
 test('abre no Início com os módulos e o quadro Hoje', async () => {
   assert.ok((await win.$$('.modulos .modulo')).length >= 6)
-  await win.waitForSelector('#hojeLista li')
+  await win.waitForSelector('#hojeCartoes > *')
 })
 
 test('senhas: cadastra, bloqueia repetida e exclui de verdade (senha e máquina)', async () => {

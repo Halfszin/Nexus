@@ -664,33 +664,73 @@ window.addEventListener('message', ev => {
   if ($('tela-target').classList.contains('ativa')) irPara('target', d.pagina); else renderNav();
 });
 
-// ---------- Início: quadro "Hoje" com o que pede ação em cada módulo (clicar leva ao módulo)
+// ---------- Início: quadro "Hoje": um cartão-resumo por módulo com o que pede ação; clicar abre a lista daquele módulo
+let hojeAberto = null;   // módulo com a lista aberta embaixo dos cartões
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 function renderHoje() {
-  const itens = [];   // { nivel: erro|aviso|info, modulo, titulo, detalhe, ir: {tela}|{target} }
+  const itens = [];   // { mod, nivel: erro|aviso|info, titulo, detalhe, ir: {tela, maq}|{target} }
   for (const a of estadoTarget.atencao || [])
-    itens.push({ nivel: a.nivel, modulo: 'Empréstimo', titulo: a.texto, detalhe: a.situacao, ir: { target: 'emprestimos' } });
+    itens.push({ mod: 'emprestimo', nivel: a.nivel, titulo: a.texto, detalhe: a.situacao, ir: { target: 'emprestimos' } });
   for (const m of maquinas) {
     for (const s of m.senhas) {
       const d = diasAte(s.vencimento);
       if (d === null || d > 5) continue;
-      itens.push({ nivel: d < 0 ? 'erro' : 'aviso', modulo: 'Senhas', titulo: `${m.modelo} (nº ${m.serie}) · ${s.nome}`, detalhe: prazo(d), ir: { tela: 'senhas', maq: m.id } });
+      itens.push({ mod: 'senhas', nivel: d < 0 ? 'erro' : 'aviso', titulo: `${m.modelo} (nº ${m.serie}) · ${s.nome}`, detalhe: prazo(d), ir: { tela: 'senhas', maq: m.id } });
     }
-    if (repetidas(m).size) itens.push({ nivel: 'aviso', modulo: 'Senhas', titulo: `${m.modelo} (nº ${m.serie})`, detalhe: 'Tem senha repetida', ir: { tela: 'senhas', maq: m.id } });
+    if (repetidas(m).size) itens.push({ mod: 'senhas', nivel: 'aviso', repetida: true, titulo: `${m.modelo} (nº ${m.serie})`, detalhe: 'Tem senha repetida', ir: { tela: 'senhas', maq: m.id } });
   }
-  const g = agruparEmails(), problemas = g.filter(x => x.estado === 'aviso' || x.estado === 'erro').length;
-  if (problemas) itens.push({ nivel: 'aviso', modulo: 'Outlook', titulo: `${problemas} e-mail(s) que o Nexus não conseguiu tratar hoje`, detalhe: 'Veja o motivo em E-mails tratados', ir: { tela: 'atividade' } });
+  for (const g of agruparEmails().filter(x => x.estado === 'aviso' || x.estado === 'erro'))
+    itens.push({ mod: 'outlook', nivel: g.estado, titulo: g.assunto || '(sem assunto)', detalhe: g.resultado || '', ir: { tela: 'atividade' } });
   const hoje = hojeIso(), ag = ultimaAgenda && ultimaAgenda.de <= hoje && ultimaAgenda.ate >= hoje ? ultimaAgenda.atendimentos.filter(a => a.data === hoje) : [];
   for (const a of ag)
-    itens.push({ nivel: 'info', modulo: 'Agenda', titulo: `${a.hora || '—'} · ${a.tecnico || 'Sem técnico'} · ${TIPOS[a.tipo] || a.tipo}`, detalhe: `Chamado ${a.chamado || '—'} · ${SITUACOES[a.situacao] || a.situacao}`, ir: { tela: 'agenda' } });
-  const ordem = { erro: 0, aviso: 1, info: 2 };
-  itens.sort((a, b) => ordem[a.nivel] - ordem[b.nivel]);
-  $('hojeData').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  $('hojeLista').innerHTML = itens.length ? itens.map(i => `
-    <li><button class="hoje-item ${i.nivel}" data-hoje='${esc(JSON.stringify(i.ir))}'>
-      <span class="hoje-modulo">${esc(i.modulo)}</span><strong>${esc(i.titulo)}</strong><span class="hoje-detalhe">${esc(i.detalhe)}</span>
-    </button></li>`).join('')
-    : '<li class="hoje-vazio">✓ Nada pendente hoje: nenhum empréstimo ou senha vencendo e nenhum e-mail com problema.</li>';
+    itens.push({ mod: 'agenda', nivel: 'info', realizado: a.situacao === 'realizado', titulo: `${a.hora || '—'} · ${a.tecnico || 'Sem técnico'} · ${TIPOS[a.tipo] || a.tipo}`, detalhe: `Chamado ${a.chamado || '—'} · ${SITUACOES[a.situacao] || a.situacao}`, ir: { tela: 'agenda' } });
+
+  const conta = (l, f) => l.filter(f).length;
+  const MODS = {
+    emprestimo: { nome: 'Empréstimos', ir: { target: 'emprestimos' }, rotulo: l => plural(l.length, 'empréstimo pede ação', 'empréstimos pedem ação'),
+      resumo: l => [conta(l, i => i.nivel === 'erro') && plural(conta(l, i => i.nivel === 'erro'), 'vencido', 'vencidos'), conta(l, i => i.nivel === 'aviso') && `${conta(l, i => i.nivel === 'aviso')} vence(m) em até 5 dias`] },
+    senhas: { nome: 'Senhas', ir: { tela: 'senhas' }, rotulo: l => plural(conta(l, i => !i.repetida), 'senha vencendo', 'senhas vencendo') ,
+      resumo: l => [conta(l, i => i.nivel === 'erro') && plural(conta(l, i => i.nivel === 'erro'), 'vencida', 'vencidas'), conta(l, i => i.nivel === 'aviso' && !i.repetida) && `${conta(l, i => i.nivel === 'aviso' && !i.repetida)} a vencer`, conta(l, i => i.repetida) && plural(conta(l, i => i.repetida), 'máquina com repetida', 'máquinas com repetida')] },
+    outlook: { nome: 'Outlook', ir: { tela: 'atividade' }, rotulo: l => plural(l.length, 'e-mail com problema', 'e-mails com problema'), resumo: () => ['não tratados hoje: veja o motivo'] },
+    agenda: { nome: 'Agenda', ir: { tela: 'agenda' }, rotulo: l => plural(l.length, 'atendimento hoje', 'atendimentos hoje'),
+      resumo: l => [conta(l, i => i.realizado) && plural(conta(l, i => i.realizado), 'realizado', 'realizados'), conta(l, i => !i.realizado) && plural(conta(l, i => !i.realizado), 'agendado', 'agendados')] },
+  };
+  const pior = l => l.some(i => i.nivel === 'erro') ? 'erro' : l.some(i => i.nivel === 'aviso') ? 'aviso' : 'info';
+  const grupos = Object.keys(MODS).map(k => ({ k, l: itens.filter(i => i.mod === k) })).filter(g => g.l.length)
+    .sort((a, b) => ({ erro: 0, aviso: 1, info: 2 })[pior(a.l)] - ({ erro: 0, aviso: 1, info: 2 })[pior(b.l)]);
+  if (!grupos.some(g => g.k === hojeAberto)) hojeAberto = null;
+
+  const data = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const pend = grupos.filter(g => g.k !== 'agenda').reduce((n, g) => n + g.l.length, 0);
+  $('hojeData').textContent = maiuscula(data);
+  $('hojeResumo').textContent = pend ? `${plural(pend, 'item pede', 'itens pedem')} sua atenção` : 'Tudo em dia';
+  $('hojeResumo').className = 'hoje-status ' + (pend ? pior(itens) : 'ok');
+  const icone = k => document.querySelector(`.modulos .modulo.${k} .mod-icone`)?.innerHTML || '';
+  $('hojeCartoes').innerHTML = grupos.length ? grupos.map(({ k, l }) => {
+    const m = MODS[k], n = k === 'senhas' ? conta(l, i => !i.repetida) || l.length : l.length;
+    return `<button class="hoje-cartao ${k} ${pior(l)}${hojeAberto === k ? ' aberto' : ''}" data-hoje-mod="${k}" aria-expanded="${hojeAberto === k}">
+      <span class="hoje-ic">${icone(k)}</span>
+      <span class="hoje-txt"><span class="hoje-nome">${esc(m.nome)}</span><strong><b>${n}</b> ${esc(m.rotulo(l).replace(/^\d+ /, ''))}</strong>
+        <span class="hoje-sub">${esc(m.resumo(l).filter(Boolean).join(' · '))}</span></span>
+      <span class="hoje-ponto" aria-hidden="true"></span>
+    </button>`;
+  }).join('') : `<div class="hoje-tudo-ok"><span class="hoje-check">✓</span><span><strong>Nada pendente hoje</strong><span class="hoje-sub">Nenhum empréstimo ou senha vencendo e nenhum e-mail com problema.</span></span></div>`;
+
+  const aberto = grupos.find(g => g.k === hojeAberto);
+  $('hojeLista').hidden = !aberto;
+  if (aberto) {
+    const MAX = 6, l = [...aberto.l].sort((x, y) => ({ erro: 0, aviso: 1, info: 2 })[x.nivel] - ({ erro: 0, aviso: 1, info: 2 })[y.nivel]);
+    $('hojeLista').innerHTML = l.slice(0, MAX).map(i => `
+      <li><button class="hoje-item ${i.nivel}" data-hoje='${esc(JSON.stringify(i.ir))}'><strong>${esc(i.titulo)}</strong><span class="hoje-detalhe">${esc(i.detalhe)}</span></button></li>`).join('') +
+      `<li><button class="link hoje-mais" data-hoje='${esc(JSON.stringify(MODS[aberto.k].ir))}'>${l.length > MAX ? `Ver os ${l.length} em ${MODS[aberto.k].nome}` : `Abrir ${MODS[aberto.k].nome}`} →</button></li>`;
+  }
 }
+$('hojeCartoes').addEventListener('click', e => {
+  const b = e.target.closest('[data-hoje-mod]');
+  if (!b) return;
+  hojeAberto = hojeAberto === b.dataset.hojeMod ? null : b.dataset.hojeMod;
+  renderHoje();
+});
 $('hojeLista').addEventListener('click', e => {
   const b = e.target.closest('[data-hoje]');
   if (!b) return;

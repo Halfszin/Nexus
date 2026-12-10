@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.22.9
+- Quadro Hoje refeito: um cartão-resumo por módulo (ícone e cor do módulo, número grande, resumo curto) e a lista só abre ao clicar no cartão, ordenada da mais grave; selo "N itens pedem sua atenção" / "Tudo em dia".
+
 ## 0.22.8
 - Início: quadro **Hoje** com o que pede ação (empréstimos e senhas vencidos ou a 5 dias, e-mails com problema, agenda do dia); clicar leva ao módulo.
 - Testes de ponta a ponta (`e2e/`, Playwright + Electron): o GitHub abre o Nexus no Windows e clica nas telas antes de publicar; se falhar, não publica.
