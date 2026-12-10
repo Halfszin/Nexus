@@ -287,7 +287,10 @@ function descreverGatilho(r) {
 }
 function descreverAbas(r) {
   if (r.acao === 'mover_linha') return `${r.aba_origem} → ${r.aba_destino}`;
-  if (r.acao === 'alterar_status') return `${(r.abas || []).join(', ')} · ${r.coluna_status} = “${r.valor_status}”`;
+  if (r.acao === 'alterar_status') {
+    const grava = [r.valor_status && `${r.coluna_status} = “${r.valor_status}”`, ...(r.gravar_junto || [])].filter(Boolean);
+    return `${(r.abas || []).join(', ')} · ${grava.join(' + ')}`;
+  }
   return r.aba || '—';
 }
 
@@ -332,8 +335,8 @@ function validarRegra(r) {
     return 'Os "campos" precisam incluir a coluna_chave, para o Nexus saber qual cliente procurar.';
   if (r.acao === 'adicionar_linha' && !r.aba) return 'Falta a "aba".';
   if (r.acao === 'mover_linha' && (!r.aba_origem || !r.aba_destino)) return 'Faltam "aba_origem" e "aba_destino".';
-  if (r.acao === 'alterar_status' && (!Array.isArray(r.abas) || !r.coluna_status || !r.valor_status))
-    return 'Faltam "abas" (lista), "coluna_status" ou "valor_status".';
+  if (r.acao === 'alterar_status' && (!Array.isArray(r.abas) || !((r.coluna_status && r.valor_status) || r.gravar_junto?.length)))
+    return 'Faltam "abas" (lista) e "coluna_status" + "valor_status" (ou "gravar_junto").';
   return null;
 }
 

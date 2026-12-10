@@ -161,7 +161,30 @@
           "descricao": "número do BO, no formato BO_ seguido de números",
           "tipo": "texto",
           "regex": "(BO_\\d+)"
-        }
+        },
+        { "coluna": "PREVISÃO DE ENTREGA", "descricao": "data da coluna Booking Dt da tabela (a primeira data depois do BO)", "tipo": "data", "regex": "BO_\\d+[\\s\\S]{0,800}?(\\d{1,2}/\\d{1,2}/\\d{4})" }
+      ],
+      "gravar_junto": ["PREVISÃO DE ENTREGA"],
+      "criar_colunas": ["PREVISÃO DE ENTREGA"]
+    },
+    {
+      "nome": "Previsão de entrega (resposta)",
+      "ativa": true,
+      "direcao": "recebido",
+      "assunto_contem": "Agendamento de Entrega",
+      "remetente_contem": "",
+      "so_respostas": true,
+      "acao": "alterar_status",
+      "abas": ["30,06", "PEDIDOS"],
+      "coluna_chave": "BO",
+      "coluna_status": "",
+      "valor_status": "",
+      "gravar_junto": ["PREVISÃO DE ENTREGA"],
+      "criar_colunas": ["PREVISÃO DE ENTREGA"],
+      "usar_claude": false,
+      "campos": [
+        { "coluna": "BO", "descricao": "número do BO (no e-mail original citado na resposta)", "tipo": "texto", "regex": "(BO_\\d+)" },
+        { "coluna": "PREVISÃO DE ENTREGA", "descricao": "nova data de entrega pedida na resposta", "tipo": "data", "regex": "data de entrega para\\s*(?:o dia\\s*)?(\\d{1,2}/\\d{1,2}/\\d{4})" }
       ]
     }
   ],

@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.23.1'
+$Versao = '0.24.0'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -126,9 +126,11 @@ function Test-ContaVigiada([string]$Conta) {
 }
 
 function Find-Regra([string]$Assunto, [string]$Remetente, [string]$Direcao, [string]$Conta) {
-    if ($Cfg.ignorar_respostas -and $Assunto -match '^\s*(re|res|enc|fw|fwd|tr)\s*:') { return $null }
+    $resposta = $Assunto -match '^\s*(re|res|enc|fw|fwd|tr)\s*:'
     foreach ($r in $Cfg.regras) {
         if (-not $r.ativa) { continue }
+        # "so_respostas": só respostas (ex.: a SEDA corrigindo a data de entrega); as demais ignoram respostas
+        if ($r.so_respostas) { if (-not $resposta) { continue } } elseif ($resposta -and $Cfg.ignorar_respostas) { continue }
         if (-not $r.assunto_contem -and -not $r.remetente_contem) { continue }
         if ($r.direcao -and $r.direcao -ne 'qualquer' -and $r.direcao -ne $Direcao) { continue }
         if ($r.conta_contem -and -not (Test-Contem $Conta $r.conta_contem)) { continue }
@@ -248,7 +250,7 @@ function Invoke-Extracao($Info, $Regra) {
         if ($null -eq $v -and -not $c.anexo) { $faltando += $c }   # o que vem do anexo não é adivinhado pelo Claude
     }
     if ($faltando.Count -eq 0) { Write-Log 'Dados extraídos por regex (sem usar o Claude).'; return $dados }
-    if (-not $Cfg.claude.ativo) { return $dados }
+    if (-not $Cfg.claude.ativo -or $Regra.usar_claude -eq $false) { return $dados }
 
     $ia = Invoke-Claude $Info $faltando $Regra
     if ($ia) {
@@ -517,6 +519,21 @@ function Get-Coluna($Mapa, [string]$Nome, [string]$Aba) {
     $Mapa[$k]
 }
 
+function Get-ColunaOuCria($Ws, $Mapa, [string]$Nome, [string]$Aba, $Regra) {
+    # Coluna listada em "criar_colunas" da regra: se não existe, é criada no fim do cabeçalho (com o formato do vizinho).
+    $k = ConvertTo-Chave $Nome
+    if ($Mapa.ContainsKey($k)) { return $Mapa[$k] }
+    if (-not (@($Regra.criar_colunas) | Where-Object { (ConvertTo-Chave $_) -eq $k })) { return (Get-Coluna $Mapa $Nome $Aba) }
+    $lin = [int]$Cfg.planilha.linha_cabecalho
+    $c = $Ws.Cells.Item($lin, $Ws.Columns.Count).End($xlToLeft).Column + 1
+    try { [void]$Ws.Cells.Item($lin, $c - 1).Copy($Ws.Cells.Item($lin, $c)) } catch {}
+    Set-Valor $Ws.Cells.Item($lin, $c) $Nome.ToUpper()
+    Set-MarcaTeste $Ws.Cells.Item($lin, $c)
+    Write-Log "Coluna '$($Nome.ToUpper())' criada na aba $Aba (coluna $c)." 'OK'
+    $Mapa[$k] = $c
+    $c
+}
+
 function Get-UltimaLinha($Ws, [int]$Col) {
     $lin = [int]$Cfg.planilha.linha_cabecalho
     $u = $Ws.Cells.Item($Ws.Rows.Count, $Col).End($xlUp).Row
@@ -655,6 +672,7 @@ function New-LinhaDestino($Wb, $Regra, $Dados, $Tipos, [string]$Origem) {
     $ja = Find-Linhas $ws $col $chave
     $onde = if ($Regra.aba_origem) { [string]$Regra.aba_origem } else { @($Regra.abas | Where-Object { $_ -ne $Regra.aba_destino }) -join ', ' }
     if ($ja.Count -gt 0) { return (New-Resultado $false "'$chave' não estava em $onde, mas já está na aba $($Regra.aba_destino) (linha $($ja -join ', ')). Nada foi criado.") }
+    foreach ($n in @($Regra.criar_colunas | Where-Object { $_ })) { if ($Dados.Contains([string]$n)) { [void](Get-ColunaOuCria $ws $cab $n $Regra.aba_destino $Regra) } }
     $r = New-Linha $ws $col
     $preenchidas = @{}
     foreach ($k in @($Dados.Keys)) {
@@ -697,24 +715,42 @@ function Get-DadosDoPedido($Regra, [string]$Chave) {
 }
 
 function Set-StatusPlanilha($Wb, $Regra, $Dados) {
+    # Grava o status (valor_status) e as colunas de "gravar_junto" (ex.: PREVISÃO DE ENTREGA) na linha do BO.
     $chave = $Dados[[string]$Regra.coluna_chave]
+    $tipos = @{}
+    foreach ($c in @(Get-Campos $Regra)) { $tipos[(ConvertTo-Chave $c.coluna)] = [string]$c.tipo }
+    $alvos = @()
+    if ($Regra.valor_status) { $alvos += , @([string]$Regra.coluna_status, [string]$Regra.valor_status) }
+    foreach ($n in @($Regra.gravar_junto | Where-Object { $_ })) {
+        if ($null -ne $Dados[[string]$n] -and ([string]$Dados[[string]$n]).Trim()) { $alvos += , @([string]$n, $Dados[[string]$n]) }
+    }
+    if (-not $alvos.Count) { return (New-Resultado $false "O e-mail não traz o que gravar ($(@($Regra.gravar_junto) -join ', ')) para '$chave'. Nada a mudar.") }
     foreach ($nomeAba in @($Regra.abas)) {
         $ws = Get-Aba $Wb $nomeAba
         $cab = Get-Cabecalho $ws
         $col = Get-Coluna $cab $Regra.coluna_chave $nomeAba
         $linhas = Find-Linhas $ws $col $chave
-        if ($linhas.Count -gt 1) { return (New-Resultado $false "'$chave' aparece $($linhas.Count) vezes na aba $nomeAba. Não alterei o status.") }
+        if ($linhas.Count -gt 1) { return (New-Resultado $false "'$chave' aparece $($linhas.Count) vezes na aba $nomeAba. Não alterei.") }
         if ($linhas.Count -eq 1) {
-            $cs = Get-Coluna $cab $Regra.coluna_status $nomeAba
-            $cel = $ws.Cells.Item($linhas[0], $cs)
-            if (([string]$cel.Value2).Trim() -ieq ([string]$Regra.valor_status).Trim()) {
-                $r1 = New-Resultado $false "'$chave' já está como '$($Regra.valor_status)' (aba $nomeAba, linha $($linhas[0])): nada a mudar."
+            $l = $linhas[0]; $feito = @(); $iguais = @()
+            foreach ($a in $alvos) {
+                $c = Get-ColunaOuCria $ws $cab $a[0] $nomeAba $Regra
+                $cel = $ws.Cells.Item($l, $c)
+                $tipo = $tipos[(ConvertTo-Chave $a[0])]
+                $novo = if ($tipo -eq 'data') { ConvertTo-Data $a[1] } else { $null }
+                $atual = $cel.Value2
+                $igual = if ($novo) { $atual -is [double] -and [datetime]::FromOADate($atual).Date -eq $novo.Date } else { ([string]$atual).Trim() -ieq ([string]$a[1]).Trim() }
+                $texto = if ($novo) { $novo.ToString('dd/MM/yyyy') } else { [string]$a[1] }
+                if ($igual) { $iguais += "$($a[0]) = $texto"; continue }
+                Set-Celula $ws $l $c $a[1] $tipo
+                $feito += "$($a[0]) = $texto"
+            }
+            if (-not $feito.Count) {
+                $r1 = New-Resultado $false "'$chave' já está com $($iguais -join ' e ') (aba $nomeAba, linha $l): nada a mudar."
                 $r1 | Add-Member NoteProperty JaFeito $true
                 return $r1
             }
-            Set-Valor $cel ([string]$Regra.valor_status)
-            Set-MarcaTeste $cel
-            return (New-Resultado $true "Status de '$chave' alterado para '$($Regra.valor_status)' (aba $nomeAba, linha $($linhas[0])).")
+            return (New-Resultado $true "'$chave' (aba $nomeAba, linha $l): $($feito -join ' e ')$(if ($iguais.Count) { " (já estava: $($iguais -join ', '))" }).")
         }
     }
     $r0 = New-Resultado $false "'$chave' não encontrado nas abas: $(@($Regra.abas) -join ', ')."

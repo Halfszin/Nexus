@@ -19,11 +19,21 @@ test('regra que a pessoa editou não é tocada', () => {
 });
 
 test('Comissão SEDA instalada ganha o "criar na 30,06 se não achar" da regra padrão', () => {
-  const c = { regras: [{ nome: 'Comissão SEDA', acao: 'alterar_status', abas: ['30,06', 'PEDIDOS'], assunto_contem: '', remetente_contem: 'seda.run' }] };
+  const c = { regras: [{ nome: 'Comissão SEDA', acao: 'alterar_status', abas: ['30,06', 'PEDIDOS'], assunto_contem: '', remetente_contem: 'seda.run', gravar_junto: ['PREVISÃO DE ENTREGA'] }] };
   assert.strictEqual(corrigirRegras(c, padrao).length, 1);
   const r = c.regras[0];
   assert.deepStrictEqual([r.criar_se_nao_achar, r.aba_destino, r.dados_de_regra], [true, '30,06', 'Pedido novo']);
   assert.deepStrictEqual(r.campos_extras.map(x => x.coluna), ['STATUS', 'MÊS', 'QUARTER', 'PEDIDO']);
   assert.strictEqual(r.campos_extras[0].valor, 'PAGO COMISSÃO');
+  assert.strictEqual(corrigirRegras(c, padrao).length, 0, 'não repete');
+});
+
+test('Comissão SEDA instalada passa a gravar a PREVISÃO DE ENTREGA e ganha a regra da resposta', () => {
+  const c = { regras: [{ nome: 'Comissão SEDA', acao: 'alterar_status', criar_se_nao_achar: true, campos: [{ coluna: 'BO', regex: '(BO_\\d+)' }] }, { nome: 'Pagamento' }] };
+  assert.strictEqual(corrigirRegras(c, padrao).length, 1);
+  assert.deepStrictEqual(c.regras.map(r => r.nome), ['Comissão SEDA', 'Previsão de entrega (resposta)', 'Pagamento']);
+  assert.deepStrictEqual(c.regras[0].campos.map(x => x.coluna), ['BO', 'PREVISÃO DE ENTREGA']);
+  assert.deepStrictEqual(c.regras[0].gravar_junto, ['PREVISÃO DE ENTREGA']);
+  assert.strictEqual(c.regras[1].so_respostas, true);
   assert.strictEqual(corrigirRegras(c, padrao).length, 0, 'não repete');
 });
