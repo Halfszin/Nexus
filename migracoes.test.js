@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { corrigirRegras } = require('./migracoes');
+const padrao = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'motor', 'config.json'), 'utf8').replace(/^\uFEFF/, ''));
 
 test('Comissão SEDA de fábrica passa a olhar o remetente', () => {
   const c = { regras: [{ nome: 'Comissão SEDA', assunto_contem: 'SEDA.run', remetente_contem: '' }, { nome: 'Pagamento', assunto_contem: 'PAGAMENTO' }] };
@@ -15,4 +16,14 @@ test('regra que a pessoa editou não é tocada', () => {
   const c = { regras: [{ nome: 'Comissão SEDA', assunto_contem: 'SEDA.run', remetente_contem: 'samsung' }] };
   assert.strictEqual(corrigirRegras(c).length, 0);
   assert.strictEqual(c.regras[0].remetente_contem, 'samsung');
+});
+
+test('Comissão SEDA instalada ganha o "criar na 30,06 se não achar" da regra padrão', () => {
+  const c = { regras: [{ nome: 'Comissão SEDA', acao: 'alterar_status', abas: ['30,06', 'PEDIDOS'], assunto_contem: '', remetente_contem: 'seda.run' }] };
+  assert.strictEqual(corrigirRegras(c, padrao).length, 1);
+  const r = c.regras[0];
+  assert.deepStrictEqual([r.criar_se_nao_achar, r.aba_destino, r.dados_de_regra], [true, '30,06', 'Pedido novo']);
+  assert.deepStrictEqual(r.campos_extras.map(x => x.coluna), ['STATUS', 'MÊS', 'QUARTER', 'PEDIDO']);
+  assert.strictEqual(r.campos_extras[0].valor, 'PAGO COMISSÃO');
+  assert.strictEqual(corrigirRegras(c, padrao).length, 0, 'não repete');
 });

@@ -2,13 +2,19 @@
 // Só muda a regra se ela ainda está exatamente como veio de fábrica: o que a pessoa editou não é tocado.
 
 /** 0.23.0: "Comissão SEDA" procurava "SEDA.run" no assunto, mas ele vem no remetente (seda.run12@samsung.com). */
-function corrigirRegras(config) {
+function corrigirRegras(config, padrao) {
   const feitas = [];
+  const sedaPadrao = (padrao?.regras || []).find(r => r.nome === 'Comissão SEDA');
   for (const r of config?.regras || []) {
     if (r.nome === 'Comissão SEDA' && String(r.assunto_contem || '').toLowerCase() === 'seda.run' && !r.remetente_contem) {
       r.assunto_contem = '';
       r.remetente_contem = 'seda.run';
       feitas.push('Regra "Comissão SEDA" passou a reconhecer o e-mail pelo remetente (seda.run), não pelo assunto.');
+    }
+    // 0.23.1: BO que não está em PEDIDOS nem na 30,06 é criado na 30,06 como PAGO COMISSÃO (dados do PEDIDO NOVO)
+    if (r.nome === 'Comissão SEDA' && r.acao === 'alterar_status' && r.criar_se_nao_achar === undefined && sedaPadrao?.criar_se_nao_achar) {
+      for (const k of ['criar_se_nao_achar', 'aba_destino', 'dados_de_regra', 'campos_extras']) r[k] = JSON.parse(JSON.stringify(sedaPadrao[k]));
+      feitas.push('Regra "Comissão SEDA": se o BO não estiver em PEDIDOS nem na 30,06, agora ela cria a linha na 30,06 como PAGO COMISSÃO.');
     }
   }
   return feitas;

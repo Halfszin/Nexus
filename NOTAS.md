@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.23.1
+- seda.run: BO que não está em PEDIDOS nem na 30,06 é criado na 30,06 como PAGO COMISSÃO (dados do e-mail PEDIDO NOVO achado no Outlook; MÊS/QUARTER pela data do e-mail do seda.run; PEDIDO = B3B se o seda.run ou o pedido novo envolve @bluehealth). BO já como PAGO COMISSÃO: "já estava certo", não grava de novo. Lógica de criar a linha que falta juntada em New-RegistroFaltante (Pagamento e seda.run). migracoes.js leva isso às regras instaladas.
+
 ## 0.23.0
 - Regra "Comissão SEDA": reconhece o e-mail pelo remetente (seda.run12@samsung.com), não pelo assunto ("Agendamento de Entrega - ..." não tem SEDA.run). Continua marcando PAGO COMISSÃO (confirmado pelo Rafael). migracoes.js corrige sozinho a regra instalada em cada PC, se ela ainda estiver como veio de fábrica.
 

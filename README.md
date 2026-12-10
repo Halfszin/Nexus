@@ -91,7 +91,9 @@ Cadastre a chave (`e2a_...`) em **Configurações → Agenda Samsung**. Ela fica
 
 **Pagamento:** e-mail com "PAGAMENTO" no assunto move a linha do BO de PEDIDOS para a 30,06 como PAGO, com MÊS e QUARTER do e-mail e PEDIDO = B3B (e-mail com @bluehealth) ou SAMSUNG. Se o BO não está em PEDIDOS, o Nexus procura o e-mail PEDIDO NOVO desse BO no Outlook e cria a linha direto na 30,06 com os dados dele.
 
-**Comissão SEDA:** e-mail recebido do remetente seda.run (ex.: "Agendamento de Entrega") muda o STATUS do BO para PAGO COMISSÃO, na 30,06 ou em PEDIDOS.
+**Comissão SEDA:** e-mail recebido do remetente seda.run (ex.: "Agendamento de Entrega") muda o STATUS do BO para PAGO COMISSÃO, na 30,06 ou em PEDIDOS. Se já estiver como PAGO COMISSÃO, não muda nada. Se o BO não estiver em nenhuma das duas, o Nexus procura o e-mail PEDIDO NOVO dele no Outlook e cria a linha na 30,06 como PAGO COMISSÃO, com MÊS e QUARTER da data do e-mail do seda.run e PEDIDO = B3B se algum dos e-mails envolve @bluehealth.
+
+Fluxo: **Pedido novo** (cria em PEDIDOS) → **Pagamento** (move para a 30,06 como PAGO) → **seda.run** (troca para PAGO COMISSÃO).
 
 Cada regra diz: quando o assunto/remetente contém X, extrair os campos e fazer uma ação na planilha.
 As colunas precisam ter **o mesmo texto do cabeçalho** (maiúsculas e acentos não importam).

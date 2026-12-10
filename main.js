@@ -32,7 +32,7 @@ if (app.isPackaged && !fs.existsSync(CONFIG)) {
 let regrasCorrigidas = [];
 try {
   const c = JSON.parse(fs.readFileSync(CONFIG, 'utf8').replace(/^\uFEFF/, ''));
-  regrasCorrigidas = corrigirRegras(c);
+  regrasCorrigidas = corrigirRegras(c, JSON.parse(fs.readFileSync(path.join(MOTOR, 'config.json'), 'utf8').replace(/^\uFEFF/, '')));
   if (regrasCorrigidas.length) fs.writeFileSync(CONFIG, JSON.stringify(c, null, 2), 'utf8');
 } catch { /* sem config ainda: nada a corrigir */ }
 

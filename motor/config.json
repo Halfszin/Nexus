@@ -146,6 +146,15 @@
       "coluna_chave": "BO",
       "coluna_status": "STATUS",
       "valor_status": "PAGO COMISSÃO",
+      "criar_se_nao_achar": true,
+      "aba_destino": "30,06",
+      "dados_de_regra": "Pedido novo",
+      "campos_extras": [
+        { "coluna": "STATUS", "descricao": "comissão paga", "tipo": "texto", "valor": "PAGO COMISSÃO" },
+        { "coluna": "MÊS", "descricao": "mês do e-mail do seda.run", "tipo": "texto", "auto": "mes" },
+        { "coluna": "QUARTER", "descricao": "trimestre do e-mail do seda.run", "tipo": "texto", "auto": "quarter" },
+        { "coluna": "PEDIDO", "descricao": "B3B se o e-mail (ou o do pedido novo) envolve @bluehealth, senão SAMSUNG", "tipo": "texto", "valor": "SAMSUNG", "se_contem": { "bluehealth": "B3B" } }
+      ],
       "campos": [
         {
           "coluna": "BO",
