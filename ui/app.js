@@ -274,6 +274,7 @@ function renderTudoEventos() {
   contar(grupos);
   renderAcoes(grupos, semRegra);
   renderFeed(grupos, semRegra);
+  renderHoje();
 }
 
 // ---------- regras
@@ -469,6 +470,7 @@ async function consultarAgenda(periodo = periodoAgenda || periodoDoFormulario())
   ultimaAgenda = r;
   ultimaAgenda.horario = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   mostrarAgenda();
+  renderHoje();
 }
 
 // o calendário foi para dias que a última consulta não trouxe: consulta esses dias (com os mesmos filtros)
@@ -654,11 +656,48 @@ $('btnApagarChave').addEventListener('click', async () => {
 window.addEventListener('message', ev => {
   const d = ev.data;
   if (ev.source !== $('quadroTarget').contentWindow || d?.tipo !== 'target') return;
-  Object.assign(estadoTarget, { emAberto: d.emAberto, criarPedidos: d.criarPedidos });
+  Object.assign(estadoTarget, { emAberto: d.emAberto, criarPedidos: d.criarPedidos, atencao: d.atencao || [] });
+  renderHoje();
   enviarTemaAoTarget();   // o quadro avisa quando carrega: responde com o tema
   $('modInfoEmprestimos').hidden = !d.emAberto;
   $('modInfoEmprestimos').textContent = `${d.emAberto} em aberto`;
   if ($('tela-target').classList.contains('ativa')) irPara('target', d.pagina); else renderNav();
+});
+
+// ---------- Início: quadro "Hoje" com o que pede ação em cada módulo (clicar leva ao módulo)
+function renderHoje() {
+  const itens = [];   // { nivel: erro|aviso|info, modulo, titulo, detalhe, ir: {tela}|{target} }
+  for (const a of estadoTarget.atencao || [])
+    itens.push({ nivel: a.nivel, modulo: 'Empréstimo', titulo: a.texto, detalhe: a.situacao, ir: { target: 'emprestimos' } });
+  for (const m of maquinas) {
+    for (const s of m.senhas) {
+      const d = diasAte(s.vencimento);
+      if (d === null || d > 5) continue;
+      itens.push({ nivel: d < 0 ? 'erro' : 'aviso', modulo: 'Senhas', titulo: `${m.modelo} (nº ${m.serie}) · ${s.nome}`, detalhe: prazo(d), ir: { tela: 'senhas', maq: m.id } });
+    }
+    if (repetidas(m).size) itens.push({ nivel: 'aviso', modulo: 'Senhas', titulo: `${m.modelo} (nº ${m.serie})`, detalhe: 'Tem senha repetida', ir: { tela: 'senhas', maq: m.id } });
+  }
+  const g = agruparEmails(), problemas = g.filter(x => x.estado === 'aviso' || x.estado === 'erro').length;
+  if (problemas) itens.push({ nivel: 'aviso', modulo: 'Outlook', titulo: `${problemas} e-mail(s) que o Nexus não conseguiu tratar hoje`, detalhe: 'Veja o motivo em E-mails tratados', ir: { tela: 'atividade' } });
+  const hoje = hojeIso(), ag = ultimaAgenda && ultimaAgenda.de <= hoje && ultimaAgenda.ate >= hoje ? ultimaAgenda.atendimentos.filter(a => a.data === hoje) : [];
+  for (const a of ag)
+    itens.push({ nivel: 'info', modulo: 'Agenda', titulo: `${a.hora || '—'} · ${a.tecnico || 'Sem técnico'} · ${TIPOS[a.tipo] || a.tipo}`, detalhe: `Chamado ${a.chamado || '—'} · ${SITUACOES[a.situacao] || a.situacao}`, ir: { tela: 'agenda' } });
+  const ordem = { erro: 0, aviso: 1, info: 2 };
+  itens.sort((a, b) => ordem[a.nivel] - ordem[b.nivel]);
+  $('hojeData').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('hojeLista').innerHTML = itens.length ? itens.map(i => `
+    <li><button class="hoje-item ${i.nivel}" data-hoje='${esc(JSON.stringify(i.ir))}'>
+      <span class="hoje-modulo">${esc(i.modulo)}</span><strong>${esc(i.titulo)}</strong><span class="hoje-detalhe">${esc(i.detalhe)}</span>
+    </button></li>`).join('')
+    : '<li class="hoje-vazio">✓ Nada pendente hoje: nenhum empréstimo ou senha vencendo e nenhum e-mail com problema.</li>';
+}
+$('hojeLista').addEventListener('click', e => {
+  const b = e.target.closest('[data-hoje]');
+  if (!b) return;
+  const ir = JSON.parse(b.dataset.hoje);
+  if (ir.target) { document.querySelector(`.modulos [data-target="${ir.target}"]`).click(); return; }
+  irPara(ir.tela);
+  if (ir.maq) { maqAberta = ir.maq; renderSenhas(); }
 });
 
 // ---------- senhas das máquinas (lógica dos avisos em senhas.js, no processo principal)
@@ -736,6 +775,7 @@ function renderSenhas() {
   alertaSenhas = alerta;
   $('modInfoSenhas').hidden = !alerta;
   renderNav();
+  renderHoje();
   $('modInfoSenhas').textContent = [vencidas && `${vencidas} vencida(s)`, vencendo && `${vencendo} vencendo`, comRepetida && `senha repetida em ${comRepetida} máquina(s)`].filter(Boolean).join(' · ');
 
   const q = $('buscaSenhas').value.trim().toLowerCase();

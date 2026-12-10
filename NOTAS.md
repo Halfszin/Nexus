@@ -1,5 +1,14 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.22.8
+- Início: quadro **Hoje** com o que pede ação (empréstimos e senhas vencidos ou a 5 dias, e-mails com problema, agenda do dia); clicar leva ao módulo.
+- Testes de ponta a ponta (`e2e/`, Playwright + Electron): o GitHub abre o Nexus no Windows e clica nas telas antes de publicar; se falhar, não publica.
+
+## Pendências (lembrar o Rafael)
+- Propostas fase 2: precisa dos modelos .docx reais, do MODELOS.docx e de um PDF gerado.
+- Pagamentos parciais: registrar cada parcela (data e valor) na linha da 30,06.
+- Unificar as telas do Nexus no React do TARGET (módulo por módulo).
+
 ## 0.22.7
 - Senhas: excluir senha ou máquina não tinha efeito (ao fechar a confirmação a janela voltava ao foco, a lista era relida da pasta e a exclusão caía numa cópia velha). Agora a exclusão vale; excluir máquina apaga também as cópias de conflito da nuvem dela.
 

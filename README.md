@@ -42,6 +42,8 @@ O Nexus instalado procura versão nova ao abrir e a cada 4 horas, baixa em segun
 
 Para publicar uma versão nova: subir a `version` no `package.json` e enviar para o `main`. Envio sem versão nova não gera nada. Também dá para rodar à mão em Actions → Instalador do Windows → Run workflow (regera a versão atual).
 
+Antes de gerar o instalador, o GitHub roda os testes e também **abre o Nexus de verdade no Windows e clica nas telas** (`e2e/nexus.e2e.cjs`: cadastrar e excluir senha, abrir os empréstimos, copiar a ficha, Configurações gerais). Se algum falhar, a versão não é publicada. No PC: `npm run target` e depois `npm run e2e`.
+
 Para gerar no próprio PC: `npm run dist` (sai em `dist\Nexus-Setup-X.Y.Z.exe`). Ele instala só para o seu usuário (sem administrador) e cria atalho na área de trabalho.
 
 No app instalado, a configuração, os logs e os backups ficam em `%APPDATA%\Nexus` (não se perdem ao atualizar).
@@ -62,7 +64,7 @@ Sem o painel, o motor também roda sozinho: `motor\iniciar.bat` e `motor\testar.
 
 ## Início (módulos)
 
-O Nexus abre na tela **Início**, com um cartão por módulo: Empréstimo, Agenda, Senhas, Pedidos e Outlook. Dentro de um módulo, o menu da esquerda mostra só as funções dele, inclusive as **Configurações** daquele módulo, e o botão **Início** volta aos cartões. A engrenagem do Início abre as configurações gerais (abrir com o Windows).
+O Nexus abre na tela **Início**, com o quadro **Hoje** (o que pede ação: empréstimos e senhas vencidos ou nos últimos 5 dias, e-mails que o motor não conseguiu tratar e os atendimentos da agenda do dia; clicar leva ao módulo) e um cartão por módulo: Empréstimo, Agenda, Senhas, Pedidos e Outlook. Dentro de um módulo, o menu da esquerda mostra só as funções dele, inclusive as **Configurações** daquele módulo, e o botão **Início** volta aos cartões. A engrenagem do Início abre as configurações gerais (abrir com o Windows).
 
 ## Senhas das máquinas
 

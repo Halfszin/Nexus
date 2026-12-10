@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { api, type Ajustes } from "./lib/api"
 import type { Catalogo, ListaLP } from "./lib/planilhas"
-import { AVISO_DIAS, PRAZO_MAX, avisoDoDia, hojeSP, situacaoDe, usarVendedores, type Emprestimo } from "./lib/rules"
+import { AVISO_DIAS, PRAZO_MAX, avisoDoDia, hojeSP, situacaoDe, textoSituacao, usarVendedores, type Emprestimo } from "./lib/rules"
 import { CATALOGO, LP, usarPlanilhas } from "./lib/tango"
 import PedidoPage from "./pages/Pedido"
 import Emprestimos from "./pages/Emprestimos"
@@ -131,10 +131,16 @@ export default function App() {
   const atual = pagina === "pedido" && !ajustes.criarPedidos ? "emprestimos" : pagina
   const emAberto = (emprestimos ?? []).filter(e => !e.devolvido).length // selo do menu do Nexus: empréstimos não devolvidos
 
-  // conta ao menu do Nexus a página aberta, se "Novo pedido" está ligado e quantos empréstimos estão fora
+  // quadro "Hoje" do Início do Nexus: empréstimos em aberto vencidos ou nos últimos dias do prazo
+  const hoje = hojeSP()
+  const atencao = JSON.stringify((emprestimos ?? []).filter(e => !e.devolvido).map(e => ({ e, s: situacaoDe(e, hoje) }))
+    .filter(({ s }) => s.status === "alerta" || s.status === "vencido").sort((a, b) => a.s.restam - b.s.restam)
+    .map(({ e, s }) => ({ texto: [e.modelo, e.cliente, e.nf && `NF ${e.nf}`].filter(Boolean).join(" · "), situacao: textoSituacao(s), nivel: s.status === "vencido" ? "erro" : "aviso" })))
+
+  // conta ao Nexus a página aberta, se "Novo pedido" está ligado, quantos empréstimos estão fora e os que pedem ação
   useEffect(() => {
-    if (EMBUTIDO) parent.postMessage({ tipo: "target", pagina: atual, criarPedidos: !!ajustes.criarPedidos, emAberto }, "*")
-  }, [atual, ajustes.criarPedidos, emAberto])
+    if (EMBUTIDO) parent.postMessage({ tipo: "target", pagina: atual, criarPedidos: !!ajustes.criarPedidos, emAberto, atencao: JSON.parse(atencao) }, "*")
+  }, [atual, ajustes.criarPedidos, emAberto, atencao])
 
   const secoes = secoesDaHash()
   const titulo = atual === "propostas" && hash.includes("/config")

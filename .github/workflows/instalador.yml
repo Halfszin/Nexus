@@ -39,6 +39,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # abre o Nexus de verdade e clica nas telas (senhas, empréstimos, copiar a ficha, configurações): se falhar, não publica
+      - run: npm run target
+      - name: Testes de ponta a ponta (Nexus aberto de verdade)
+        run: npm run e2e
       - name: Conferir o motor no PowerShell 5.1 (sintaxe, BOM e CRLF)
         shell: powershell
         run: |

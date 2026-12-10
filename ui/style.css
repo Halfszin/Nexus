@@ -633,3 +633,19 @@ body { padding-top: 36px; }
 .atu-estado.ok { color: var(--ok); } .atu-estado.aviso { color: var(--aviso); } .atu-estado.erro { color: var(--erro); }
 .atu-barra { height: 6px; border-radius: 999px; background: var(--borda); overflow: hidden; }
 .atu-barra i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .3s; }
+
+/* Início → quadro Hoje */
+.hoje { margin: 0 0 24px; padding: 16px 18px; border: 1px solid var(--borda); border-radius: 14px; background: var(--painel); }
+.hoje-topo { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.hoje-topo h2 { margin: 0; font-size: 15px; }
+.hoje-topo .sub::first-letter { text-transform: uppercase; }
+.hoje-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 260px; overflow: auto; }
+.hoje-item { width: 100%; display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 12px; border: 0; border-left: 3px solid var(--borda); border-radius: 8px; background: var(--painel-2); color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+.hoje-item:hover { filter: brightness(1.08); }
+.hoje-item strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hoje-item.erro { border-left-color: var(--erro); } .hoje-item.erro .hoje-detalhe { color: var(--erro); }
+.hoje-item.aviso { border-left-color: var(--aviso); } .hoje-item.aviso .hoje-detalhe { color: var(--aviso); }
+.hoje-item.info { border-left-color: var(--acento); }
+.hoje-modulo { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--suave); }
+.hoje-detalhe { font-size: 12.5px; color: var(--suave); white-space: nowrap; }
+.hoje-vazio { padding: 8px 2px; color: var(--ok); }
