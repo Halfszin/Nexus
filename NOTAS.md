@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.23.0
+- Regra "Comissão SEDA": reconhece o e-mail pelo remetente (seda.run12@samsung.com), não pelo assunto ("Agendamento de Entrega - ..." não tem SEDA.run). Continua marcando PAGO COMISSÃO (confirmado pelo Rafael). migracoes.js corrige sozinho a regra instalada em cada PC, se ela ainda estiver como veio de fábrica.
+
 ## 0.22.9
 - Quadro Hoje refeito: um cartão-resumo por módulo (ícone e cor do módulo, número grande, resumo curto) e a lista só abre ao clicar no cartão, ordenada da mais grave; selo "N itens pedem sua atenção" / "Tudo em dia".
 
@@ -72,7 +75,8 @@
 - E-mail "PEDIDO NOVO" (enviado pelo backoffice): assunto `PEDIDO NOVO_BO_<nº>_<CLIENTE>_<CIDADE> <UF>_ <MODELO>`; corpo com a tabela "Resumo do pedido" (MÁQUINA, NOME DO CLIENTE, VALOR TOTAL, Condição de pagamento definida, BRs...) e "Garantia de 02 anos". A regra lê tudo por regex, sem o Claude. VENDEDOR vem da planilha do pedido anexada (`.xlsm` do TANGO, aba "Pedido de Vendas", célula M9, nome completo) e fica só o primeiro nome, em maiúsculas (exceção: Jose Escani = ESCANI).
 
 ## Pendências
-- [ ] Exemplos dos e-mails de PAGAMENTO e SEDA.run (para preencher MÊS/QUARTER/PEDIDO na 30,06 e confirmar o formato).
+- [x] Exemplo do e-mail do SEDA.run (Agendamento de Entrega, remetente seda.run12@samsung.com)
+- [ ] Exemplos dos e-mails de PAGAMENTO (para preencher MÊS/QUARTER/PEDIDO na 30,06 e confirmar o formato).
 - [ ] Confirmar STATUS "PEDIDO ENVIADO" e QUANTIDADE 1 fixos no pedido novo.
 - [ ] Primeiro teste no Windows (nada foi executado em Windows ainda; UI só vista com dados simulados).
 - [ ] Primeiro teste real da Agenda no notebook (a API não foi chamada de verdade ainda; só testes com respostas simuladas).

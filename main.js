@@ -7,6 +7,7 @@ const { consultarAgenda } = require('./agenda');
 const { avisosDoDia } = require('./senhas');
 const { gerarXlsx } = require('./excel');
 const { armazemSenhas } = require('./senhas-pasta');
+const { corrigirRegras } = require('./migracoes');
 const { migrarDoTarget, infoPasta } = require('./target/electron/target.cjs');   // registra os canais "target:"
 
 // Em desenvolvimento (npm start) tudo fica na pasta motor/.
@@ -27,6 +28,13 @@ if (app.isPackaged && !fs.existsSync(CONFIG)) {
   fs.mkdirSync(DADOS, { recursive: true });
   fs.copyFileSync(path.join(MOTOR, 'config.json'), CONFIG);   // primeira execução: config padrão
 }
+// correções nas regras de quem já tinha o Nexus (só nas regras ainda como vieram de fábrica)
+let regrasCorrigidas = [];
+try {
+  const c = JSON.parse(fs.readFileSync(CONFIG, 'utf8').replace(/^\uFEFF/, ''));
+  regrasCorrigidas = corrigirRegras(c);
+  if (regrasCorrigidas.length) fs.writeFileSync(CONFIG, JSON.stringify(c, null, 2), 'utf8');
+} catch { /* sem config ainda: nada a corrigir */ }
 
 let win = null;
 let tray = null;
@@ -460,6 +468,7 @@ ipcMain.handle('app:procurar', () => verificar());
 // ---------- início
 app.whenReady().then(() => {
   migrarDoTarget();
+  for (const m of regrasCorrigidas) eventoLocal('OK', m);
   const oculto = process.argv.includes('--oculto');
   criarJanela(oculto);
 

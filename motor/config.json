@@ -136,8 +136,8 @@
       "nome": "Comissão SEDA",
       "ativa": true,
       "direcao": "recebido",
-      "assunto_contem": "SEDA.run",
-      "remetente_contem": "",
+      "assunto_contem": "",
+      "remetente_contem": "seda.run",
       "acao": "alterar_status",
       "abas": [
         "30,06",
