@@ -665,12 +665,28 @@ body { padding-top: 36px; }
 .hoje-tudo-ok { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); background: color-mix(in srgb, var(--ok) 8%, var(--painel)); }
 .hoje-tudo-ok strong { display: block; }
 .hoje-check { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; color: #fff; background: var(--ok); }
-.hoje-lista { list-style: none; margin: 12px 0 0; padding: 10px; display: grid; gap: 6px; border: 1px solid var(--borda); border-radius: 14px; background: var(--painel); animation: hojeAbre .18s ease; }
+.hoje-lista { --c1: #1d4ed8; --c2: #3b82f6; list-style: none; margin: 12px 0 0; padding: 0; border: 1px solid var(--borda); border-top: 3px solid var(--c2); border-radius: 14px; background: var(--painel); overflow: hidden; box-shadow: 0 8px 24px rgba(15, 23, 42, .06); animation: hojeAbre .18s ease; }
+.hoje-lista.senhas { --c1: #0f766e; --c2: #2dd4bf; } .hoje-lista.outlook { --c1: #3730a3; --c2: #6366f1; } .hoje-lista.agenda { --c1: #6d28d9; --c2: #8b5cf6; }
 @keyframes hojeAbre { from { opacity: 0; transform: translateY(-4px); } }
-.hoje-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border: 0; border-left: 3px solid var(--acento); border-radius: 8px; background: var(--painel-2); color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
-.hoje-item:hover { filter: brightness(1.08); }
-.hoje-item strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hoje-item.erro { border-left-color: var(--erro); } .hoje-item.erro .hoje-detalhe { color: var(--erro); }
-.hoje-item.aviso { border-left-color: var(--aviso); } .hoje-item.aviso .hoje-detalhe { color: var(--aviso); }
-.hoje-detalhe { flex: none; max-width: 45%; font-size: 12.5px; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hoje-mais { padding: 4px 12px; }
+.hoje-lista-topo { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--borda); }
+.hoje-ic.mini { width: 28px; height: 28px; border-radius: 8px; box-shadow: none; } .hoje-ic.mini svg { width: 16px; height: 16px; }
+.hoje-conta { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--painel-2); color: var(--suave); }
+.hoje-fechar { margin-left: auto; width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: var(--suave); font-size: 20px; line-height: 1; cursor: pointer; }
+.hoje-fechar:hover { background: var(--painel-2); color: var(--texto); }
+.hoje-lista li + li:not(.hoje-lista-pe) { border-top: 1px solid var(--borda); }
+.hoje-lista-topo + li { border-top: 0 !important; }
+.hoje-item { --cor: var(--acento); width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 16px; border: 0; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; transition: background .12s; }
+.hoje-item:hover { background: var(--painel-2); }
+.hoje-item:focus-visible { outline: 2px solid var(--c2); outline-offset: -2px; }
+.hoje-item.erro { --cor: var(--erro); } .hoje-item.aviso { --cor: var(--aviso); }
+.hoje-sinal { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: var(--cor); background: color-mix(in srgb, var(--cor) 14%, transparent); }
+.hoje-item-txt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.hoje-item-txt strong, .hoje-item-txt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hoje-item-txt strong { font-weight: 600; font-size: 14px; }
+.hoje-item-txt span { font-size: 12.5px; color: var(--suave); }
+.hoje-selo { flex: none; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; color: var(--cor); background: color-mix(in srgb, var(--cor) 12%, transparent); white-space: nowrap; }
+.hoje-seta { flex: none; font-size: 20px; color: var(--suave); transition: transform .12s; }
+.hoje-item:hover .hoje-seta { transform: translateX(2px); color: var(--texto); }
+.hoje-lista-pe { display: flex; justify-content: flex-end; padding: 8px 12px; border-top: 1px solid var(--borda); background: var(--painel-2); }
+.hoje-mais { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--c1); padding: 4px 8px; border-radius: 8px; cursor: pointer; }
+.hoje-mais:hover { background: color-mix(in srgb, var(--c2) 14%, transparent); }

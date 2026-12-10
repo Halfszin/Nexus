@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.24.1
+- Quadro Hoje: a lista que abre ao clicar no cartão foi refeita (cabeçalho com o módulo, a contagem e ×; linhas limpas com ícone de situação, nome e detalhe em duas linhas, selo colorido com o prazo e seta; rodapé "Abrir X →"). Também publica a 0.24.0, que ficou em rascunho por um erro do GitHub.
+
 ## 0.24.0
 - PREVISÃO DE ENTREGA: a regra "Comissão SEDA" grava a Booking Dt do e-mail do seda.run (a primeira data depois do BO na tabela). A nova regra "Previsão de entrega (resposta)" lê qualquer RES: do "Agendamento de Entrega" com "data de entrega para DD/MM/AAAA" e troca a data; o BO vem do e-mail citado. A coluna é criada se faltar (`criar_colunas`).
 - Motor: `gravar_junto` (colunas gravadas junto com o status; o status é opcional), `so_respostas` (regra só para RES:/ENC:, as demais continuam ignorando respostas) e `usar_claude: false`. "Já estava certo" quando nada muda. migracoes.js leva tudo às regras instaladas.

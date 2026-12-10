@@ -673,20 +673,20 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 function renderHoje() {
   const itens = [];   // { mod, nivel: erro|aviso|info, titulo, detalhe, ir: {tela, maq}|{target} }
   for (const a of estadoTarget.atencao || [])
-    itens.push({ mod: 'emprestimo', nivel: a.nivel, titulo: a.texto, detalhe: a.situacao, ir: { target: 'emprestimos' } });
+    itens.push({ mod: 'emprestimo', nivel: a.nivel, titulo: a.texto, selo: a.situacao, ir: { target: 'emprestimos' } });
   for (const m of maquinas) {
     for (const s of m.senhas) {
       const d = diasAte(s.vencimento);
       if (d === null || d > 5) continue;
-      itens.push({ mod: 'senhas', nivel: d < 0 ? 'erro' : 'aviso', titulo: `${m.modelo} (nº ${m.serie}) · ${s.nome}`, detalhe: prazo(d), ir: { tela: 'senhas', maq: m.id } });
+      itens.push({ mod: 'senhas', nivel: d < 0 ? 'erro' : 'aviso', titulo: s.nome, sub: `${m.modelo} · nº ${m.serie}`, selo: prazo(d), ir: { tela: 'senhas', maq: m.id } });
     }
-    if (repetidas(m).size) itens.push({ mod: 'senhas', nivel: 'aviso', repetida: true, titulo: `${m.modelo} (nº ${m.serie})`, detalhe: 'Tem senha repetida', ir: { tela: 'senhas', maq: m.id } });
+    if (repetidas(m).size) itens.push({ mod: 'senhas', nivel: 'aviso', repetida: true, titulo: 'Senha repetida', sub: `${m.modelo} · nº ${m.serie}`, selo: 'Revisar', ir: { tela: 'senhas', maq: m.id } });
   }
   for (const g of agruparEmails().filter(x => x.estado === 'aviso' || x.estado === 'erro'))
-    itens.push({ mod: 'outlook', nivel: g.estado, titulo: g.assunto || '(sem assunto)', detalhe: g.resultado || '', ir: { tela: 'atividade' } });
+    itens.push({ mod: 'outlook', nivel: g.estado, titulo: g.assunto || '(sem assunto)', sub: g.resultado || '', selo: g.estado === 'erro' ? 'Erro' : 'Não tratado', ir: { tela: 'atividade' } });
   const hoje = hojeIso(), ag = ultimaAgenda && ultimaAgenda.de <= hoje && ultimaAgenda.ate >= hoje ? ultimaAgenda.atendimentos.filter(a => a.data === hoje) : [];
   for (const a of ag)
-    itens.push({ mod: 'agenda', nivel: 'info', realizado: a.situacao === 'realizado', titulo: `${a.hora || '—'} · ${a.tecnico || 'Sem técnico'} · ${TIPOS[a.tipo] || a.tipo}`, detalhe: `Chamado ${a.chamado || '—'} · ${SITUACOES[a.situacao] || a.situacao}`, ir: { tela: 'agenda' } });
+    itens.push({ mod: 'agenda', nivel: 'info', realizado: a.situacao === 'realizado', titulo: `${a.hora || '—'} · ${TIPOS[a.tipo] || a.tipo}`, sub: `${a.tecnico || 'Sem técnico'} · chamado ${a.chamado || '—'}`, selo: SITUACOES[a.situacao] || a.situacao, ir: { tela: 'agenda' } });
 
   const conta = (l, f) => l.filter(f).length;
   const MODS = {
@@ -723,9 +723,17 @@ function renderHoje() {
   $('hojeLista').hidden = !aberto;
   if (aberto) {
     const MAX = 6, l = [...aberto.l].sort((x, y) => ({ erro: 0, aviso: 1, info: 2 })[x.nivel] - ({ erro: 0, aviso: 1, info: 2 })[y.nivel]);
-    $('hojeLista').innerHTML = l.slice(0, MAX).map(i => `
-      <li><button class="hoje-item ${i.nivel}" data-hoje='${esc(JSON.stringify(i.ir))}'><strong>${esc(i.titulo)}</strong><span class="hoje-detalhe">${esc(i.detalhe)}</span></button></li>`).join('') +
-      `<li><button class="link hoje-mais" data-hoje='${esc(JSON.stringify(MODS[aberto.k].ir))}'>${l.length > MAX ? `Ver os ${l.length} em ${MODS[aberto.k].nome}` : `Abrir ${MODS[aberto.k].nome}`} →</button></li>`;
+    const SINAL = { erro: '!', aviso: '◷', info: '•' }, m = MODS[aberto.k];
+    $('hojeLista').className = `hoje-lista ${aberto.k}`;
+    $('hojeLista').innerHTML = `
+      <li class="hoje-lista-topo"><span class="hoje-ic mini">${icone(aberto.k)}</span><strong>${esc(m.nome)}</strong><span class="hoje-conta">${l.length}</span>
+        <button class="hoje-fechar" data-hoje-fechar aria-label="Fechar">×</button></li>` +
+      l.slice(0, MAX).map(i => `
+      <li><button class="hoje-item ${i.nivel}" data-hoje='${esc(JSON.stringify(i.ir))}'>
+        <span class="hoje-sinal" aria-hidden="true">${SINAL[i.nivel] || '•'}</span>
+        <span class="hoje-item-txt"><strong>${esc(i.titulo)}</strong>${i.sub ? `<span>${esc(i.sub)}</span>` : ''}</span>
+        ${i.selo ? `<span class="hoje-selo">${esc(i.selo)}</span>` : ''}<span class="hoje-seta" aria-hidden="true">›</span></button></li>`).join('') +
+      `<li class="hoje-lista-pe"><button class="hoje-mais" data-hoje='${esc(JSON.stringify(m.ir))}'>${l.length > MAX ? `Ver os ${l.length} em ${m.nome}` : `Abrir ${m.nome}`} →</button></li>`;
   }
 }
 $('hojeCartoes').addEventListener('click', e => {
@@ -735,6 +743,7 @@ $('hojeCartoes').addEventListener('click', e => {
   renderHoje();
 });
 $('hojeLista').addEventListener('click', e => {
+  if (e.target.closest('[data-hoje-fechar]')) { hojeAberto = null; renderHoje(); return; }
   const b = e.target.closest('[data-hoje]');
   if (!b) return;
   const ir = JSON.parse(b.dataset.hoje);
