@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.24.3
+- Propostas: a escolha do modelo .docx ignora propostas de opcionais/avulsos/acessórios e prefere o arquivo que cita o equipamento no nome (um pedido de V5 EX saiu com o modelo "opcionais para o R20" que estava na pasta V5). "Kit LV"/"LV"/"4D" ou "Kit CV"/"CV" numa linha separada do equipamento agora contam como variante.
+
 ## 0.24.2
 - seda.run sem o e-mail PEDIDO NOVO no Outlook: a linha criada na 30,06 usa a tabela do próprio agendamento (Ship-To Name → CLIENTE, City → CIDADE, Region → ESTADO, A/R Amount → VALOR, Dlv.Qty → QUANTIDADE). São campos "reserva": quando o PEDIDO NOVO é achado, valem os dados dele. EQUIPAMENTO (Material é código SAP) e VENDEDOR ficam para preencher à mão. A regra não chama o Claude (`usar_claude: false`).
 

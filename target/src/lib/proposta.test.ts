@@ -125,5 +125,16 @@ test("itens: EX + kits inteiros (com sub-itens sem SKU); modelo pela variante", 
   assert.equal(escolherModelo(arqs, "V8", { lv: true, cv: true }), "V8/Proposta V8 CV.docx") // o "CV" do V8 é o de LV+CV
   assert.equal(escolherModelo(arqs, "V8", { lv: true, cv: false }), "V8/Proposta V8 LV.docx")
   assert.equal(escolherModelo(arqs, "HM70 EVO P", { lv: false, cv: false }), "HM70 EVO/Proposta HM70 Evo Premium EX.docx")
+  const v5 = ["V5/Proposta Opcionais R20.docx", "V5/Proposta R20 avulsos.docx", "V5/Proposta V5 EX LV.docx", "V5/PROPOSTA V5 EX CV.docx", "V5/Proposta V5 EX.docx"]
+  assert.equal(escolherModelo(v5, "V5", { lv: false, cv: false }), "V5/Proposta V5 EX.docx")
+  assert.equal(escolherModelo(v5, "V5", { lv: true, cv: false }), "V5/Proposta V5 EX LV.docx")
+  assert.equal(escolherModelo(["V5/Proposta Opcionais R20.docx", "V5/Proposta antiga R20.docx", "V5/Proposta V5 EX LV.docx"], "V5", { lv: false, cv: false }), "V5/Proposta V5 EX LV.docx", "nunca o de opcionais nem o de outro equipamento")
   assert.equal(acharEquipamento("Evo Q10 com Track all", [{ aba: "Q10 T.Ball SWI (10.26)", nome: "Q10 T.Ball SWI", blocos: [], inclusos: "" }])?.nome, "Q10 T.Ball SWI")
+})
+
+test("LV pedido numa linha separada do equipamento", () => {
+  const abas: AbaLP[] = [{ aba: "V5 (1.01)", nome: "V5", blocos: [], inclusos: "" }]
+  assert.deepEqual(lerPedidoProposta("Clinica Teste Ltda\nV5 EX\nKit LV\nR$ 180.000,00", abas, []).variante, { lv: true, cv: false })
+  assert.deepEqual(lerPedidoProposta("Clinica Teste Ltda\nV5 EX LV 180.000,00", abas, []).variante, { lv: true, cv: false })
+  assert.deepEqual(lerPedidoProposta("Clinica Teste Ltda\nV5 EX\n180.000,00", abas, []).variante, { lv: false, cv: false })
 })

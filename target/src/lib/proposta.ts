@@ -193,6 +193,8 @@ export function lerPedidoProposta(texto: string, abas: AbaLP[], vendedores: Vend
       continue
     }
     if (/\bCV ADULTO\b/.test(u)) { r.variante.cv = true; continue }
+    if (/^(KIT\s+)?LV$|\bKIT LV\b|^(KIT\s+)?4D$/.test(u)) { r.variante.lv = true; continue } // "V5 EX" numa linha e "Kit LV" em outra
+    if (/^(KIT\s+)?CV$|\bKIT CV\b/.test(u)) { r.variante.cv = true; continue }
     if (/VALOR|R\$|\$|\bMIL\b|\d\s*K\b/.test(u) || (/^\d[\d.,]*$/.test(l) && lerValor(l))) { const v = lerValor(l); if (v) { r.valor = v; continue } }
     if (/^(\+?55)?[\s(]*\d{2}[\s)-]*9?[\s.]*\d{4}[\s.-]*\d{4}$/.test(l.replace(/\s+/g, " "))) { r.telefone = telefone(l); continue }
     // transdutor antes do endereço: o "AV" de "EA 2-11 AV" não é avenida
@@ -257,11 +259,15 @@ export function escolherModelo(arquivos: string[], abaNome: string, v: Variante)
     [/^W10|^W9/, /^HERA W(10|9)/i], [/^R20/, /^R20\//i], [/^RS85/, /^RS85\//i], [/^V4/, /^V4\//i], [/^V5/, /^V5\//i], [/^V7/, /^V7\//i], [/^V8/, /^V8\//i],
   ]
   const pasta = PASTA.find(([eq]) => eq.test(chave(abaNome)))?.[1]
-  let cands = arquivos.filter(a => (!pasta || pasta.test(a.replace(/\\/g, "/"))) && /\.docx$/i.test(a))
+  const nome = (a: string) => chave(a.split(/[\\/]/).pop()!.replace(/\.docx$/i, ""))
+  // proposta de opcionais/avulsos/acessórios não é modelo de equipamento (já saiu "opcionais para o R20" num pedido de V5)
+  let cands = arquivos.filter(a => (!pasta || pasta.test(a.replace(/\\/g, "/"))) && /\.docx$/i.test(a) && !/OPCION|AVULS|ACESS/.test(nome(a)))
+  // arquivo que cita o equipamento no nome (ex.: "V5") vence o que cita outro (ex.: um "R20" esquecido na pasta V5)
+  const cod = chave(abaNome).match(/[A-Z]*\d+/)?.[0]
+  if (cod && cands.some(a => new RegExp(`\\b${cod}\\b`).test(nome(a)))) cands = cands.filter(a => new RegExp(`\\b${cod}\\b`).test(nome(a)))
   if (/^HM70/.test(chave(abaNome))) cands = cands.filter(a => (/STD/i.test(a) ? /STD/.test(chave(abaNome)) : !/STD/.test(chave(abaNome))))
   if (!cands.length) return undefined
   if (cands.length === 1) return cands[0]
-  const nome = (a: string) => chave(a.split(/[\\/]/).pop()!.replace(/\.docx$/i, ""))
   // o "Proposta V8 CV.docx" é o modelo de LV+CV
   const temLV = (a: string) => /\bLV\b/.test(nome(a)) || (/^V8/.test(chave(abaNome)) && /\bCV\b/.test(nome(a)))
   const temCV = (a: string) => /\bCV\b/.test(nome(a))
