@@ -1,5 +1,10 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.24.4
+- Consulta de CNPJ (BrasilAPI): mandava sem User-Agent próprio e a API respondia 403 (o fetch do Node manda "node"); agora manda "Nexus". Tenta de novo no 429 (limite por minuto) e em erro 5xx. Devolve também situação cadastral e endereço.
+- Propostas: com CNPJ, o nome sai sempre como a razão social da Receita (avisa se o pedido dizia outro), alerta CNPJ não ATIVO e mostra o endereço da Receita nos avisos. Botão "Buscar na Receita".
+- Empréstimos: ao sair do campo CNPJ, cliente, cidade e UF vazios vêm da Receita.
+
 ## 0.24.3
 - Propostas: a escolha do modelo .docx ignora propostas de opcionais/avulsos/acessórios e prefere o arquivo que cita o equipamento no nome (um pedido de V5 EX saiu com o modelo "opcionais para o R20" que estava na pasta V5). "Kit LV"/"LV"/"4D" ou "Kit CV"/"CV" numa linha separada do equipamento agora contam como variante.
 

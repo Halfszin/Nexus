@@ -4,7 +4,7 @@ import { api, type ConfProposta } from "../lib/api"
 import { lerAbas } from "../lib/xlsx"
 import { mascaraDoc, validarDoc } from "../lib/rules"
 import {
-  acharItem, dataProposta, escolherModelo, itensPadrao, lerLPProposta, lerPedidoProposta, lerValor, linhasCliente, moeda, nomeArquivoProposta,
+  acharItem, dadosReceita, dataProposta, escolherModelo, itensPadrao, lerLPProposta, lerPedidoProposta, lerValor, linhasCliente, moeda, nomeArquivoProposta,
   nomeEquipamento, qtdExtenso, telefone, temKitLP, textoVariante, tratamentoESaudacao, valorComExtenso, type AbaLP, type ItemLP, type Vendedor,
 } from "../lib/proposta"
 import { IconAlerta, IconExcel, IconOk, IconPlus, IconX } from "../components/ui/icons"
@@ -84,11 +84,11 @@ export default function Propostas({ config: modoConfig }: { config: boolean }) {
       return [{ sku: it.sku, descricao: it.descricao, avulso: it.avulso }]
     })
     let nome = r.nome
-    // só o CNPJ: busca a razão social na Receita (4.8)
-    if (!nome && validarDoc(r.doc).tipo === "CNPJ") {
-      const c = await api.propostaCNPJ(r.doc)
-      if (c.razao) { nome = c.razao; avisos.push(`Razão social pela Receita: ${c.razao}.`) }
-      else avisos.push(`Não achei a razão social do CNPJ (${c.erro}).`)
+    // CNPJ: o nome sai como a razão social da Receita (avisa se o pedido dizia outro, se não está ativo e o endereço)
+    if (validarDoc(r.doc).tipo === "CNPJ") {
+      const rec = dadosReceita(nome, await api.propostaCNPJ(r.doc))
+      nome = rec.nome
+      avisos.push(...rec.avisos)
     }
     if (!r.vendedor) avisos.push("Vendedor não identificado: escolha quem assina.")
     if (!r.equipamento) avisos.push("Equipamento não identificado: escolha na lista.")
@@ -189,7 +189,7 @@ export default function Propostas({ config: modoConfig }: { config: boolean }) {
         <label>CNPJ / CPF
           <span className="com-botao">
             <input value={f.doc} onChange={e => set({ doc: mascaraDoc(e.target.value) })} />
-            {validarDoc(f.doc).tipo === "CNPJ" && <button type="button" onClick={async () => { const c = await api.propostaCNPJ(f.doc); if (c.razao) set({ nome: c.razao }); else setAvisosLeitura(a => [...a, `CNPJ: ${c.erro}`]) }}>Buscar razão social</button>}
+            {validarDoc(f.doc).tipo === "CNPJ" && <button type="button" onClick={async () => { const rec = dadosReceita(f.nome, await api.propostaCNPJ(f.doc)); set({ nome: rec.nome }); setAvisosLeitura(a => [...a, ...rec.avisos]) }}>Buscar na Receita</button>}
           </span>
         </label>
         <label>A/c (contato)<input value={f.ac} onChange={e => { const ts = tratamentoESaudacao(e.target.value, validarDoc(f.doc).tipo === "CPF"); set({ ac: e.target.value, ...ts }) }} placeholder="Sra. Maria" /></label>

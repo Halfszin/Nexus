@@ -3,7 +3,7 @@ import { api, textoDoArquivo } from "../lib/api"
 import { lerNF } from "../lib/nf"
 import { LP, MODELOS } from "../lib/tango"
 import {
-  AVISO_DIAS, PRAZO_DIAS, PRAZO_MAX, alternarDevolucao, formatarValor, corSituacao, hojeSP, isoParaBR, mascaraDoc, prazoValido, somaDias, situacaoDe, textoSituacao, type Emprestimo,
+  AVISO_DIAS, PRAZO_DIAS, PRAZO_MAX, alternarDevolucao, formatarValor, corSituacao, hojeSP, isoParaBR, mascaraDoc, prazoValido, validarDoc, somaDias, situacaoDe, textoSituacao, type Emprestimo,
 } from "../lib/rules"
 import { Tempo } from "../components/Tempo"
 import { Esqueleto, Filtros, Gaveta, Metricas, Painel, Vazio } from "../components/ui/base"
@@ -255,6 +255,14 @@ function FormEmprestimo({ lista, salvar, editando, fechar, pronto }: { lista: Em
   const [msg, setMsg] = useState<Msg>({ texto: "" })
   const [lendo, setLendo] = useState(false)
   const [salvando, setSalvando] = useState(false)
+  // CNPJ válido: cliente, cidade e UF vazios vêm da Receita (o que já está preenchido não muda)
+  const buscarCNPJ = async () => {
+    if (validarDoc(f.cnpj).tipo !== "CNPJ" || (f.cliente && f.cidade && f.uf)) return
+    const c = await api.propostaCNPJ(f.cnpj)
+    if (!c.razao) { setMsg({ tipo: "alerta", texto: `CNPJ: ${c.erro}` }); return }
+    setF(x => ({ ...x, cliente: x.cliente || c.razao!, cidade: x.cidade || c.cidade || "", uf: x.uf || c.uf || "" }))
+    setMsg({ tipo: c.situacao && c.situacao !== "ATIVA" ? "alerta" : undefined, texto: `Dados da Receita: ${c.razao}${c.cidade ? ` · ${c.cidade}/${c.uf}` : ""}${c.situacao && c.situacao !== "ATIVA" ? ` · ATENÇÃO: CNPJ ${c.situacao}` : ""}` })
+  }
   const muda = (k: keyof Form, v: string) => (setF(x => ({ ...x, [k]: v })), setLidos(l => (l.delete(k) ? new Set(l) : l)))
   const campo = (k: keyof Form) => ({ value: f[k], className: lidos.has(k) ? "lido" : undefined, onChange: (e: React.ChangeEvent<HTMLInputElement>) => muda(k, e.target.value) })
 
@@ -328,7 +336,7 @@ function FormEmprestimo({ lista, salvar, editando, fechar, pronto }: { lista: Em
         <label>Nº da NF<input required {...campo("nf")} /></label>
         <label>Data de emissão<input required type="date" {...campo("dataNF")} /></label>
         <label className="larga">Cliente (destinatário)<input required {...campo("cliente")} /></label>
-        <label>CNPJ / CPF<input {...campo("cnpj")} inputMode="numeric" maxLength={18} placeholder="CPF ou CNPJ" onChange={e => muda("cnpj", mascaraDoc(e.target.value))} /></label>
+        <label>CNPJ / CPF<input {...campo("cnpj")} inputMode="numeric" maxLength={18} placeholder="CPF ou CNPJ" onChange={e => muda("cnpj", mascaraDoc(e.target.value))} onBlur={buscarCNPJ} /></label>
         <label>Prazo (dias)<input required type="number" min={1} max={PRAZO_MAX} step={1} {...campo("prazo")} /><small className="mudo">até {PRAZO_MAX} dias</small></label>
         <label className="larga">Equipamento (descrição da nota)<input required {...campo("equipamento")} /></label>
         <label>Modelo<input list="modelos-conhecidos" placeholder="V4, V6, HERA Z20…" {...campo("modelo")} /></label>

@@ -2,7 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import {
   extenso, valorComExtenso, lerValor, codigoTransdutor, telefone, lerPedidoProposta, garantiaDoPedido, tratamentoESaudacao, linhasCliente,
-  nomeArquivoProposta, escolherModelo, itensPadrao, acharItem, acharEquipamento, qtdExtenso, type AbaLP,
+  nomeArquivoProposta, escolherModelo, dadosReceita, itensPadrao, acharItem, acharEquipamento, qtdExtenso, type AbaLP,
 } from "./proposta.ts"
 
 test("valor por extenso como nas propostas", () => {
@@ -137,4 +137,13 @@ test("LV pedido numa linha separada do equipamento", () => {
   assert.deepEqual(lerPedidoProposta("Clinica Teste Ltda\nV5 EX\nKit LV\nR$ 180.000,00", abas, []).variante, { lv: true, cv: false })
   assert.deepEqual(lerPedidoProposta("Clinica Teste Ltda\nV5 EX LV 180.000,00", abas, []).variante, { lv: true, cv: false })
   assert.deepEqual(lerPedidoProposta("Clinica Teste Ltda\nV5 EX\n180.000,00", abas, []).variante, { lv: false, cv: false })
+})
+
+test("dados da Receita: nome oficial, avisos de nome diferente, situação e endereço", () => {
+  const c = { razao: "CLÍNICA EXEMPLO LTDA", situacao: "ATIVA", endereco: "RUA X, 1, CENTRO, SAO PAULO/SP, CEP 01000-000" }
+  assert.deepEqual(dadosReceita("", c).nome, "CLÍNICA EXEMPLO LTDA")
+  assert.equal(dadosReceita("Clinica Exemplo Ltda.", c).avisos.filter(a => a.startsWith("Nome trocado")).length, 0, "mesmo nome sem acento/pontuação não avisa")
+  assert.match(dadosReceita("Clínica Ex", c).avisos[0], /^Nome trocado .*"Clínica Ex"/)
+  assert.match(dadosReceita("x", { ...c, situacao: "BAIXADA" }).avisos.join(" "), /ATENÇÃO: o CNPJ está BAIXADA/)
+  assert.deepEqual(dadosReceita("Clínica Ex", { erro: "sem conexão com a consulta de CNPJ" }), { nome: "Clínica Ex", avisos: ["Não consegui consultar o CNPJ na Receita (sem conexão com a consulta de CNPJ)."] })
 })

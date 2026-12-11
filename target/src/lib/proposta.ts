@@ -273,3 +273,15 @@ export function escolherModelo(arquivos: string[], abaNome: string, v: Variante)
   const temCV = (a: string) => /\bCV\b/.test(nome(a))
   return cands.find(a => temLV(a) === v.lv && temCV(a) === v.cv) ?? cands.find(a => temLV(a) === v.lv) ?? cands.find(a => !temLV(a) && !temCV(a)) ?? cands[0]
 }
+
+/** Nome do cliente pela Receita (razão social oficial) e os avisos da consulta: nome diferente do pedido, CNPJ não ativo, endereço. */
+export function dadosReceita(nomePedido: string, c: { razao?: string; situacao?: string; endereco?: string; erro?: string }): { nome: string; avisos: string[] } {
+  if (!c.razao) return { nome: nomePedido, avisos: [`Não consegui consultar o CNPJ na Receita (${c.erro || "sem resposta"}).`] }
+  const igual = (a: string) => chave(a).replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim()
+  const avisos: string[] = []
+  if (!nomePedido.trim()) avisos.push(`Razão social pela Receita: ${c.razao}.`)
+  else if (igual(nomePedido) !== igual(c.razao)) avisos.push(`Nome trocado pela razão social da Receita: "${c.razao}" (o pedido dizia "${nomePedido.trim()}").`)
+  if (c.situacao && chave(c.situacao) !== "ATIVA") avisos.push(`ATENÇÃO: o CNPJ está ${c.situacao} na Receita. Confirme com o vendedor antes de enviar a proposta.`)
+  if (c.endereco) avisos.push(`Endereço na Receita: ${c.endereco}.`)
+  return { nome: c.razao, avisos }
+}

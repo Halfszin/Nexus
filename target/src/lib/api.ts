@@ -1,3 +1,4 @@
+export type DadosCNPJ = { razao?: string; fantasia?: string; cidade?: string; uf?: string; situacao?: string; endereco?: string; erro?: string }
 import * as pdfjs from "pdfjs-dist"
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url"
 import { montarLinhas } from "./leitura"
@@ -38,7 +39,7 @@ type Api = {
   propostaArquivos(): Promise<string[]>
   propostaVendedores(): Promise<{ nome: string; email: string; fone: string }[]>
   propostaLP(): Promise<{ nome: string; bytes: Uint8Array } | null>
-  propostaCNPJ(cnpj: string): Promise<{ razao?: string; fantasia?: string; cidade?: string; uf?: string; erro?: string }>
+  propostaCNPJ(cnpj: string): Promise<DadosCNPJ>
   propostaGerar(job: { modelo: string; cfg: Record<string, unknown>; nome: string }): Promise<{ ok: boolean; erro?: string; docx?: string; pdf?: string | null; avisos?: string[]; pasta?: string }>
   exportarExcel(d: { nome: string; aba: string; colunas: string[]; linhas: (string | number | undefined)[][] }): Promise<{ caminho?: string; cancelado?: boolean; erro?: string }>
 }

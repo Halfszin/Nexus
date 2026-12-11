@@ -371,17 +371,27 @@ ipcMain.handle("target:proposta:lp", async () => {
   const { lp } = await confProposta()
   return lp && fsSync.existsSync(lp) ? { nome: path.basename(lp), bytes: new Uint8Array(await fs.readFile(lp)) } : null
 })
-// razão social pelo CNPJ (BrasilAPI, dados públicos da Receita), quando o pedido traz só o número
+// dados do CNPJ (BrasilAPI, dados públicos da Receita): razão social, situação, endereço, cidade/UF.
+// A BrasilAPI limita consultas por minuto (429): tenta de novo depois de alguns segundos.
 ipcMain.handle("target:proposta:cnpj", async (_e, cnpj) => {
   const d = String(cnpj).replace(/\D/g, "")
-  try {
-    const r = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${d}`, { signal: AbortSignal.timeout(10000) })
-    if (!r.ok) return { erro: r.status === 404 ? "CNPJ não encontrado na Receita" : `consulta respondeu ${r.status}` }
-    const j = await r.json()
-    return { razao: j.razao_social || "", fantasia: j.nome_fantasia || "", cidade: j.municipio || "", uf: j.uf || "" }
-  } catch {
-    return { erro: "sem conexão com a consulta de CNPJ" }
+  for (const espera of [0, 3000, 8000]) {
+    if (espera) await new Promise(r => setTimeout(r, espera))
+    try {
+      // sem User-Agent próprio a BrasilAPI responde 403 (o fetch do Node manda "node")
+      const r = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${d}`, { headers: { "User-Agent": "Nexus (consulta de CNPJ)" }, signal: AbortSignal.timeout(10000) })
+      if (r.status === 429 || r.status >= 500) continue
+      if (!r.ok) return { erro: r.status === 404 ? "CNPJ não encontrado na Receita" : `consulta respondeu ${r.status}` }
+      const j = await r.json()
+      const cep = String(j.cep || "").replace(/\D/g, "")
+      const rua = [j.descricao_tipo_de_logradouro, j.logradouro].filter(Boolean).join(" ")
+      const endereco = rua ? [[rua, j.numero].filter(Boolean).join(", ") + (j.complemento ? ` - ${j.complemento}` : ""), j.bairro, `${j.municipio}/${j.uf}`, cep && `CEP ${cep.replace(/^(\d{5})(\d{3})$/, "$1-$2")}`].filter(Boolean).join(", ") : ""
+      return { razao: j.razao_social || "", fantasia: j.nome_fantasia || "", cidade: j.municipio || "", uf: j.uf || "", situacao: j.descricao_situacao_cadastral || "", endereco }
+    } catch {
+      return { erro: "sem conexão com a consulta de CNPJ" }
+    }
   }
+  return { erro: "a consulta de CNPJ está recebendo muitos pedidos agora; tente de novo em 1 minuto" }
 })
 const pdfPeloWord = (docx, pdf) =>
   new Promise(resolve => {
