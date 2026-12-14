@@ -699,7 +699,7 @@ function renderHoje() {
       resumo: l => [conta(l, i => i.realizado) && plural(conta(l, i => i.realizado), 'realizado', 'realizados'), conta(l, i => !i.realizado) && plural(conta(l, i => !i.realizado), 'agendado', 'agendados')] },
   };
   const pior = l => l.some(i => i.nivel === 'erro') ? 'erro' : l.some(i => i.nivel === 'aviso') ? 'aviso' : 'info';
-  const grupos = Object.keys(MODS).map(k => ({ k, l: itens.filter(i => i.mod === k) })).filter(g => g.l.length)
+  const grupos = Object.keys(MODS).filter(k => !modOculto(k)).map(k => ({ k, l: itens.filter(i => i.mod === k) })).filter(g => g.l.length)
     .sort((a, b) => ({ erro: 0, aviso: 1, info: 2 })[pior(a.l)] - ({ erro: 0, aviso: 1, info: 2 })[pior(b.l)]);
   if (!grupos.some(g => g.k === hojeAberto)) hojeAberto = null;
 
@@ -1121,6 +1121,31 @@ $('btnSalvarConfig').addEventListener('click', async () => {
   await salvarConfig('Configurações salvas');
   await checarPlanilha();
 });
+
+// ---------- módulos ocultos (preferência deste computador)
+const lerOcultos = () => { try { return JSON.parse(lerLocal('modulosOcultos', '[]')); } catch { return []; } };
+const modOculto = k => lerOcultos().includes(k);
+const botoesModulo = () => [...document.querySelectorAll('.modulos .modulo')];
+const chaveModulo = b => [...b.classList].find(c => c !== 'modulo');
+function aplicarModulos() {
+  const ocultos = lerOcultos();
+  for (const b of botoesModulo()) b.hidden = ocultos.includes(chaveModulo(b));
+  $('modulosVazio').hidden = botoesModulo().some(b => !b.hidden);
+  $('cfgModulos').innerHTML = botoesModulo().map(b => {
+    const k = chaveModulo(b);
+    return `<label class="opcao-modulo ${k}"><input type="checkbox" value="${k}"${ocultos.includes(k) ? '' : ' checked'}>
+      <span class="mini-mod">${b.querySelector('.mod-icone').innerHTML}</span>${esc(b.querySelector('.mod-titulo').textContent)}</label>`;
+  }).join('');
+}
+$('cfgModulos').addEventListener('change', e => {
+  const k = e.target.value, ocultos = lerOcultos().filter(x => x !== k);
+  if (!e.target.checked) ocultos.push(k);
+  gravarLocal('modulosOcultos', JSON.stringify(ocultos));
+  aplicarModulos();
+  renderHoje();
+  toast(e.target.checked ? 'Módulo de volta no Início' : 'Módulo oculto do Início');
+});
+aplicarModulos();
 
 $('cfgAutostart').addEventListener('change', async e => {
   e.target.checked = await api.setAutostart(e.target.checked);

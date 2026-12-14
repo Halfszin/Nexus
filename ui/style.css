@@ -353,6 +353,16 @@ main.sem-margem { padding: 0; overflow: hidden; }
 .inicio-topo .sub { color: var(--suave); font-size: 16px; }
 .modulos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
 .modulo { grid-column: span 2; }
+.modulo[hidden] { display: none; }
+.modulos-vazio { grid-column: 1 / -1; padding: 28px; text-align: center; color: var(--suave); border: 1px dashed var(--borda); border-radius: 16px; }
+.lista-modulos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.opcao-modulo { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 12px; background: var(--painel); cursor: pointer; font-weight: 600; }
+.opcao-modulo:has(input:not(:checked)) { opacity: .55; }
+.opcao-modulo:has(input:focus-visible) { outline: 2px solid var(--acento); outline-offset: 2px; }
+.mini-mod { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, var(--c2, #4f8cff), var(--c1, #2e6fe6)); }
+.mini-mod svg { width: 16px; height: 16px; }
+.opcao-modulo.emprestimo { --c1: #1d4ed8; --c2: #3b82f6; } .opcao-modulo.agenda { --c1: #6d28d9; --c2: #8b5cf6; } .opcao-modulo.senhas { --c1: #0f766e; --c2: #2dd4bf; }
+.opcao-modulo.outlook { --c1: #3730a3; --c2: #6366f1; } .opcao-modulo.pedidos { --c1: #c2410c; --c2: #f59e0b; } .opcao-modulo.propostas { --c1: #be185d; --c2: #ec4899; }
 .modulo.pedidos, .modulo.outlook, .modulo.propostas { grid-column: span 2; }
 .modulo {
   --c1: #2e6fe6; --c2: #4f8cff;

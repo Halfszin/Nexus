@@ -93,6 +93,7 @@
           <span class="mod-info" id="modInfoOutlook"></span>
           <span class="mod-seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </button>
+        <p class="modulos-vazio" id="modulosVazio" hidden>Todos os módulos estão ocultos. <button class="link" type="button" data-tela="geral">Escolher módulos em Configurações gerais</button></p>
       </div>
     </section>
 
@@ -265,6 +266,10 @@
           <label class="opcao-tema claro"><input type="radio" name="tema" value="claro"><span class="amostra"></span>Claro</label>
           <label class="opcao-tema sistema"><input type="radio" name="tema" value="sistema"><span class="amostra"></span>Igual ao Windows</label>
         </div>
+
+        <h2>Módulos na tela inicial</h2>
+        <p class="sub">Desmarque os que você não usa: eles somem do Início e do quadro Hoje. Nada é apagado; é só marcar de novo para voltar.</p>
+        <div class="lista-modulos" id="cfgModulos"></div>
 
         <h2>Aplicativo</h2>
         <label class="chave"><input type="checkbox" id="cfgAutostart"> Abrir o Nexus junto com o Windows (minimizado)</label>
