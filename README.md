@@ -86,7 +86,7 @@ Lê a planilha FATURAMENTO, só para leitura, e mostra:
 - **Por vendedor** e **por equipamento**: faturado (azul) e em andamento (laranja), com a parte de cada um no total.
 - **Entregas** pela PREVISÃO DE ENTREGA, com as que já passaram da data.
 
-Filtros de período, vendedor e equipamento numa linha só. Clicar num mês, quarter, vendedor ou equipamento filtra; clicar numa fase, numa entrega ou num cartão abre a tela BOs já filtrada. **Exportar** gera um Excel com as linhas filtradas. Confere a planilha a cada 30 segundos e cada gráfico tem "Ver em tabela".
+Em **Abas** você escolhe o que entra nas contas: só a 30,06 (faturados), só a PEDIDOS (em andamento) ou as duas. O quadro **De onde vêm estes números** mostra, para cada aba, quantas linhas com BO foram lidas, o valor somado, as linhas sem VALOR e quais colunas foram achadas no cabeçalho. Filtros de período (só a 30,06 tem MÊS), vendedor e equipamento na mesma linha. Clicar num mês, quarter, vendedor ou equipamento filtra; clicar numa fase, numa entrega ou num cartão abre a tela BOs já filtrada. **Exportar** gera um Excel com as linhas filtradas. Confere a planilha a cada 30 segundos e cada gráfico tem "Ver em tabela".
 
 ## Senhas das máquinas
 

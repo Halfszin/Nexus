@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { cabecalho, data, etapa, fase, filtrar, montarPainel, numero, somarDupla, somarPor } from "./dashboard.ts"
+import { cabecalho, colunasLidas, data, etapa, fase, filtrar, montarPainel, numero, somarDupla, somarPor } from "./dashboard.ts"
 import type { Aba } from "./xlsx.ts"
 
 // planilha fictícia: cada linha é um array na ordem das colunas A, B, C…
@@ -65,4 +65,9 @@ test("filtros, soma faturado × em andamento e fases", () => {
   assert.deepEqual(filtrar(todas, { mes: 4, equipamento: "v5" }).map(l => l.bo), ["BO_4", "BO_1"])
   assert.deepEqual(somarDupla(p.faturado, p.aberto, l => l.vendedor), [{ nome: "ANA", faturado: 500, aberto: 100, n: 3 }, { nome: "BETO", faturado: 0, aberto: 50, n: 1 }])
   assert.deepEqual(["Aguardando pedido assinado", "Cadastro", "Aguardando faturamento", "Faturado", "Comissão paga", "Sem status"].map(fase), ["pedido", "cadastro", "cadastro", "faturado", "pago", "neutro"])
+})
+
+test("colunas lidas: acha pelo nome sem acento/espaço e aponta as que faltam", () => {
+  const r = colunasLidas(["BO", "CLIENTE", "EQUIPAMENTO ", "Valor", "VENDEDOR", "STATUS", "MES"])
+  assert.deepEqual(r.filter(c => !c.achou).map(c => c.nome), ["QUARTER", "PREVISÃO DE ENTREGA"])
 })

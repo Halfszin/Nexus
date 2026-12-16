@@ -176,3 +176,10 @@ export function fase(e: (typeof ETAPAS)[number] | string): (typeof FASES)[number
   if (/Pago|Comissão/.test(e)) return "pago"
   return "neutro"
 }
+
+/** As colunas que o Dashboard lê de cada aba (MÊS e QUARTER só existem na 30,06), e se o cabeçalho as tem. */
+export const COLUNAS_LIDAS = ["BO", "CLIENTE", "EQUIPAMENTO", "VENDEDOR", "VALOR", "STATUS", "MÊS", "QUARTER", "PREVISÃO DE ENTREGA"]
+export function colunasLidas(cab: string[]): { nome: string; achou: boolean }[] {
+  const tem = new Set(cab.map(chave))
+  return COLUNAS_LIDAS.map(nome => ({ nome, achou: tem.has(chave(nome)) }))
+}

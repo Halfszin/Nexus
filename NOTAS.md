@@ -1,5 +1,9 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.30.0
+- Dashboard: seletor **Abas** (As duas / 30,06 / PEDIDOS) — cada aba entra ou sai de todas as contas. Só PEDIDOS: cartões Em andamento, Ticket médio em andamento, Sem status, Entregas em 7 dias; período desligado e evolução com aviso (PEDIDOS não tem MÊS/QUARTER); a rosca mostra linhas em vez de "% faturado".
+- Quadro recolhível **De onde vêm estes números**: por aba, se entra nas contas, linhas com BO, valor somado, linhas sem VALOR e as colunas lidas (`COLUNAS_LIDAS`/`colunasLidas` em lib/dashboard.ts, testado); QUARTER e PREVISÃO DE ENTREGA são opcionais (aparecem riscadas, sem alerta).
+
 ## 0.29.1
 - **OneDrive pedindo para excluir arquivos a cada atualização.** Causas possíveis e correções: (1) `apagarBaseAntiga` (0.26.2–0.29.0) apagava os .json da pasta "Nexus - BOs" a cada abertura, e se o usuário restaurava no OneDrive voltava a apagar → **removida**; o Nexus não apaga mais nada sozinho em pasta sincronizada. (2) Nexus instalado dentro do OneDrive (o instalador deixa escolher a pasta): a atualização troca centenas de arquivos do programa → main.js detecta (`estado.instalacao`, pelas variáveis OneDrive*/caminho) e o Início mostra a faixa `#faixaInstalacao` pedindo para reinstalar na pasta padrão. (3) Trava nas senhas: `armazemSenhas.gravar` não apaga nada se mais de uma máquina some de uma vez (lista incompleta); teste em senhas-pasta.test.js.
 - Regra: nunca apagar arquivos em pastas da nuvem sem ação explícita do usuário em um item.

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { api } from "../lib/api"
 import { usePlanilha } from "../lib/usePlanilha"
-import { FASES, MESES, etapa, fase, filtrar, linhasDaAba, painelDe, pegaAba, somarDupla, type Dupla, type Entrega, type Fatia, type Filtro, type Linha } from "../lib/dashboard"
+import { FASES, MESES, cabecalho, colunasLidas, etapa, fase, filtrar, linhasDaAba, painelDe, pegaAba, somarDupla, type Dupla, type Entrega, type Fatia, type Filtro, type Linha } from "../lib/dashboard"
 import { hojeSP } from "../lib/rules"
 import { Esqueleto, Metricas, Painel, Vazio } from "../components/ui/base"
 import { IconAlvo, IconAmpulheta, IconBaixar, IconBarras, IconCaminhao, IconCarrinho, IconGrafico, IconMonitor, IconPessoas, IconSetaBaixo, IconSetaCima, IconTrofeu } from "../components/ui/icons"
@@ -34,8 +34,14 @@ function anterior(f: Filtro): Filtro | null {
 export default function Dashboard() {
   const { dados, erro, lido, teste } = usePlanilha(abas => {
     const fat = pegaAba(abas, "30,06"), ped = pegaAba(abas, "PEDIDOS")
-    return { faturado: fat ? linhasDaAba(fat, "faturado") : [], aberto: ped ? linhasDaAba(ped, "aberto") : [] }
+    return {
+      faturado: fat ? linhasDaAba(fat, "faturado") : [], aberto: ped ? linhasDaAba(ped, "aberto") : [],
+      cab: { fat: fat ? cabecalho(fat) : null, ped: ped ? cabecalho(ped) : null },
+    }
   })
+  // quais abas entram nas contas: a 30,06 (faturados), a PEDIDOS (em andamento) ou as duas
+  const [abas, setAbas] = useState<"tudo" | "faturado" | "aberto">("tudo")
+  const usaFat = abas !== "aberto", usaPed = abas !== "faturado"
   const [f, setF] = useState<Filtro>({})
   const [escala, setEscala] = useState<"mes" | "quarter">("mes")
   const [aviso, setAviso] = useState("")
@@ -48,9 +54,9 @@ export default function Dashboard() {
     const lista = (c: (l: Linha) => string) => [...new Set(todas.map(c).filter(Boolean))].sort()
     return { vendedores: lista(l => l.vendedor), equipamentos: lista(l => l.equipamento) }
   }, [dados])
-  const p = useMemo(() => (dados ? painelDe(filtrar(dados.faturado, f), filtrar(dados.aberto, f), hojeSP()) : null), [dados, f])
+  const p = useMemo(() => (dados ? painelDe(usaFat ? filtrar(dados.faturado, f) : [], usaPed ? filtrar(dados.aberto, f) : [], hojeSP()) : null), [dados, f, usaFat, usaPed])
   // meses e quarters mostram o ano inteiro (só com vendedor/equipamento), para dar para clicar em outro período
-  const ano = useMemo(() => (dados ? painelDe(filtrar(dados.faturado, { vendedor: f.vendedor, equipamento: f.equipamento }), [], hojeSP()) : null), [dados, f.vendedor, f.equipamento])
+  const ano = useMemo(() => (dados ? painelDe(usaFat ? filtrar(dados.faturado, { vendedor: f.vendedor, equipamento: f.equipamento }) : [], [], hojeSP()) : null), [dados, f.vendedor, f.equipamento, usaFat])
   if (!dados || !p || !ano) return erro ? <p className="aviso erro" role="alert">{erro}</p> : <Painel><div style={{ padding: 16 }}><Esqueleto /></div></Painel>
 
   const comFiltro = { vendedor: f.vendedor, equipamento: f.equipamento }
@@ -82,8 +88,14 @@ export default function Dashboard() {
       {aviso && <p className="aviso ok" role="status">{aviso} <button type="button" className="link" onClick={() => setAviso("")}>Fechar</button></p>}
 
       <div className="dash-filtros" role="group" aria-label="Filtros do dashboard">
-        <label className="dash-select"><span>Período</span>
-          <select value={f.mes != null ? `m${f.mes}` : f.quarter ?? ""} onChange={e => { const v = e.target.value; muda(v.startsWith("m") ? { mes: Number(v.slice(1)), quarter: undefined } : { quarter: v || undefined, mes: undefined }) }}>
+        <span className="dash-rotulo">Abas</span>
+        <div className="segmentos" role="group" aria-label="Quais abas somar">
+          {([["tudo", "As duas", "30,06 (faturados) e PEDIDOS (em andamento)"], ["faturado", "30,06", "Só a aba 30,06: os faturados"], ["aberto", "PEDIDOS", "Só a aba PEDIDOS: os em andamento"]] as const).map(([id, nome, dica]) => (
+            <button key={id} type="button" title={dica} aria-pressed={abas === id} onClick={() => setAbas(id)}>{nome}</button>
+          ))}
+        </div>
+        <label className="dash-select" title={usaFat ? "" : "A aba PEDIDOS não tem MÊS nem QUARTER"}><span>Período</span>
+          <select disabled={!usaFat} value={f.mes != null ? `m${f.mes}` : f.quarter ?? ""} onChange={e => { const v = e.target.value; muda(v.startsWith("m") ? { mes: Number(v.slice(1)), quarter: undefined } : { quarter: v || undefined, mes: undefined }) }}>
             <option value="">Ano todo</option>
             <optgroup label="Quarter">{["Q1", "Q2", "Q3", "Q4"].map(q => <option key={q} value={q}>{q}</option>)}</optgroup>
             <optgroup label="Mês">{MESES.map((m, i) => <option key={m} value={`m${i}`}>{titulo(m)}</option>)}</optgroup>
@@ -105,15 +117,29 @@ export default function Dashboard() {
         <button type="button" className="primario" onClick={exportar}><IconBaixar /> Exportar</button>
       </div>
 
+      <Fonte dados={dados} usaFat={usaFat} usaPed={usaPed} />
+
       <Metricas itens={[
-        { rotulo: `Faturado · ${periodo}`, valor: curto(fat), icone: <IconCarrinho />, cor: "azul", onClick: () => irParaBOs({ filtro: "faturados", ...comFiltro }),
-          extra: <Rodape delta={ant && <Variacao de={soma(ant)} para={fat} rotulo={f.mes != null ? "vs. mês anterior" : "vs. quarter anterior"} />} texto={!ant ? `${linhas(p.faturado.length)} na 30,06` : undefined} serie={serie} /> },
-        { rotulo: `Mês atual · ${titulo(MESES[mesHoje])}`, valor: curto(serie[mesHoje] ?? 0), icone: <IconBarras />, cor: "roxo", onClick: () => setF(a => ({ ...a, quarter: undefined, mes: mesHoje })),
-          extra: <Rodape delta={mesHoje > 0 && <Variacao de={serie[mesHoje - 1] ?? 0} para={serie[mesHoje] ?? 0} rotulo="vs. mês anterior" />} serie={serie} destaque={mesHoje} /> },
-        { rotulo: "Em andamento", valor: curto(soma(p.aberto)), icone: <IconAmpulheta />, cor: "laranja", onClick: () => irParaBOs({ filtro: "andamento", ...comFiltro }),
-          extra: <Rodape texto={`${linhas(p.aberto.length)} na PEDIDOS · ${pct(soma(p.aberto), total)}% do valor total`} /> },
-        { rotulo: "Ticket médio", valor: curto(ticket), icone: <IconTrofeu />, cor: "verde",
-          extra: <Rodape delta={ant && ant.length > 0 && <Variacao de={soma(ant) / ant.length} para={ticket} rotulo={f.mes != null ? "vs. mês anterior" : "vs. quarter anterior"} />} texto={!ant ? "por linha faturada" : undefined} serie={tickets} /> },
+        ...(usaFat ? [
+          { rotulo: `Faturado · ${periodo}`, valor: curto(fat), icone: <IconCarrinho />, cor: "azul", onClick: () => irParaBOs({ filtro: "faturados", ...comFiltro }),
+            extra: <Rodape delta={ant && <Variacao de={soma(ant)} para={fat} rotulo={f.mes != null ? "vs. mês anterior" : "vs. quarter anterior"} />} texto={!ant ? `${linhas(p.faturado.length)} na 30,06` : undefined} serie={serie} /> },
+          { rotulo: `Mês atual · ${titulo(MESES[mesHoje])}`, valor: curto(serie[mesHoje] ?? 0), icone: <IconBarras />, cor: "roxo", onClick: () => setF(a => ({ ...a, quarter: undefined, mes: mesHoje })),
+            extra: <Rodape delta={mesHoje > 0 && <Variacao de={serie[mesHoje - 1] ?? 0} para={serie[mesHoje] ?? 0} rotulo="vs. mês anterior" />} serie={serie} destaque={mesHoje} /> },
+        ] : []),
+        ...(usaPed ? [
+          { rotulo: "Em andamento", valor: curto(soma(p.aberto)), icone: <IconAmpulheta />, cor: "laranja", onClick: () => irParaBOs({ filtro: "andamento", ...comFiltro }),
+            extra: <Rodape texto={`${linhas(p.aberto.length)} na PEDIDOS${usaFat ? ` · ${pct(soma(p.aberto), total)}% do valor total` : ""}`} /> },
+        ] : []),
+        ...(usaFat ? [
+          { rotulo: "Ticket médio", valor: curto(ticket), icone: <IconTrofeu />, cor: "verde",
+            extra: <Rodape delta={ant && ant.length > 0 && <Variacao de={soma(ant) / ant.length} para={ticket} rotulo={f.mes != null ? "vs. mês anterior" : "vs. quarter anterior"} />} texto={!ant ? "por linha faturada" : undefined} serie={tickets} /> },
+        ] : [
+          { rotulo: "Ticket médio em andamento", valor: curto(p.aberto.length ? soma(p.aberto) / p.aberto.length : 0), icone: <IconTrofeu />, cor: "verde", extra: <Rodape texto="por linha da PEDIDOS" /> },
+          { rotulo: "Sem status", valor: p.aberto.filter(l => !l.status.trim()).length, icone: <IconBarras />, cor: "roxo", onClick: () => irParaBOs({ filtro: "andamento", etapa: "Sem status", ...comFiltro }),
+            extra: <Rodape texto="linhas da PEDIDOS sem STATUS" /> },
+          { rotulo: "Entregas em 7 dias", valor: p.proximas.filter(e => e.dias <= 7).length, icone: <IconCaminhao />, cor: "azul",
+            extra: <Rodape texto={p.passaram.length ? `${p.passaram.length} com a previsão já passada` : "pela PREVISÃO DE ENTREGA"} /> },
+        ]),
       ]} />
 
       <div className="dash-linha dash-2-1">
@@ -123,23 +149,23 @@ export default function Dashboard() {
             <button type="button" aria-pressed={escala === "quarter"} onClick={() => setEscala("quarter")}>Trimestral</button>
           </div>}>
           <div className="dash-corpo">
-            {escala === "mes"
+            {!usaFat ? <Vazio titulo="Só a 30,06 tem mês">A aba PEDIDOS não tem as colunas MÊS e QUARTER, então a evolução só aparece com a 30,06 escolhida.</Vazio> : escala === "mes"
               ? <Colunas itens={ano.porMes.map(m => ({ ...m, nome: titulo(m.nome) }))} selecionado={f.mes} escolher={i => setF(a => ({ ...a, quarter: undefined, mes: a.mes === i ? undefined : i }))} rotuloAnt="mês anterior" />
               : <Colunas itens={ano.porQuarter} selecionado={f.quarter && f.mes == null ? Number(f.quarter.slice(1)) - 1 : undefined} escolher={i => setF(a => ({ ...a, mes: undefined, quarter: a.quarter === `Q${i + 1}` && a.mes == null ? undefined : `Q${i + 1}` }))} rotuloAnt="quarter anterior" />}
-            <Tabela itens={(escala === "mes" ? ano.porMes.map(m => ({ ...m, nome: titulo(m.nome) })) : ano.porQuarter)} coluna={escala === "mes" ? "Mês" : "Quarter"} />
+            {usaFat && <Tabela itens={(escala === "mes" ? ano.porMes.map(m => ({ ...m, nome: titulo(m.nome) })) : ano.porQuarter)} coluna={escala === "mes" ? "Mês" : "Quarter"} />}
           </div>
         </Painel>
-        <Painel titulo={<Titulo icone={<IconAlvo />} sub="As duas abas, pelo STATUS">Situação</Titulo>}>
-          <div className="dash-corpo"><Situacao funil={p.funil} total={total} abrir={fs => irParaBOs({ filtro: "todos", fase: fs, ...comFiltro })} /></div>
+        <Painel titulo={<Titulo icone={<IconAlvo />} sub={`${usaFat && usaPed ? "As duas abas" : usaFat ? "Aba 30,06" : "Aba PEDIDOS"}, pelo STATUS`}>Situação</Titulo>}>
+          <div className="dash-corpo"><Situacao funil={p.funil} total={total} soPedidos={!usaFat} abrir={fs => irParaBOs({ filtro: "todos", fase: fs, ...comFiltro })} /></div>
         </Painel>
       </div>
 
       <div className="dash-linha dash-3">
         <Painel titulo={<Titulo icone={<IconPessoas />}>Por vendedor</Titulo>}>
-          <div className="dash-corpo"><Ranking itens={somarDupla(p.faturado, p.aberto, l => l.vendedor)} coluna="Vendedor" selecionado={f.vendedor} escolher={v => alterna("vendedor", v)} avatar /></div>
+          <div className="dash-corpo"><Ranking itens={somarDupla(p.faturado, p.aberto, l => l.vendedor)} coluna="Vendedor" selecionado={f.vendedor} escolher={v => alterna("vendedor", v)} avatar series={[usaFat, usaPed]} /></div>
         </Painel>
         <Painel titulo={<Titulo icone={<IconMonitor />}>Por equipamento</Titulo>}>
-          <div className="dash-corpo"><Ranking itens={somarDupla(p.faturado, p.aberto, l => l.equipamento)} coluna="Equipamento" selecionado={f.equipamento} escolher={v => alterna("equipamento", v)} /></div>
+          <div className="dash-corpo"><Ranking itens={somarDupla(p.faturado, p.aberto, l => l.equipamento)} coluna="Equipamento" selecionado={f.equipamento} escolher={v => alterna("equipamento", v)} series={[usaFat, usaPed]} /></div>
         </Painel>
         <Painel titulo={<Titulo icone={<IconCaminhao />} sub="PREVISÃO DE ENTREGA · clique para abrir o BO">Entregas</Titulo>}>
           <div className="dash-corpo">
@@ -209,7 +235,7 @@ function Colunas({ itens, selecionado, escolher, rotuloAnt }: { itens: Fatia[]; 
 }
 
 /** Rosca por fase (pedido → pago, cinza = sem status), em valor; no meio, quanto do total já foi faturado ou pago. */
-function Situacao({ funil, total, abrir }: { funil: Fatia[]; total: number; abrir: (fase: string) => void }) {
+function Situacao({ funil, total, abrir, soPedidos }: { funil: Fatia[]; total: number; abrir: (fase: string) => void; soPedidos?: boolean }) {
   if (!funil.length) return <Vazio titulo="Nada com estes filtros" />
   const partes = ([...FASES, "neutro"] as const).map(fs => {
     const ls = funil.filter(e => fase(e.nome) === fs)
@@ -233,7 +259,9 @@ function Situacao({ funil, total, abrir }: { funil: Fatia[]; total: number; abri
             return el
           })}
         </svg>
-        <div className="rosca-centro"><b>{pct(feito, soma)}%</b><small>faturado ou pago</small></div>
+        <div className="rosca-centro">{soPedidos
+          ? <><b>{partes.reduce((s, x) => s + x.n, 0)}</b><small>linhas em andamento</small></>
+          : <><b>{pct(feito, soma)}%</b><small>faturado ou pago</small></>}</div>
       </div>
       <ul className="rosca-legenda">
         {partes.map(x => (
@@ -253,7 +281,7 @@ function Situacao({ funil, total, abrir }: { funil: Fatia[]; total: number; abri
 const iniciais = (s: string) => s.replace(/[()]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "?"
 
 /** Os 5 maiores (o resto em "Ver todos"), barra com faturado (azul) e em andamento (laranja) emendados. Clique filtra. */
-function Ranking({ itens, coluna, selecionado, escolher, avatar }: { itens: Dupla[]; coluna: string; selecionado?: string; escolher: (nome: string) => void; avatar?: boolean }) {
+function Ranking({ itens, coluna, selecionado, escolher, avatar, series }: { itens: Dupla[]; coluna: string; selecionado?: string; escolher: (nome: string) => void; avatar?: boolean; series: [boolean, boolean] }) {
   const [todos, setTodos] = useState(false)
   if (!itens.length) return <Vazio titulo="Nada com estes filtros" />
   const lista = todos ? itens : itens.slice(0, 5)
@@ -261,7 +289,7 @@ function Ranking({ itens, coluna, selecionado, escolher, avatar }: { itens: Dupl
   const total = itens.reduce((s, i) => s + i.faturado + i.aberto, 0)
   return (
     <>
-      <span className="legenda"><span><i className="sw fat" />Faturado</span><span><i className="sw and" />Em andamento</span></span>
+      {series[0] && series[1] && <span className="legenda"><span><i className="sw fat" />Faturado</span><span><i className="sw and" />Em andamento</span></span>}
       <ol className="ranking numerado">
         {lista.map((i, k) => (
           <li key={i.nome}>
@@ -316,5 +344,41 @@ function Entregas({ itens, resto }: { itens: Entrega[]; resto: number }) {
       </ul>
       {resto > 0 && <p className="mudo pequeno">e mais {resto} nos próximos dias</p>}
     </>
+  )
+}
+
+// sem elas o Dashboard funciona: o QUARTER sai do MÊS e a previsão de entrega só preenche a lista de entregas
+const OPCIONAIS = ["QUARTER", "PREVISÃO DE ENTREGA"]
+/** O que o Dashboard leu de cada aba: linhas com BO, valor somado, linhas sem VALOR e as colunas achadas no cabeçalho. */
+function Fonte({ dados, usaFat, usaPed }: { dados: { faturado: Linha[]; aberto: Linha[]; cab: { fat: string[] | null; ped: string[] | null } }; usaFat: boolean; usaPed: boolean }) {
+  const abas = [
+    { nome: "30,06", papel: "faturados", usa: usaFat, ls: dados.faturado, cab: dados.cab.fat },
+    { nome: "PEDIDOS", papel: "em andamento", usa: usaPed, ls: dados.aberto, cab: dados.cab.ped },
+  ]
+  return (
+    <details className="painel dash-fonte">
+      <summary>De onde vêm estes números · {abas.filter(a => a.usa).map(a => a.nome).join(" + ")}</summary>
+      <div className="dash-corpo">
+        <p className="mudo pequeno">Cada linha com BO na coluna BO conta uma vez (um BO em duas linhas conta duas). Linhas sem BO são ignoradas. Os filtros de vendedor e equipamento valem para as duas abas; o período só para a 30,06.</p>
+        <div className="tabela-rolagem">
+          <table>
+            <thead><tr><th>Aba</th><th>Nas contas</th><th className="num">Linhas com BO</th><th className="num">Valor somado</th><th className="num">Sem VALOR</th><th>Colunas lidas</th></tr></thead>
+            <tbody>{abas.map(a => (
+              <tr key={a.nome}>
+                <td><b>{a.nome}</b><div className="mudo pequeno">{a.papel}</div></td>
+                <td>{a.usa ? <span className="selo ok">sim</span> : <span className="selo neutro">não</span>}</td>
+                <td className="num">{a.cab ? a.ls.length : "—"}</td>
+                <td className="num">{a.cab ? real.format(soma(a.ls)) : "—"}</td>
+                <td className="num">{a.cab ? a.ls.filter(l => !l.valor).length : "—"}</td>
+                <td>{!a.cab ? <span className="selo erro">aba não encontrada</span> : (
+                  <span className="colunas-lidas">{colunasLidas(a.cab).filter(c => c.achou || !(a.nome === "PEDIDOS" && /M[ÊE]S|QUARTER/.test(c.nome))).map(c =>
+                    <span key={c.nome} className={`selo ${c.achou ? "neutro" : OPCIONAIS.includes(c.nome) ? "neutro apagado" : "aviso"}`} title={c.achou ? "Coluna encontrada" : OPCIONAIS.includes(c.nome) ? "Não tem nesta aba (opcional)" : "Coluna não encontrada no cabeçalho (linha 1)"}>{c.achou ? "" : OPCIONAIS.includes(c.nome) ? "sem " : "falta "}{c.nome}</span>)}</span>
+                )}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </div>
+    </details>
   )
 }

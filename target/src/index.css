@@ -669,3 +669,10 @@ p.aviso.ok { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid va
 .entrega-ponto.passou { background: var(--alerta-fg); box-shadow: 0 0 0 4px var(--alerta-bg); }
 .entrega-quando { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .entrega-quando small { font-size: 11px; color: var(--mudo); font-variant-numeric: tabular-nums; }
+.dash-fonte > summary { cursor: pointer; padding: 12px 16px; font-size: 13px; color: var(--mudo); }
+.dash-fonte > summary:hover { color: var(--titulo); }
+.dash-fonte[open] > summary { border-bottom: 1px solid var(--borda); }
+.colunas-lidas { display: flex; flex-wrap: wrap; gap: 4px; }
+.colunas-lidas .selo { font-size: 11px; }
+.dash-rotulo { font-size: 12px; color: var(--mudo); }
+.selo.apagado { opacity: .6; text-decoration: line-through; }
