@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { cabecalho, colunasLidas, data, etapa, fase, filtrar, montarPainel, numero, somarDupla, somarPor } from "./dashboard.ts"
+import { cabecalho, colunasLidas, data, etapa, fase, filtrar, montarPainel, nomePeriodo, numero, periodoAnterior, quantidades, somarDupla, somarPor } from "./dashboard.ts"
 import type { Aba } from "./xlsx.ts"
 
 // planilha fictícia: cada linha é um array na ordem das colunas A, B, C…
@@ -60,9 +60,11 @@ test("filtros, soma faturado × em andamento e fases", () => {
   ])
   const p = montarPainel(abas, "2026-12-16")
   const todas = [...p.faturado, ...p.aberto]
-  assert.deepEqual(filtrar(todas, { vendedor: "Ana" }).map(l => l.bo), ["BO_3", "BO_4", "BO_1"])
-  assert.deepEqual(filtrar(todas, { quarter: "Q1" }).map(l => l.bo), ["BO_3", "BO_1", "BO_2"]) // período não corta os em andamento
-  assert.deepEqual(filtrar(todas, { mes: 4, equipamento: "v5" }).map(l => l.bo), ["BO_4", "BO_1"])
+  assert.deepEqual(filtrar(todas, { vendedores: ["Ana"] }).map(l => l.bo), ["BO_3", "BO_4", "BO_1"])
+  assert.deepEqual(filtrar(todas, { meses: [0, 1, 2] }).map(l => l.bo), ["BO_3", "BO_1", "BO_2"]) // período não corta os em andamento
+  assert.deepEqual(filtrar(todas, { meses: [4], equipamentos: ["v5"] }).map(l => l.bo), ["BO_4", "BO_1"])
+  assert.deepEqual(filtrar(todas, { vendedores: ["ANA", "BETO"], equipamentos: ["R20", "V5"] }).length, 4) // vários marcados, como no Excel
+  assert.deepEqual(filtrar(todas, { vendedores: [] }).length, 4) // lista vazia = todos
   assert.deepEqual(somarDupla(p.faturado, p.aberto, l => l.vendedor), [{ nome: "ANA", faturado: 500, aberto: 100, n: 3 }, { nome: "BETO", faturado: 0, aberto: 50, n: 1 }])
   assert.deepEqual(["Aguardando pedido assinado", "Cadastro", "Aguardando faturamento", "Faturado", "Comissão paga", "Sem status"].map(fase), ["pedido", "cadastro", "cadastro", "faturado", "pago", "neutro"])
 })
@@ -70,4 +72,23 @@ test("filtros, soma faturado × em andamento e fases", () => {
 test("colunas lidas: acha pelo nome sem acento/espaço e aponta as que faltam", () => {
   const r = colunasLidas(["BO", "CLIENTE", "EQUIPAMENTO ", "Valor", "VENDEDOR", "STATUS", "MES"])
   assert.deepEqual(r.filter(c => !c.achou).map(c => c.nome), ["QUARTER", "PREVISÃO DE ENTREGA"])
+})
+
+test("período marcado: nome, período anterior e quantidade por equipamento × vendedor", () => {
+  assert.equal(nomePeriodo([]), "Ano todo")
+  assert.equal(nomePeriodo([5, 3, 4]), "Q2")
+  assert.equal(nomePeriodo([2]), "Março")
+  assert.equal(nomePeriodo([0, 2]), "Jan, Mar")
+  assert.deepEqual(periodoAnterior([2]), [1])
+  assert.deepEqual(periodoAnterior([3, 4, 5]), [0, 1, 2])
+  assert.equal(periodoAnterior([0]), null)
+  assert.equal(periodoAnterior([0, 2]), null)
+  const l = (equipamento: string, vendedor: string, quantidade: number) => ({ equipamento, vendedor, quantidade }) as never
+  const q = quantidades([l("Q10", "ANA", 2), l("Q10 CV", "ANA", 0), l("Q10", "BETO", 1), l("Q10", "ANA", 1)])
+  assert.deepEqual(q.equipamentos, ["Q10", "Q10 CV"])
+  assert.deepEqual(q.vendedores, ["ANA", "BETO"])
+  assert.equal(q.qtd("Q10", "ANA"), 3)
+  assert.equal(q.qtd("Q10 CV", "ANA"), 1) // QUANTIDADE vazia conta 1
+  assert.equal(q.semQtd, 1)
+  assert.equal(q.total, 5)
 })

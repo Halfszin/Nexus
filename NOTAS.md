@@ -1,5 +1,9 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.31.0
+- Filtros do Dashboard **como no Excel** (`components/ui/MultiFiltro.tsx`): lista com caixinhas, busca, "(Selecionar tudo)", grupos (meses dentro do quarter), muda só no OK. `Filtro` virou `{ meses?: number[]; vendedores?: string[]; equipamentos?: string[] }` (vazio = todos); `nomePeriodo`, `periodoAnterior` (compara só com um mês ou um quarter inteiro marcado), `mesesDo`. Cliques no gráfico/rankings marcam e desmarcam. `irParaBOs` repete `vendedor`/`equipamento` na hash e a tela BOs lê com `getAll`.
+- Quadro **Quantidade por equipamento e vendedor** (`quantidades` em lib/dashboard.ts, testado): soma da coluna QUANTIDADE (vazia conta 1, com aviso), linhas = equipamentos, colunas = vendedores, totais, fundo azul mais forte quanto maior; com as duas abas escolhe "Vendidos (30,06)" ou "+ em andamento"; clique na célula filtra.
+
 ## 0.30.0
 - Dashboard: seletor **Abas** (As duas / 30,06 / PEDIDOS) — cada aba entra ou sai de todas as contas. Só PEDIDOS: cartões Em andamento, Ticket médio em andamento, Sem status, Entregas em 7 dias; período desligado e evolução com aviso (PEDIDOS não tem MÊS/QUARTER); a rosca mostra linhas em vez de "% faturado".
 - Quadro recolhível **De onde vêm estes números**: por aba, se entra nas contas, linhas com BO, valor somado, linhas sem VALOR e as colunas lidas (`COLUNAS_LIDAS`/`colunasLidas` em lib/dashboard.ts, testado); QUARTER e PREVISÃO DE ENTREGA são opcionais (aparecem riscadas, sem alerta).

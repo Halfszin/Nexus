@@ -146,12 +146,52 @@ export function painelDe(faturado: Linha[], aberto: Linha[], hoje: string): Pain
 }
 
 // ----- filtros e cores do Dashboard
-export type Filtro = { quarter?: string; mes?: number; vendedor?: string; equipamento?: string }
-/** Período (MÊS/QUARTER) só existe nos faturados; vendedor e equipamento valem para as duas abas. */
+/** Como o filtro do Excel: cada lista vazia (ou ausente) = todos; marcando itens, só eles. */
+export type Filtro = { meses?: number[]; vendedores?: string[]; equipamentos?: string[] }
+const naLista = (v: string, lista?: string[]) => !lista?.length || lista.some(x => chave(x) === chave(v))
+/** Período (MÊS/QUARTER) só existe nos faturados; vendedor e equipamento valem para as duas abas. Linha sem MÊS mas com
+ *  QUARTER entra quando os três meses do quarter estão marcados. */
 export function filtrar(linhas: Linha[], f: Filtro): Linha[] {
-  return linhas.filter(l =>
-    (!f.vendedor || chave(l.vendedor) === chave(f.vendedor)) && (!f.equipamento || chave(l.equipamento) === chave(f.equipamento)) &&
-    (l.aba === "aberto" || ((f.mes == null || l.mes === f.mes) && (!f.quarter || l.quarter === f.quarter))))
+  const m = f.meses?.length ? new Set(f.meses) : null
+  const noPeriodo = (l: Linha) => !m || (l.mes != null ? m.has(l.mes) : /^Q[1-4]$/.test(l.quarter) && [0, 1, 2].every(k => m.has((Number(l.quarter[1]) - 1) * 3 + k)))
+  return linhas.filter(l => naLista(l.vendedor, f.vendedores) && naLista(l.equipamento, f.equipamentos) && (l.aba === "aberto" || noPeriodo(l)))
+}
+/** Os meses de um quarter ("Q2" → [3, 4, 5]). */
+export const mesesDo = (q: string) => [0, 1, 2].map(k => (Number(q.slice(1)) - 1) * 3 + k)
+/** Nome do período marcado: "Ano todo", "Q2", "Março" ou "Mar, Abr, Jun". */
+export function nomePeriodo(meses?: number[]): string {
+  if (!meses?.length || meses.length === 12) return "Ano todo"
+  const ms = [...meses].sort((a, b) => a - b)
+  const q = ["Q1", "Q2", "Q3", "Q4"].find(q => mesesDo(q).join() === ms.join())
+  if (q) return q
+  const nome = (i: number) => MESES[i].charAt(0) + MESES[i].slice(1).toLowerCase()
+  return ms.length === 1 ? nome(ms[0]) : ms.map(i => nome(i).slice(0, 3)).join(", ")
+}
+/** O período antes do marcado, para comparar: o mês anterior (um mês marcado) ou o quarter anterior (um quarter inteiro). */
+export function periodoAnterior(meses?: number[]): number[] | null {
+  if (!meses?.length) return null
+  const ms = [...meses].sort((a, b) => a - b)
+  if (ms.length === 1) return ms[0] > 0 ? [ms[0] - 1] : null
+  const q = ["Q2", "Q3", "Q4"].find(q => mesesDo(q).join() === ms.join())
+  return q ? mesesDo(`Q${Number(q[1]) - 1}`) : null
+}
+
+/** Quantidade (coluna QUANTIDADE; vazia conta 1) por equipamento × vendedor, com os totais. Maior total primeiro. */
+export function quantidades(linhas: Linha[]) {
+  const cel = new Map<string, number>(), porE = new Map<string, number>(), porV = new Map<string, number>()
+  let semQtd = 0
+  for (const l of linhas) {
+    const e = l.equipamento || "(sem equipamento)", v = l.vendedor || "(sem vendedor)", q = l.quantidade > 0 ? l.quantidade : (semQtd++, 1)
+    cel.set(`${e}\u0000${v}`, (cel.get(`${e}\u0000${v}`) ?? 0) + q)
+    porE.set(e, (porE.get(e) ?? 0) + q)
+    porV.set(v, (porV.get(v) ?? 0) + q)
+  }
+  const ordem = (m: Map<string, number>) => [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k)
+  return {
+    equipamentos: ordem(porE), vendedores: ordem(porV), porE, porV, semQtd,
+    total: [...porE.values()].reduce((s, q) => s + q, 0),
+    qtd: (e: string, v: string) => cel.get(`${e}\u0000${v}`) ?? 0,
+  }
 }
 
 export type Dupla = { nome: string; faturado: number; aberto: number; n: number }
