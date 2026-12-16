@@ -78,6 +78,7 @@ const MODULOS = {
     { alvo: 'validar', nome: 'Validar pedido' }, { alvo: 'pedido', nome: 'Novo pedido', se: () => estadoTarget.criarPedidos },
     { alvo: 'configuracoes/pedidos', nome: 'Configurações' }] },
   propostas: { nome: 'Propostas', cor: 'propostas', itens: [{ alvo: 'propostas', nome: 'Nova proposta' }, { alvo: 'propostas/config', nome: 'Configurações' }] },
+  dashboard: { nome: 'Dashboard', cor: 'dashboard', itens: [{ alvo: 'dashboard', nome: 'Faturamento' }] },
   agenda: { nome: 'Agenda', cor: 'agenda', itens: [{ tela: 'agenda', nome: 'Agenda' }, { tela: 'agenda-config', nome: 'Configurações' }] },
   senhas: { nome: 'Senhas', cor: 'senhas', itens: [{ tela: 'senhas', nome: 'Máquinas', selo: () => alertaSenhas, alerta: true }, { tela: 'senhas-config', nome: 'Configurações' }] },
   geral: { nome: 'Nexus', cor: 'geral', itens: [{ tela: 'geral', nome: 'Configurações gerais' }] }
@@ -91,6 +92,7 @@ function moduloDe(tela, alvo) {
   if (tela === 'target') {
     if (/^configuracoes$/.test(alvo)) return moduloAtual;   // o TARGET avisa sem a seção: continua no mesmo módulo
     if (/^propostas/.test(alvo)) return 'propostas';
+    if (/^dashboard/.test(alvo)) return 'dashboard';
     return /^(validar|pedido|configuracoes\/pedidos)/.test(alvo) ? 'pedidos' : 'emprestimo';
   }
   return Object.keys(MODULOS).find(k => MODULOS[k].itens.some(i => i.tela === tela)) || moduloAtual;

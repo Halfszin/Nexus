@@ -64,7 +64,11 @@ Sem o painel, o motor também roda sozinho: `motor\iniciar.bat` e `motor\testar.
 
 ## Início (módulos)
 
-O Nexus abre na tela **Início**, com o quadro **Hoje** (o que pede ação: empréstimos e senhas vencidos ou nos últimos 5 dias, e-mails que o motor não conseguiu tratar e os atendimentos da agenda do dia; clicar leva ao módulo) e um cartão por módulo: Empréstimo, Agenda, Senhas, Pedidos e Outlook. Dentro de um módulo, o menu da esquerda mostra só as funções dele, inclusive as **Configurações** daquele módulo, e o botão **Início** volta aos cartões. A engrenagem do Início abre as configurações gerais (abrir com o Windows).
+O Nexus abre na tela **Início**, com o quadro **Hoje** (o que pede ação: empréstimos e senhas vencidos ou nos últimos 5 dias, e-mails que o motor não conseguiu tratar e os atendimentos da agenda do dia; clicar leva ao módulo) e um cartão por módulo: Empréstimo, Agenda, Senhas, Pedidos, Propostas, Outlook e Dashboard. Dentro de um módulo, o menu da esquerda mostra só as funções dele, inclusive as **Configurações** daquele módulo, e o botão **Início** volta aos cartões. A engrenagem do Início abre as configurações gerais (abrir com o Windows).
+
+## Dashboard
+
+Lê a planilha FATURAMENTO (o caminho de Outlook → Configurações), só para leitura, e mostra: faturado, em andamento, ticket médio e entregas da semana; faturamento por mês e por quarter (aba 30,06); ranking por vendedor e por equipamento (faturados, em andamento ou todos); o funil pelo STATUS das duas abas; e as próximas entregas pela PREVISÃO DE ENTREGA. Confere a planilha a cada 30 segundos e se refaz sozinho quando ela é salva (pelo motor ou por você). Cada gráfico tem "Ver em tabela".
 
 ## Senhas das máquinas
 

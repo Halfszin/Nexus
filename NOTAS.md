@@ -1,5 +1,9 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.25.0
+- Módulo **Dashboard** (página `dashboard` do TARGET, cartão no Início): lê a FATURAMENTO pelo canal `target:faturamento:ler` (main.js; devolve só o mtime se nada mudou, a tela confere a cada 30 s e ao focar). Contas em `target/src/lib/dashboard.ts` (testado): cabeçalhos e textos comparados sem acento/espaço/caixa; MÊS sem ano (a aba 30,06 é de um ano só); QUARTER vazio vem do mês; o funil agrupa o STATUS por palavra-chave (COMI → comissão paga, PAGO, FATURADO, FATURAMENTO, CADASTRO, AGUARD…ASSINADO, ENVIAD); entregas próximas e as que passaram há até 30 dias (não há coluna de "entregue").
+- Gráficos em HTML/CSS (sem biblioteca), uma série por gráfico com um só tom (`--serie`, validado no claro e no escuro), balão ao passar o mouse e tabela em cada um.
+
 ## 0.24.7
 - E-mails que chegam com o Nexus fechado (noite, fim de semana): a varredura ao abrir só olhava as últimas `recuperar_horas` (12 h), então um e-mail das 19h aberto às 8h30 do dia seguinte se perdia. Agora o motor grava até quando conferiu (`estado/<modo>_visto.txt`, só depois de ler todas as contas) e, ao abrir, recupera desde aí (com 1 h de folga), no máximo 10 dias e nunca antes da instalação. E-mail já tratado é pulado (lista de processados). O log diz desde quando está conferindo.
 

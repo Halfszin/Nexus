@@ -278,6 +278,18 @@ ipcMain.handle('planilha:escolher', async () => {
   return r.canceled ? null : r.filePaths[0];
 });
 ipcMain.handle('planilha:existe', () => fs.existsSync(caminhoPlanilha()));
+// Dashboard: a FATURAMENTO só para leitura (abre mesmo com o Excel usando). Com `desde` igual à data da última
+// gravação, não manda os bytes de novo: a tela confere a cada 30 s e só relê quando a planilha mudou.
+ipcMain.handle('target:faturamento:ler', async (_, desde) => {
+  const p = caminhoPlanilha();
+  try {
+    const mtime = (await fs.promises.stat(p)).mtimeMs;
+    if (mtime === desde) return { mtime };
+    return { mtime, nome: path.basename(p), bytes: new Uint8Array(await fs.promises.readFile(p)) };
+  } catch (e) {
+    return { erro: e.code === 'ENOENT' ? `Não achei a planilha em ${p}. Confira o caminho em Outlook → Configurações.` : `Não consegui ler a planilha agora (${e.code || e.message}). Tento de novo em 30 segundos.` };
+  }
+});
 
 ipcMain.handle('abrir', (_, alvo) => {
   const mapa = { logs: LOGS, backups: BACKUPS, motor: DADOS, planilha: caminhoPlanilha(), planilhaTeste: caminhoTeste() };

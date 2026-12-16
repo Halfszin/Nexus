@@ -8,14 +8,16 @@ import Emprestimos from "./pages/Emprestimos"
 import Validador from "./pages/Validador"
 import Configuracoes from "./pages/Configuracoes"
 import Propostas from "./pages/Propostas"
+import Dashboard from "./pages/Dashboard"
 
-const PAGINAS = ["validar", "emprestimos", "pedido", "configuracoes", "propostas"] as const
+const PAGINAS = ["validar", "emprestimos", "pedido", "configuracoes", "propostas", "dashboard"] as const
 type Pagina = (typeof PAGINAS)[number]
 const TITULOS: Record<Pagina, { nome: string; descricao: string; grupo?: string }> = {
   validar: { nome: "Validar pedido", descricao: "Confira o pedido pelas regras do manual, do template de pedido e da lista de preços", grupo: "Pedidos" },
   emprestimos: { nome: "Empréstimos", grupo: "Controle de equipamentos", descricao: `Prazo de até ${PRAZO_MAX} dias contado da emissão da nota · aviso ${AVISO_DIAS} dias antes de vencer` },
   pedido: { nome: "Novo pedido de venda", descricao: "Preenchimento do template de pedido (em desenvolvimento)" },
   propostas: { nome: "Nova proposta", grupo: "Propostas", descricao: "Proposta comercial em Word e PDF a partir do pedido do vendedor e do modelo do equipamento" },
+  dashboard: { nome: "Dashboard", grupo: "Faturamento", descricao: "Números da planilha FATURAMENTO: faturamento, vendedores, equipamentos, status e entregas" },
   configuracoes: { nome: "Configurações", descricao: "Planilhas de referência, vendedores, pasta compartilhada, aparência e módulos" },
 }
 // "#/configuracoes/emprestimos": a parte depois da barra escolhe as seções (no Nexus, as de cada módulo)
@@ -172,6 +174,7 @@ export default function App() {
         {atual === "emprestimos" && <Emprestimos lista={emprestimos ?? []} carregando={!emprestimos} salvar={salvarEmprestimos} />}
         {atual === "pedido" && <PedidoPage preencher={!!ajustes.preencherTexto} />}
         {atual === "propostas" && <Propostas config={hash.includes("/config")} />}
+        {atual === "dashboard" && <Dashboard />}
         {atual === "configuracoes" && <Configuracoes key={hash} ajustes={ajustes} salvar={salvarAjustes} secoes={secoes} />}
       </main>
       </div>

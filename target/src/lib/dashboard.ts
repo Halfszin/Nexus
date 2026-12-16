@@ -1,0 +1,121 @@
+// Dashboard da planilha FATURAMENTO: lê as abas PEDIDOS (em andamento) e 30,06 (faturados) e soma por mês, vendedor,
+// equipamento e etapa. Os nomes dos cabeçalhos e os textos da planilha variam (espaço sobrando, acento, minúscula),
+// então tudo é comparado por uma chave normalizada e mostrado como aparece primeiro na planilha.
+import type { Aba } from "./xlsx"
+
+export type Linha = { bo: string; cliente: string; equipamento: string; vendedor: string; status: string; valor: number; mes: number | null; quarter: string; entrega: string | null; aba: "faturado" | "aberto" }
+export type Fatia = { nome: string; valor: number; n: number }
+export type Entrega = { data: string; bo: string; cliente: string; equipamento: string; vendedor: string; dias: number }
+
+export const MESES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"]
+export const ETAPAS = ["Sem status", "Aguardando pedido assinado", "Pedido enviado", "Cadastro", "Aguardando faturamento", "Faturado", "Pago", "Comissão paga", "Outros"] as const
+
+const chave = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/\s+/g, "")
+const limpo = (s: string) => s.trim().replace(/\s+/g, " ")
+const col = (ref: string) => ref.replace(/\d+$/, "")
+const lin = (ref: string) => Number(ref.replace(/^[A-Z]+/, ""))
+
+/** Número de uma célula: o valor gravado ou um texto "R$ 1.234,56". */
+export function numero(s: string): number {
+  if (!s) return 0
+  if (/^-?\d+(\.\d+)?(E[-+]?\d+)?$/i.test(s)) return Number(s)
+  const n = Number(s.replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", "."))
+  return Number.isFinite(n) ? n : 0
+}
+
+/** Data ISO (aaaa-mm-dd) de um número de série do Excel ou de um texto dd/mm/aaaa. */
+export function data(s: string): string | null {
+  if (!s) return null
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/)
+  if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`
+  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return m[0]
+  const n = Number(s)
+  if (!Number.isFinite(n) || n < 30000 || n > 80000) return null
+  return new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 864e5).toISOString().slice(0, 10)
+}
+
+/** Etapa do funil pelo texto do STATUS (a ordem dos testes importa: "PAGO COMISSÃO" antes de "PAGO"). */
+export function etapa(status: string): (typeof ETAPAS)[number] {
+  const s = chave(status)
+  if (!s) return "Sem status"
+  if (/COMI/.test(s)) return "Comissão paga"
+  if (/PAGO/.test(s)) return "Pago"
+  if (/FATURADO/.test(s)) return "Faturado"
+  if (/FATURAMENTO/.test(s)) return "Aguardando faturamento"
+  if (/CADASTRO/.test(s)) return "Cadastro"
+  if (/AGUAR.*(ASSINADO|PEDIDO)/.test(s)) return "Aguardando pedido assinado"
+  if (/ENVIAD|ASSINADO/.test(s)) return "Pedido enviado"
+  return "Outros"
+}
+
+/** Linhas de uma aba (cabeçalho na linha 1), só as que têm BO. */
+export function linhasDaAba(aba: Aba, tipo: Linha["aba"]): Linha[] {
+  const cab = new Map<string, string>() // chave do cabeçalho → coluna
+  const linhas = new Map<number, Map<string, string>>()
+  for (const [ref, v] of aba.valores) {
+    const r = lin(ref)
+    if (r === 1) { if (v.trim() && !cab.has(chave(v))) cab.set(chave(v), col(ref)) }
+    else if (v !== "") {
+      if (!linhas.has(r)) linhas.set(r, new Map())
+      linhas.get(r)!.set(col(ref), v)
+    }
+  }
+  const c = (l: Map<string, string>, nome: string) => l.get(cab.get(chave(nome)) ?? "") ?? ""
+  return [...linhas.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l).filter(l => /^BO/i.test(c(l, "BO").trim())).map(l => {
+    const mes = MESES.findIndex(m => chave(m) === chave(c(l, "MÊS")))
+    const q = limpo(c(l, "QUARTER")).toUpperCase()
+    return {
+      bo: c(l, "BO").trim(), cliente: limpo(c(l, "CLIENTE")), equipamento: limpo(c(l, "EQUIPAMENTO")).toUpperCase(), vendedor: limpo(c(l, "VENDEDOR")).toUpperCase(),
+      status: limpo(c(l, "STATUS")), valor: numero(c(l, "VALOR")), mes: mes < 0 ? null : mes,
+      quarter: /^Q[1-4]$/.test(q) ? q : mes < 0 ? "" : `Q${Math.floor(mes / 3) + 1}`, entrega: data(c(l, "PREVISÃO DE ENTREGA")), aba: tipo,
+    }
+  })
+}
+
+/** Soma por um campo; nomes iguais pela chave normalizada viram um só. Maior valor primeiro. */
+export function somarPor(linhas: Linha[], campo: (l: Linha) => string, vazio = "(sem nome)"): Fatia[] {
+  const m = new Map<string, Fatia>()
+  for (const l of linhas) {
+    const nome = campo(l) || vazio, k = chave(nome)
+    const f = m.get(k) ?? m.set(k, { nome, valor: 0, n: 0 }).get(k)!
+    f.valor += l.valor
+    f.n++
+  }
+  return [...m.values()].sort((a, b) => b.valor - a.valor || b.n - a.n)
+}
+
+const diasEntre = (de: string, ate: string) => Math.round((Date.parse(ate) - Date.parse(de)) / 864e5)
+
+export type Painel = {
+  faturado: Linha[]; aberto: Linha[]
+  porMes: Fatia[]; porQuarter: Fatia[]; funil: Fatia[]
+  proximas: Entrega[]; passaram: Entrega[]
+}
+
+/** Tudo o que a tela mostra, a partir das abas lidas. `hoje` em aaaa-mm-dd. */
+export function montarPainel(abas: Map<string, Aba>, hoje: string): Painel {
+  const pega = (nome: string) => [...abas.entries()].find(([n]) => chave(n) === chave(nome))?.[1]
+  const fat = pega("30,06"), ped = pega("PEDIDOS")
+  const faturado = fat ? linhasDaAba(fat, "faturado") : []
+  const aberto = ped ? linhasDaAba(ped, "aberto") : []
+  const porMes = MESES.map((nome, i) => {
+    const ls = faturado.filter(l => l.mes === i)
+    return { nome, valor: ls.reduce((s, l) => s + l.valor, 0), n: ls.length }
+  })
+  while (porMes.length && !porMes[porMes.length - 1].n) porMes.pop() // até o último mês com lançamento
+  const porQuarter = ["Q1", "Q2", "Q3", "Q4"].map(q => {
+    const ls = faturado.filter(l => l.quarter === q)
+    return { nome: q, valor: ls.reduce((s, l) => s + l.valor, 0), n: ls.length }
+  })
+  const todas = [...aberto, ...faturado]
+  const funil = ETAPAS.map(nome => {
+    const ls = todas.filter(l => etapa(l.status) === nome)
+    return { nome, valor: ls.reduce((s, l) => s + l.valor, 0), n: ls.length }
+  }).filter(f => f.n)
+  const entregas = todas.filter(l => l.entrega).map(l => ({ data: l.entrega!, bo: l.bo, cliente: l.cliente, equipamento: l.equipamento, vendedor: l.vendedor, dias: diasEntre(hoje, l.entrega!) }))
+  return {
+    faturado, aberto, porMes, porQuarter, funil,
+    proximas: entregas.filter(e => e.dias >= 0).sort((a, b) => a.dias - b.dias),
+    passaram: entregas.filter(e => e.dias < 0 && e.dias >= -30).sort((a, b) => b.dias - a.dias),
+  }
+}
