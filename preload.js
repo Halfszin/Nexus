@@ -68,5 +68,7 @@ contextBridge.exposeInMainWorld('target', {
   propostaCNPJ: call('proposta:cnpj'),
   propostaGerar: call('proposta:gerar'),
   faturamento: call('faturamento:ler'),
+  lerBOs: call('bos:ler'),
+  gravarBOs: call('bos:gravar'),
   exportarExcel: d => ipcRenderer.invoke('exportar:excel', d),
 });

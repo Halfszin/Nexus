@@ -3,7 +3,10 @@
 // então tudo é comparado por uma chave normalizada e mostrado como aparece primeiro na planilha.
 import type { Aba } from "./xlsx"
 
-export type Linha = { bo: string; cliente: string; equipamento: string; vendedor: string; status: string; valor: number; mes: number | null; quarter: string; entrega: string | null; aba: "faturado" | "aberto" }
+export type Linha = {
+  bo: string; cliente: string; equipamento: string; vendedor: string; status: string; valor: number; mes: number | null; quarter: string; entrega: string | null; aba: "faturado" | "aberto"
+  linha: number; quantidade: number; cidade: string; estado: string; forma: string
+}
 export type Fatia = { nome: string; valor: number; n: number }
 export type Entrega = { data: string; bo: string; cliente: string; equipamento: string; vendedor: string; dias: number }
 
@@ -61,13 +64,14 @@ export function linhasDaAba(aba: Aba, tipo: Linha["aba"]): Linha[] {
     }
   }
   const c = (l: Map<string, string>, nome: string) => l.get(cab.get(chave(nome)) ?? "") ?? ""
-  return [...linhas.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l).filter(l => /^BO/i.test(c(l, "BO").trim())).map(l => {
+  return [...linhas.entries()].sort((a, b) => a[0] - b[0]).filter(([, l]) => /^BO/i.test(c(l, "BO").trim())).map(([linha, l]) => {
     const mes = MESES.findIndex(m => chave(m) === chave(c(l, "MÊS")))
     const q = limpo(c(l, "QUARTER")).toUpperCase()
     return {
       bo: c(l, "BO").trim(), cliente: limpo(c(l, "CLIENTE")), equipamento: limpo(c(l, "EQUIPAMENTO")).toUpperCase(), vendedor: limpo(c(l, "VENDEDOR")).toUpperCase(),
       status: limpo(c(l, "STATUS")), valor: numero(c(l, "VALOR")), mes: mes < 0 ? null : mes,
       quarter: /^Q[1-4]$/.test(q) ? q : mes < 0 ? "" : `Q${Math.floor(mes / 3) + 1}`, entrega: data(c(l, "PREVISÃO DE ENTREGA")), aba: tipo,
+      linha, quantidade: numero(c(l, "QUANTIDADE")), cidade: limpo(c(l, "CIDADE")), estado: limpo(c(l, "ESTADO")).toUpperCase(), forma: limpo(c(l, "FORMA DE PAGAMENTO")),
     }
   })
 }
@@ -84,6 +88,14 @@ export function somarPor(linhas: Linha[], campo: (l: Linha) => string, vazio = "
   return [...m.values()].sort((a, b) => b.valor - a.valor || b.n - a.n)
 }
 
+const pegaAba = (abas: Map<string, Aba>, nome: string) => [...abas.entries()].find(([n]) => chave(n) === chave(nome))?.[1]
+
+/** As linhas das duas abas, ou null se falta uma delas (planilha no meio de uma gravação, aba renomeada). */
+export function linhasDaPlanilha(abas: Map<string, Aba>): Linha[] | null {
+  const ped = pegaAba(abas, "PEDIDOS"), fat = pegaAba(abas, "30,06")
+  return ped && fat ? [...linhasDaAba(ped, "aberto"), ...linhasDaAba(fat, "faturado")] : null
+}
+
 const diasEntre = (de: string, ate: string) => Math.round((Date.parse(ate) - Date.parse(de)) / 864e5)
 
 export type Painel = {
@@ -94,8 +106,7 @@ export type Painel = {
 
 /** Tudo o que a tela mostra, a partir das abas lidas. `hoje` em aaaa-mm-dd. */
 export function montarPainel(abas: Map<string, Aba>, hoje: string): Painel {
-  const pega = (nome: string) => [...abas.entries()].find(([n]) => chave(n) === chave(nome))?.[1]
-  const fat = pega("30,06"), ped = pega("PEDIDOS")
+  const fat = pegaAba(abas, "30,06"), ped = pegaAba(abas, "PEDIDOS")
   const faturado = fat ? linhasDaAba(fat, "faturado") : []
   const aberto = ped ? linhasDaAba(ped, "aberto") : []
   const porMes = MESES.map((nome, i) => {

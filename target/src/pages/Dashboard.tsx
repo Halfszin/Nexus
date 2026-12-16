@@ -8,7 +8,8 @@ import { Esqueleto, Filtros, Metricas, Painel, Vazio } from "../components/ui/ba
 const real = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })
 const curto = (v: number) =>
   v >= 1e6 ? `R$ ${(v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mi` : v >= 1e3 ? `R$ ${Math.round(v / 1e3).toLocaleString("pt-BR")} mil` : real.format(v)
-const bos = (n: number) => `${n} BO${n === 1 ? "" : "s"}`
+// linhas da planilha, não BOs: um BO pode ter mais de uma linha (a contagem por BO fica em Faturamento → BOs)
+const bos = (n: number) => `${n} linha${n === 1 ? "" : "s"}`
 const dataBR = (iso: string) => iso.split("-").reverse().join("/")
 const quando = (d: number) => (d === 0 ? "hoje" : d === 1 ? "amanhã" : d > 0 ? `em ${d} dias` : d === -1 ? "ontem" : `há ${-d} dias`)
 const titulo = (s: string) => s.charAt(0) + s.slice(1).toLowerCase()
@@ -59,7 +60,7 @@ export default function Dashboard() {
       <Metricas itens={[
         { rotulo: "Faturado", valor: curto(fat), detalhe: `${bos(dados.faturado.length)} na aba 30,06` },
         { rotulo: "Em andamento", valor: curto(soma(dados.aberto)), detalhe: `${bos(dados.aberto.length)} na aba PEDIDOS` },
-        { rotulo: "Ticket médio", valor: curto(dados.faturado.length ? fat / dados.faturado.length : 0), detalhe: "por BO faturado" },
+        { rotulo: "Ticket médio", valor: curto(dados.faturado.length ? fat / dados.faturado.length : 0), detalhe: "por linha faturada" },
         { rotulo: "Entregas em 7 dias", valor: semana, detalhe: dados.passaram.length ? `${dados.passaram.length} com a previsão já passada` : "pela PREVISÃO DE ENTREGA" },
       ]} />
 
@@ -76,7 +77,7 @@ export default function Dashboard() {
 
         <div className="dash-filtro dash-largo">
           <span className="mudo">Vendedor, equipamento:</span>
-          <Filtros rotulo="Quais BOs somar" valor={base} onChange={setBase} opcoes={[
+          <Filtros rotulo="Quais linhas somar" valor={base} onChange={setBase} opcoes={[
             { id: "faturado", nome: "Faturados", n: dados.faturado.length },
             { id: "aberto", nome: "Em andamento", n: dados.aberto.length },
             { id: "tudo", nome: "Todos", n: dados.faturado.length + dados.aberto.length },

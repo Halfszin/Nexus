@@ -1,5 +1,12 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.26.0
+- **Base de BOs** (passo 1 para sair do Excel). `target/src/lib/bos.ts` (testado): `Registro` = { id (BO), itens (linhas da planilha, com aba e nº da linha), naPlanilha, historico [{em, situacao}], pagamentos, obs }. `sincronizar` leva a planilha à base: troca os itens, anota no histórico quando a situação (aba + status das linhas) muda, marca "Fora da planilha" e nunca apaga. `pendencias` lista o que conferir.
+- Gravação: `armazem(raiz, pasta)` de dados.cjs (um arquivo por registro, cópia de conflito da nuvem resolvida pelo mais novo), pasta `Nexus - BOs` ao lado da FATURAMENTO (canais `target:bos:ler/gravar` em main.js). A sincronização roda no App do TARGET (sempre carregado) a cada minuto; ela e o "Salvar" da tela passam por uma fila, e o Salvar só troca pagamentos/obs sobre a versão mais nova. Se a planilha vier sem as abas, não sincroniza (não marca tudo como fora).
+- Na planilha real: 328 BOs, 44 em mais de uma linha (nas duas abas ou repetidos, às vezes com vendedor/valor diferente). O Dashboard passou a dizer "linhas" em vez de "BOs".
+- Módulo do Início renomeado para **Faturamento** (itens Dashboard e BOs; a chave continua `dashboard`, então quem ocultou continua ocultando). `.gaveta-corpo` ganhou coluna `minmax(0, 1fr)` (tabela larga não estoura mais a gaveta).
+- Próximos passos combinados: 2) o motor grava na base (e continua na planilha); 3) a FATURAMENTO vira relatório gerado pelo Nexus. Falta saber se o financeiro usa a 30,06 como está e o que é "30,06".
+
 ## 0.25.0
 - Módulo **Dashboard** (página `dashboard` do TARGET, cartão no Início): lê a FATURAMENTO pelo canal `target:faturamento:ler` (main.js; devolve só o mtime se nada mudou, a tela confere a cada 30 s e ao focar). Contas em `target/src/lib/dashboard.ts` (testado): cabeçalhos e textos comparados sem acento/espaço/caixa; MÊS sem ano (a aba 30,06 é de um ano só); QUARTER vazio vem do mês; o funil agrupa o STATUS por palavra-chave (COMI → comissão paga, PAGO, FATURADO, FATURAMENTO, CADASTRO, AGUARD…ASSINADO, ENVIAD); entregas próximas e as que passaram há até 30 dias (não há coluna de "entregue").
 - Gráficos em HTML/CSS (sem biblioteca), uma série por gráfico com um só tom (`--serie`, validado no claro e no escuro), balão ao passar o mouse e tabela em cada um.

@@ -9,6 +9,7 @@ const { gerarXlsx } = require('./excel');
 const { armazemSenhas } = require('./senhas-pasta');
 const { corrigirRegras } = require('./migracoes');
 const { migrarDoTarget, infoPasta } = require('./target/electron/target.cjs');   // registra os canais "target:"
+const { armazem: armazemRegistros } = require('./target/electron/dados.cjs');
 
 // Em desenvolvimento (npm start) tudo fica na pasta motor/.
 // No app instalado, o motor fica nos recursos do app e os DADOS (config, logs, backups)
@@ -280,6 +281,18 @@ ipcMain.handle('planilha:escolher', async () => {
 ipcMain.handle('planilha:existe', () => fs.existsSync(caminhoPlanilha()));
 // Dashboard: a FATURAMENTO só para leitura (abre mesmo com o Excel usando). Com `desde` igual à data da última
 // gravação, não manda os bytes de novo: a tela confere a cada 30 s e só relê quando a planilha mudou.
+// Base de BOs: um arquivo por BO numa pasta ao lado da FATURAMENTO (mesmo acesso que a planilha já tem).
+// Sem a planilha neste computador não há base: a tela avisa e nada é criado.
+const pastaPlanilha = () => (fs.existsSync(caminhoPlanilha()) ? path.dirname(caminhoPlanilha()) : null);
+let baseBOs = null, baseDe = '';
+const bos = () => {
+  const raiz = pastaPlanilha();
+  if (!raiz) throw new Error('Não achei a planilha FATURAMENTO neste computador (confira o caminho em Outlook → Configurações).');
+  if (raiz !== baseDe) { baseBOs = armazemRegistros(raiz, 'Nexus - BOs'); baseDe = raiz; }
+  return baseBOs;
+};
+ipcMain.handle('target:bos:ler', () => bos().ler());
+ipcMain.handle('target:bos:gravar', (_, lista) => bos().gravar(lista));
 ipcMain.handle('target:faturamento:ler', async (_, desde) => {
   const p = caminhoPlanilha();
   try {
