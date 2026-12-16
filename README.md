@@ -68,7 +68,13 @@ O Nexus abre na tela **Início**, com o quadro **Hoje** (o que pede ação: empr
 
 ## Faturamento (em teste)
 
-**Só lê a planilha FATURAMENTO; não grava nada** (o Nexus só guarda as senhas e os empréstimos/notas). A tela **BOs** agrupa as linhas das abas PEDIDOS e 30,06 por BO, mostra a aba e o número de cada linha e o filtro **Para conferir** aponta BO nas duas abas, repetido, com vendedores diferentes, sem vendedor, sem status ou sem valor. Corrija na planilha e a tela atualiza sozinha.
+Tudo fica **na própria FATURAMENTO**: o Nexus não guarda cópia (só as senhas e os empréstimos/notas são guardados pelo Nexus). A tela **BOs** agrupa as linhas das abas PEDIDOS e 30,06 por BO e o filtro **Para conferir** aponta BO nas duas abas, repetido, com vendedores diferentes, sem vendedor, sem status ou sem valor. Por ela você também **insere e corrige**:
+
+- **Novo BO**: cria a linha na aba PEDIDOS (um campo por coluna do cabeçalho; não deixa criar BO que já existe).
+- **Editar** (em cada linha do BO): grava só o que você mudou; campo apagado apaga a célula. Se a linha mudou de lugar na planilha, avisa em vez de gravar.
+- **Mover para 30,06**: como o e-mail de PAGAMENTO (STATUS, MÊS, QUARTER e PEDIDO; o QUARTER acompanha o mês).
+
+Quem grava é o motor, pelo mesmo caminho das regras: backup antes, planilha aberta no Excel (a mudança aparece lá; com "salvar quando aberta" desligado, falta você salvar), novas tentativas se estiver em uso. Em **modo teste** a tela mostra e grava a cópia "FATURAMENTO - TESTE NEXUS". Só funciona no Windows (usa o Excel).
 
 ## Dashboard
 

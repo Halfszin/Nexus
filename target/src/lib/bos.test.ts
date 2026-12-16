@@ -1,11 +1,11 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { agrupar, pendencias, resumo } from "./bos.ts"
+import { agrupar, mesQuarter, mudancas, paraCampo, paraPlanilha, pendencias, resumo, tipoColuna } from "./bos.ts"
 import type { Linha } from "./dashboard.ts"
 
 const l = (bo: string, aba: Linha["aba"], status: string, extra: Partial<Linha> = {}): Linha => ({
   bo, aba, status, cliente: "CLINICA TESTE", equipamento: "V5", vendedor: "ANA", valor: 100, mes: null, quarter: "", entrega: null,
-  linha: 2, quantidade: 1, cidade: "", estado: "", forma: "", ...extra,
+  linha: 2, quantidade: 1, cidade: "", estado: "", forma: "", bruto: {}, ...extra,
 })
 
 test("agrupa as linhas por BO e resume", () => {
@@ -23,4 +23,17 @@ test("pendências de conferência", () => {
   ])
   assert.deepEqual(pendencias(b), ["Está nas duas abas (PEDIDOS e 30,06)", "2 linhas na aba PEDIDOS", "Vendedores diferentes: ANA, BETO", "Sem status", "Sem valor"])
   assert.deepEqual(pendencias(agrupar([l("BO_8", "aberto", "OK")])[0]), [])
+})
+
+test("formulários: tipos, conversão e só o que mudou", () => {
+  assert.deepEqual(["VALOR", "QUANTIDADE", "PREVISÃO DE ENTREGA", "DATA DE ENVIO DOPAGAMENTO", "VENDEDOR"].map(tipoColuna), ["numero", "numero", "data", "data", "texto"])
+  assert.equal(paraCampo("PREVISÃO DE ENTREGA", "46381"), "2026-12-25")
+  assert.equal(paraPlanilha("PREVISÃO DE ENTREGA", "2026-12-25"), "25/12/2026")
+  assert.equal(paraPlanilha("VALOR", "R$ 137.516,50"), "137516.5")
+  assert.equal(paraPlanilha("CLIENTE", "  clinica  "), "clinica")
+  const antes = { VENDEDOR: "ANA", VALOR: "150000", "PREVISÃO DE ENTREGA": "46381", OBS: "x", STATUS: "PAGO" }
+  const depois = { VENDEDOR: "ana", VALOR: "150.000,00", "PREVISÃO DE ENTREGA": "2026-12-26", OBS: "", STATUS: "FATURADO" }
+  assert.deepEqual(mudancas(Object.keys(antes), antes, depois), { "PREVISÃO DE ENTREGA": "26/12/2026", OBS: "", STATUS: "FATURADO" })
+  assert.deepEqual(mesQuarter("2026-12-16"), { mes: "DEZEMBRO", quarter: "Q4" })
+  assert.deepEqual(mesQuarter("2027-03-01"), { mes: "MARÇO", quarter: "Q1" })
 })

@@ -11,11 +11,12 @@ param(
     [switch]$TestarSelecionado,
     [switch]$Real,
     [switch]$Painel,     # iniciado pelo painel: as notificações ficam por conta dele
-    [string]$Dados       # pasta de dados (config, logs, backups). Padrão: a pasta do script
+    [string]$Dados,      # pasta de dados (config, logs, backups). Padrão: a pasta do script
+    [string]$Editar      # tela BOs do Nexus: arquivo .json com o que gravar na planilha (resultado em <arquivo>.res.json)
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.26.2'
+$Versao = '0.27.0'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -463,6 +464,7 @@ function Invoke-Planilha([scriptblock]$Trabalho, [object[]]$Argumentos) {
             $res = & $Trabalho $wb @Argumentos
             $res = @($res)[-1]
             if ($res.Alterou -and ($nosso -or $ModoTeste -or $Cfg.planilha.salvar_quando_aberta)) { $wb.Save() }
+            elseif ($res.Alterou) { $res | Add-Member NoteProperty NaoSalvou $true -Force }   # Excel aberto: quem salva é a pessoa
             return $res
         }
         catch {
@@ -934,7 +936,99 @@ function Get-InicioVarredura([datetime]$Agora) {
     $desde
 }
 
+# ============================================================ EDIÇÃO PELA TELA BOs
+# O Nexus manda um .json: { acao: novo | editar | faturar, bo, aba, linha, valores: { "COLUNA": "valor" } }.
+# Grava pelo mesmo caminho das regras (backup, modo teste, planilha aberta no Excel, novas tentativas).
+function Get-TipoColuna([string]$Nome) {
+    $c = ConvertTo-Chave $Nome
+    if ($c -match 'valor|quantidade|qtd') { 'numero' } elseif ($c -match 'data|previsao') { 'data' } else { 'texto' }
+}
+
+function Invoke-EdicaoManual([string]$Arquivo) {
+    $job = Get-Content -LiteralPath $Arquivo -Raw -Encoding UTF8 | ConvertFrom-Json
+    $script:Contexto = 'Tela BOs do Nexus'
+    $vals = @{}
+    foreach ($p in $job.valores.PSObject.Properties) { $vals[$p.Name] = [string]$p.Value }
+    $bo = ([string]$job.bo).Trim()
+    switch ([string]$job.acao) {
+        'novo' {
+            $trabalho = {
+                param($Wb)
+                $ws = Get-Aba $Wb 'PEDIDOS'
+                $cab = Get-Cabecalho $ws
+                $col = Get-Coluna $cab 'BO' 'PEDIDOS'
+                foreach ($aba in 'PEDIDOS', '30,06') {
+                    $w = Get-Aba $Wb $aba
+                    $ja = Find-Linhas $w (Get-Coluna (Get-Cabecalho $w) 'BO' $aba) $bo
+                    if ($ja.Count -gt 0) { return (New-Resultado $false "'$bo' já existe na aba $aba (linha $($ja -join ', ')). Nada foi criado.") }
+                }
+                $r = New-Linha $ws $col
+                foreach ($k in @($vals.Keys)) {
+                    $ck = ConvertTo-Chave $k
+                    if ($cab.ContainsKey($ck)) { Set-Celula $ws $r $cab[$ck] $vals[$k] (Get-TipoColuna $k) }
+                }
+                New-Resultado $true "'$bo' criado na aba PEDIDOS, linha $r."
+            }
+        }
+        'editar' {
+            $trabalho = {
+                param($Wb)
+                $aba = [string]$job.aba
+                $r = [int]$job.linha
+                $ws = Get-Aba $Wb $aba
+                $cab = Get-Cabecalho $ws
+                $colBO = Get-Coluna $cab 'BO' $aba
+                # a planilha pode ter mudado desde que a tela leu (linha apagada, movida): confere antes de gravar
+                if ((ConvertTo-Chave $ws.Cells.Item($r, $colBO).Value2) -ne (ConvertTo-Chave $bo)) {
+                    return (New-Resultado $false "A linha $r da aba $aba não é mais o '$bo' (a planilha mudou). Feche e abra o BO de novo.")
+                }
+                $mudou = @()
+                foreach ($k in @($vals.Keys)) {
+                    $ck = ConvertTo-Chave $k
+                    if (-not $cab.ContainsKey($ck)) { continue }
+                    $cel = $ws.Cells.Item($r, $cab[$ck])
+                    if ($cel.HasFormula) { continue }
+                    if ($vals[$k].Trim() -eq '') {
+                        if (([string]$cel.Value2).Trim()) { Set-Valor $cel $null; Set-MarcaTeste $cel; $mudou += $k }
+                    }
+                    else { Set-Celula $ws $r $cab[$ck] $vals[$k] (Get-TipoColuna $k); $mudou += $k }
+                }
+                if (-not $mudou.Count) { return (New-Resultado $false 'Nada para gravar.') }
+                New-Resultado $true "'$bo' (aba $aba, linha $r): $($mudou -join ', ') atualizado."
+            }
+        }
+        'faturar' {
+            # como a regra Pagamento: tira da PEDIDOS e põe na 30,06, com as colunas extras escolhidas na tela
+            $regra = [pscustomobject]@{
+                aba_origem = 'PEDIDOS'; aba_destino = '30,06'; coluna_chave = 'BO'; apagar_da_origem = $true
+                campos_extras = @($vals.Keys | Where-Object { $vals[$_].Trim() } | ForEach-Object { [pscustomobject]@{ coluna = $_; tipo = (Get-TipoColuna $_) } })
+            }
+            $dados = @{ BO = $bo }
+            foreach ($k in $vals.Keys) { $dados[$k] = $vals[$k] }
+            $trabalho = { param($Wb) Move-LinhaPlanilha $Wb $regra $dados }
+        }
+        default { throw "Ação desconhecida: $($job.acao)" }
+    }
+    Invoke-Planilha $trabalho
+}
+
 # ============================================================ EXECUÇÃO
+if ($Editar) {
+    # pedido da tela BOs: roda uma vez e sai (não vigia o Outlook, não precisa do mutex)
+    $saida = "$Editar.res.json"
+    try {
+        $res = Invoke-EdicaoManual $Editar
+        Write-Log "Tela BOs: $($res.Msg)$(if ($res.NaoSalvou) { ' (gravado no Excel aberto; falta salvar)' })" $(if ($res.Alterou) { 'OK' } else { 'AVISO' })
+        $r = @{ alterou = [bool]$res.Alterou; msg = [string]$res.Msg; naoSalvou = [bool]$res.NaoSalvou; teste = [bool]$ModoTeste }
+    }
+    catch {
+        Write-Log "Tela BOs: $($_.Exception.Message)" 'ERRO'
+        $r = @{ alterou = $false; msg = $_.Exception.Message; erro = $true; teste = [bool]$ModoTeste }
+    }
+    [IO.File]::WriteAllText($saida, (New-Object psobject -Property $r | ConvertTo-Json -Compress), $script:Utf8)
+    exit
+}
+
 $mutex = New-Object System.Threading.Mutex($false, 'Local\NexusMonitor')
 if (-not $TestarSelecionado -and -not $mutex.WaitOne(0)) {
     Write-Host 'O Nexus já está rodando.' -ForegroundColor Yellow

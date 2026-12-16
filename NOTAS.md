@@ -1,5 +1,11 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.27.0
+- Inserir e corrigir pela tela BOs, **gravando na própria FATURAMENTO** (o usuário escolheu a planilha; no futuro quer tudo automático). Novo BO (PEDIDOS), Editar (só o que mudou, por aba+linha, conferindo o BO da linha antes), Mover para 30,06 (como a regra Pagamento).
+- Motor: `nexus.ps1 -Editar <job.json>` roda uma vez e sai (sem mutex/Outlook), `Invoke-EdicaoManual` usa Invoke-Planilha/New-Linha/Set-Celula/Move-LinhaPlanilha; tipo da coluna por nome (`Get-TipoColuna` = `tipoColuna` do TS). Resultado em `<job>.res.json`; log "Tela BOs: …" no E-mails tratados. Invoke-Planilha marca `NaoSalvou` quando gravou num Excel aberto sem salvar.
+- main.js: `target:faturamento:gravar` (fila, uma gravação por vez, 4 min de limite); `target:faturamento:ler` lê a cópia de teste quando `modo_teste` e ela existe (`teste: true` → aviso nas telas).
+- Formulários montados do cabeçalho real da aba (`cabecalho`, `Linha.bruto`); sugestões dos valores que já existem (até 80 por coluna). Conversões em `lib/bos.ts` (`paraCampo`, `paraPlanilha`, `mudancas`, `mesQuarter`), testadas. Teste do motor com Excel de mentira: scratchpad/edicao.ps1.
+
 ## 0.26.2
 - **O Faturamento não guarda nada.** O usuário não pediu para salvar dados de BOs: o Nexus só guarda senhas e empréstimos/notas. Removidos a base de BOs (canais `target:bos:*`, sincronização no App, pagamentos, observações, linha do tempo, botão Recomeçar) e o parâmetro `pasta` do `armazem`. A tela BOs agora só lê a planilha (`agrupar` + `pendencias` em `lib/bos.ts`), com o hook `usePlanilha` (lib/usePlanilha.ts) compartilhado com o Dashboard.
 - main.js apaga a pasta `Nexus - BOs` (só .json/.tmp) ao lado da FATURAMENTO a cada abertura, em qualquer computador que a tenha. Tirar quando todos tiverem passado da 0.26.2.

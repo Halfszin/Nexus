@@ -1,8 +1,9 @@
-// BOs da FATURAMENTO, só leitura: as linhas das abas PEDIDOS e 30,06 agrupadas por BO (nada é gravado).
+// BOs da FATURAMENTO: as linhas das abas PEDIDOS e 30,06 agrupadas por BO. O Nexus não guarda nada; o que a tela
+// insere ou corrige vai direto para a planilha, pelo motor.
 // Um BO pode ter mais de uma linha (vários equipamentos, linha repetida, nas duas abas): por isso itens é uma lista.
-import type { Linha } from "./dashboard"
+import { MESES, data, numero, type Linha } from "./dashboard.ts"
 
-export type Item = Pick<Linha, "linha" | "cliente" | "equipamento" | "quantidade" | "valor" | "vendedor" | "status" | "cidade" | "estado" | "forma" | "entrega"> & { aba: "PEDIDOS" | "30,06" }
+export type Item = Pick<Linha, "linha" | "cliente" | "equipamento" | "quantidade" | "valor" | "vendedor" | "status" | "cidade" | "estado" | "forma" | "entrega" | "bruto"> & { aba: "PEDIDOS" | "30,06" }
 export type BO = { id: string; itens: Item[] }
 
 const ABA = { aberto: "PEDIDOS", faturado: "30,06" } as const
@@ -12,7 +13,7 @@ export function agrupar(linhas: Linha[]): BO[] {
   const porBO = new Map<string, Item[]>()
   for (const l of linhas) {
     const id = l.bo.toUpperCase()
-    const item: Item = { aba: ABA[l.aba], linha: l.linha, cliente: l.cliente, equipamento: l.equipamento, quantidade: l.quantidade, valor: l.valor, vendedor: l.vendedor, status: l.status, cidade: l.cidade, estado: l.estado, forma: l.forma, entrega: l.entrega }
+    const item: Item = { aba: ABA[l.aba], linha: l.linha, cliente: l.cliente, equipamento: l.equipamento, quantidade: l.quantidade, valor: l.valor, vendedor: l.vendedor, status: l.status, cidade: l.cidade, estado: l.estado, forma: l.forma, entrega: l.entrega, bruto: l.bruto }
     porBO.set(id, [...(porBO.get(id) ?? []), item])
   }
   return [...porBO].map(([id, itens]) => ({ id, itens }))
@@ -41,4 +42,38 @@ export function pendencias(b: BO): string[] {
   if (b.itens.some(i => !i.status)) p.push("Sem status")
   if (b.itens.some(i => !i.valor && !/OPCIONAL|PROBE/.test(i.equipamento))) p.push("Sem valor")
   return p
+}
+
+// ----- formulários da tela (novo BO, editar linha, mover para a 30,06)
+const semAcento = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+/** Mesmo critério do motor (Get-TipoColuna): VALOR/QUANTIDADE são número; DATA…/PREVISÃO… são data. */
+export const tipoColuna = (nome: string): "data" | "numero" | "texto" =>
+  /valor|quantidade|qtd/.test(semAcento(nome)) ? "numero" : /data|previsao/.test(semAcento(nome)) ? "data" : "texto"
+
+/** Valor da célula como vai no campo (data em aaaa-mm-dd, para o calendário). */
+export const paraCampo = (nome: string, bruto: string) => (tipoColuna(nome) === "data" ? data(bruto) ?? bruto : bruto)
+
+/** Valor do campo como vai para o motor: data dd/mm/aaaa, número sem milhar ("150000.5"), texto sem espaço sobrando. */
+export function paraPlanilha(nome: string, v: string): string {
+  const t = v.trim()
+  if (!t) return ""
+  if (tipoColuna(nome) === "data") return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t.split("-").reverse().join("/") : t
+  if (tipoColuna(nome) === "numero") return String(numero(t))
+  return t
+}
+
+/** Só os campos que mudaram (para editar), já no formato da planilha. */
+export function mudancas(campos: string[], antes: Record<string, string>, depois: Record<string, string>): Record<string, string> {
+  const m: Record<string, string> = {}
+  for (const c of campos) {
+    const a = paraPlanilha(c, paraCampo(c, antes[c] ?? "")), d = paraPlanilha(c, depois[c] ?? "")
+    if (a.toUpperCase() !== d.toUpperCase()) m[c] = d
+  }
+  return m
+}
+
+/** MÊS e QUARTER como a planilha escreve ("DEZEMBRO", "Q4") para uma data aaaa-mm-dd. */
+export const mesQuarter = (iso: string) => {
+  const m = Number(iso.slice(5, 7)) - 1
+  return { mes: MESES[m], quarter: `Q${Math.floor(m / 3) + 1}` }
 }

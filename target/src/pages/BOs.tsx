@@ -1,28 +1,49 @@
-import { useMemo, useState } from "react"
-import { agrupar, pendencias, resumo, type BO } from "../lib/bos"
-import { ETAPAS, etapa, linhasDaPlanilha } from "../lib/dashboard"
+import { useMemo, useState, type FormEvent } from "react"
+import { api } from "../lib/api"
+import { agrupar, mesQuarter, mudancas, paraCampo, paraPlanilha, pendencias, resumo, tipoColuna, type BO, type Item } from "../lib/bos"
+import { ETAPAS, MESES, cabecalho, etapa, linhasDaPlanilha, pegaAba, type Linha } from "../lib/dashboard"
+import { hojeSP } from "../lib/rules"
 import { usePlanilha } from "../lib/usePlanilha"
 import { Esqueleto, Filtros, Gaveta, Metricas, Painel, Vazio } from "../components/ui/base"
-import { IconAlerta, IconBusca } from "../components/ui/icons"
+import { IconAlerta, IconBusca, IconPlus } from "../components/ui/icons"
 
 const real = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
 const dataBR = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/")
+const chave = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/\s+/g, "")
 const POR_PAGINA = 50
 
 type Filtro = "andamento" | "faturados" | "pendencia" | "todos"
+type Aviso = { texto: string; tipo: "ok" | "alerta" | "erro" } | null
+type Form =
+  | { tipo: "novo" }
+  | { tipo: "editar"; bo: string; item: Item }
+  | { tipo: "faturar"; bo: string; item: Item }
+
 /** Etapa mais adiantada entre as linhas do BO. */
 const etapaDo = (b: BO) => b.itens.map(i => etapa(i.status)).sort((x, y) => ETAPAS.indexOf(y) - ETAPAS.indexOf(x)).find(e => e !== "Outros") ?? "Outros"
 const tomEtapa = (e: string) => (/Pago|Comissão|Faturado/.test(e) ? "ok" : e === "Sem status" ? "neutro" : "aviso")
 
-/** BOs da FATURAMENTO, só leitura (nada é gravado pelo Nexus). */
+/** Sugestões de cada coluna de texto (vendedor, status, equipamento…): os valores que já existem, se não forem muitos. */
+function sugestoes(linhas: Linha[]) {
+  const m = new Map<string, Set<string>>()
+  for (const l of linhas) for (const [c, v] of Object.entries(l.bruto)) if (v.trim() && tipoColuna(c) === "texto") (m.get(chave(c)) ?? m.set(chave(c), new Set()).get(chave(c))!).add(v.trim())
+  return new Map([...m].filter(([c, s]) => c !== "BO" && s.size <= 80).map(([c, s]) => [c, [...s].sort()]))
+}
+
 export default function BOs() {
-  const { dados, erro, lido } = usePlanilha(abas => linhasDaPlanilha(abas))
+  const { dados, erro, lido, teste, recarregar } = usePlanilha(abas => ({
+    linhas: linhasDaPlanilha(abas) ?? [],
+    cab: { PEDIDOS: (a => (a ? cabecalho(a) : []))(pegaAba(abas, "PEDIDOS")), "30,06": (a => (a ? cabecalho(a) : []))(pegaAba(abas, "30,06")) },
+  }))
   const [busca, setBusca] = useState("")
   const [filtro, setFiltro] = useState<Filtro>("andamento")
   const [pagina, setPagina] = useState(0)
   const [aberto, setAberto] = useState<string | null>(null)
+  const [form, setForm] = useState<Form | null>(null)
+  const [aviso, setAviso] = useState<Aviso>(null)
 
-  const todos = useMemo(() => agrupar(dados ?? []).map(b => ({ b, s: resumo(b), p: pendencias(b), e: etapaDo(b) })).sort((x, y) => y.b.id.localeCompare(x.b.id)), [dados])
+  const todos = useMemo(() => agrupar(dados?.linhas ?? []).map(b => ({ b, s: resumo(b), p: pendencias(b), e: etapaDo(b) })).sort((x, y) => y.b.id.localeCompare(x.b.id)), [dados])
+  const dicas = useMemo(() => sugestoes(dados?.linhas ?? []), [dados])
   if (!dados) return erro ? <p className="aviso erro" role="alert">{erro}</p> : <Painel><div style={{ padding: 16 }}><Esqueleto /></div></Painel>
 
   const de: Record<Filtro, (x: (typeof todos)[number]) => boolean> = {
@@ -35,14 +56,27 @@ export default function BOs() {
   const sel = todos.find(x => x.b.id === aberto)
   const filtrar = (f: Filtro) => () => (setFiltro(f), setPagina(0))
 
+  /** Manda para o motor gravar na planilha; devolve a mensagem de erro (o formulário continua aberto) ou null. */
+  const gravar = async (job: Parameters<typeof api.gravarFaturamento>[0]): Promise<string | null> => {
+    const r = await api.gravarFaturamento(job).catch((e: Error) => ({ erro: true, msg: e.message, alterou: false, naoSalvou: false, teste: false }))
+    if (r.erro) return r.msg
+    if (!r.alterou) return r.msg
+    const extra = r.naoSalvou ? " A planilha está aberta no Excel: salve (Ctrl+S) para aparecer aqui." : r.teste ? " (Modo teste: gravado na cópia FATURAMENTO - TESTE NEXUS.)" : ""
+    setAviso({ texto: r.msg + extra, tipo: r.naoSalvou ? "alerta" : "ok" })
+    await recarregar()
+    return null
+  }
+
   return (
     <div className="pilha">
       {erro && <p className="aviso alerta" role="status">{erro}</p>}
+      {teste && <p className="aviso alerta" role="status">Modo teste: esta tela mostra e grava a cópia <b>FATURAMENTO - TESTE NEXUS</b>. A planilha real não é alterada (troque em Outlook → Configurações).</p>}
+      {aviso && <p className={`aviso ${aviso.tipo === "ok" ? "ok" : aviso.tipo}`} role="status">{aviso.texto} <button type="button" className="link" onClick={() => setAviso(null)}>Fechar</button></p>}
       <Metricas itens={[
         { rotulo: "Em andamento", valor: todos.filter(de.andamento).length, detalhe: "só na aba PEDIDOS", onClick: filtrar("andamento") },
         { rotulo: "Faturados", valor: todos.filter(de.faturados).length, detalhe: "com linha na aba 30,06", onClick: filtrar("faturados") },
         { rotulo: "Para conferir", valor: todos.filter(de.pendencia).length, tom: todos.some(de.pendencia) ? "alerta" : undefined, detalhe: "repetidos, sem vendedor, sem status…", onClick: filtrar("pendencia") },
-        { rotulo: "Total", valor: todos.length, detalhe: `BOs em ${dados.length} linhas`, onClick: filtrar("todos") },
+        { rotulo: "Total", valor: todos.length, detalhe: `BOs em ${dados.linhas.length} linhas`, onClick: filtrar("todos") },
       ]} />
       <div className="barra-ferramentas">
         <label className="busca">
@@ -55,6 +89,7 @@ export default function BOs() {
           { id: "pendencia", nome: "Para conferir", n: todos.filter(de.pendencia).length },
           { id: "todos", nome: "Todos", n: todos.length },
         ]} />
+        <button type="button" className="primario empurra" disabled={!dados.cab.PEDIDOS.length} onClick={() => setForm({ tipo: "novo" })}><IconPlus /> Novo BO</button>
       </div>
 
       {!todos.length ? (
@@ -88,26 +123,113 @@ export default function BOs() {
           </div>
         </div>
       )}
-      {lido && <p className="dash-rodape mudo">Lido de {lido.nome} às {lido.hora} · só leitura: corrija na planilha e aqui atualiza sozinho</p>}
+      {lido && <p className="dash-rodape mudo">Lido de {lido.nome} às {lido.hora} · o que você insere aqui vai direto para a planilha</p>}
 
       {sel && (
         <Gaveta aberta titulo={sel.b.id} sub={[sel.s.cliente, sel.s.equipamentos, sel.s.vendedor].filter(Boolean).join(" · ")} fechar={() => setAberto(null)}>
           <span className={`selo ${tomEtapa(sel.e)}`}>{sel.e}</span>
           {sel.p.length > 0 && <ul className="bo-pendencias">{sel.p.map(t => <li key={t}><IconAlerta /> {t}</li>)}</ul>}
-          <section className="bo-secao">
-            <h3>Na planilha</h3>
-            <div className="tabela-rolagem">
-              <table>
-                <thead><tr><th>Onde</th><th>Equipamento</th><th className="num">Qtd</th><th className="num">Valor</th><th>Status</th><th>Entrega</th></tr></thead>
-                <tbody>{sel.b.itens.map(i => (
-                  <tr key={i.aba + i.linha}><td>{i.aba}, linha {i.linha}</td><td>{i.equipamento}</td><td className="num">{i.quantidade}</td><td className="num">{real.format(i.valor)}</td><td>{i.status || <span className="mudo">sem status</span>}</td><td>{i.entrega ? dataBR(i.entrega) : ""}</td></tr>
-                ))}</tbody>
-              </table>
-            </div>
-            <p className="mudo pequeno">Para corrigir, abra a FATURAMENTO na aba e linha indicadas.</p>
-          </section>
+          {sel.b.itens.map(i => (
+            <section key={i.aba + i.linha} className="bo-secao bo-item">
+              <h3>{i.aba}, linha {i.linha} <small className="mudo">{[i.equipamento, i.status || "sem status"].join(" · ")}</small></h3>
+              <dl className="dados">
+                <dt>Valor</dt><dd>{real.format(i.valor)}{i.quantidade ? ` · ${i.quantidade} un.` : ""}</dd>
+                {i.entrega && <><dt>Entrega prevista</dt><dd>{dataBR(i.entrega)}</dd></>}
+                {i.forma && <><dt>Pagamento</dt><dd>{i.forma}</dd></>}
+              </dl>
+              <div className="bo-acoes">
+                <button type="button" className="contorno" onClick={() => (setForm({ tipo: "editar", bo: sel.b.id, item: i }), setAberto(null))}>Editar</button>
+                {i.aba === "PEDIDOS" && <button type="button" className="contorno" onClick={() => (setForm({ tipo: "faturar", bo: sel.b.id, item: i }), setAberto(null))}>Mover para 30,06</button>}
+              </div>
+            </section>
+          ))}
         </Gaveta>
       )}
+
+      {form?.tipo === "novo" && (
+        <Formulario titulo="Novo BO" sub="Cria a linha na aba PEDIDOS" botao="Criar na planilha" campos={dados.cab.PEDIDOS} inicial={{}} dicas={dicas} fechar={() => setForm(null)}
+          enviar={async v => {
+            const bo = (v[dados.cab.PEDIDOS.find(c => chave(c) === "BO") ?? "BO"] ?? "").trim().toUpperCase()
+            if (!/^BO_\d+$/.test(bo)) return "Informe o BO no formato BO_ seguido de números."
+            const valores = Object.fromEntries(dados.cab.PEDIDOS.map(c => [c, chave(c) === "BO" ? bo : paraPlanilha(c, v[c] ?? "")]).filter(([, x]) => x))
+            return gravar({ acao: "novo", bo, valores })
+          }} />
+      )}
+      {form?.tipo === "editar" && (() => {
+        const campos = dados.cab[form.item.aba].filter(c => chave(c) !== "BO")
+        return (
+          <Formulario titulo={`Editar ${form.bo}`} sub={`Aba ${form.item.aba}, linha ${form.item.linha}`} botao="Gravar na planilha" campos={campos} dicas={dicas} fechar={() => setForm(null)}
+            inicial={Object.fromEntries(campos.map(c => [c, paraCampo(c, form.item.bruto[c] ?? "")]))}
+            enviar={async v => {
+              const valores = mudancas(campos, form.item.bruto, v)
+              if (!Object.keys(valores).length) return "Nada mudou."
+              return gravar({ acao: "editar", bo: form.bo, aba: form.item.aba, linha: form.item.linha, valores })
+            }} />
+        )
+      })()}
+      {form?.tipo === "faturar" && (() => {
+        // as colunas que a regra Pagamento preenche, se existirem na 30,06
+        const acha = (n: string) => dados.cab["30,06"].find(c => chave(c) === chave(n))
+        const { mes, quarter } = mesQuarter(hojeSP())
+        const padrao: [string, string][] = [["STATUS", "PAGO"], ["MÊS", mes], ["QUARTER", quarter], ["PEDIDO", "SAMSUNG"]]
+        const campos = padrao.map(([n]) => acha(n)).filter((c): c is string => !!c)
+        const nPedidos = todos.find(x => x.b.id === form.bo)?.b.itens.filter(i => i.aba === "PEDIDOS").length ?? 0
+        const cMes = acha("MÊS"), cQuarter = acha("QUARTER")
+        return (
+          <Formulario titulo={`Mover ${form.bo} para a 30,06`} sub="Tira a linha da PEDIDOS e cria na 30,06 (como o e-mail de PAGAMENTO)" botao="Mover na planilha" campos={campos} dicas={dicas} fechar={() => setForm(null)}
+            aviso={nPedidos > 1 ? `Este BO tem ${nPedidos} linhas na PEDIDOS: o motor não move para não errar. Apague a repetida na planilha antes.` : undefined}
+            inicial={Object.fromEntries(padrao.filter(([n]) => acha(n)).map(([n, v]) => [acha(n)!, v]))}
+            aoMudar={(c, v, valores) => {
+              // trocou o MÊS: o QUARTER acompanha
+              const m = MESES.findIndex(x => chave(x) === chave(v))
+              return c === cMes && cQuarter && m >= 0 ? { ...valores, [cQuarter]: `Q${Math.floor(m / 3) + 1}` } : valores
+            }}
+            enviar={async v => gravar({ acao: "faturar", bo: form.bo, valores: Object.fromEntries(campos.map(c => [c, paraPlanilha(c, v[c] ?? "")])) })} />
+        )
+      })()}
     </div>
+  )
+}
+
+/** Formulário com um campo por coluna da planilha (data vira calendário, número aceita "150.000,00"). */
+function Formulario({ titulo, sub, botao, campos, inicial, dicas, aviso, aoMudar, enviar, fechar }: {
+  titulo: string; sub: string; botao: string; campos: string[]; inicial: Record<string, string>; dicas: Map<string, string[]>; aviso?: string
+  aoMudar?: (campo: string, valor: string, valores: Record<string, string>) => Record<string, string>
+  enviar: (valores: Record<string, string>) => Promise<string | null>; fechar: () => void
+}) {
+  const [v, setV] = useState(inicial)
+  const [msg, setMsg] = useState("")
+  const [gravando, setGravando] = useState(false)
+  const muda = (c: string, x: string) => setV(atual => (aoMudar ? aoMudar(c, x, { ...atual, [c]: x }) : { ...atual, [c]: x }))
+  const submeter = async (e?: FormEvent) => {
+    e?.preventDefault()
+    setGravando(true)
+    setMsg("")
+    try {
+      const erro = await enviar(v)
+      if (erro) setMsg(erro)
+      else fechar()
+    } finally {
+      setGravando(false)
+    }
+  }
+  return (
+    <Gaveta aberta titulo={titulo} sub={sub} fechar={() => !gravando && fechar()}
+      rodape={<><span className={msg ? "erro-txt pequeno" : "mudo pequeno"} role="status">{gravando ? "Gravando na planilha… (pode levar alguns segundos)" : msg}</span><span className="empurra" /><button type="button" disabled={gravando} onClick={fechar}>Cancelar</button><button type="submit" form="form-bo" className="primario" disabled={gravando}>{gravando ? "Gravando…" : botao}</button></>}>
+      {aviso && <ul className="bo-pendencias"><li><IconAlerta /> {aviso}</li></ul>}
+      <form id="form-bo" className="grade estreita" onSubmit={submeter}>
+        {campos.map(c => {
+          const tipo = tipoColuna(c), lista = dicas.get(chave(c))
+          return (
+            <label key={c} className={/CLIENTE|OBS|CADASTRO|FORMA/.test(chave(c)) ? "larga" : undefined}>{c.trim()}
+              <input type={tipo === "data" ? "date" : "text"} inputMode={tipo === "numero" ? "decimal" : undefined} list={lista ? `dica-${chave(c)}` : undefined}
+                value={v[c] ?? ""} onChange={e => muda(c, e.target.value)} autoComplete="off" />
+              {lista && <datalist id={`dica-${chave(c)}`}>{lista.map(o => <option key={o} value={o} />)}</datalist>}
+            </label>
+          )
+        })}
+      </form>
+      <p className="mudo pequeno">Grava direto na FATURAMENTO (com backup antes). Se ela estiver aberta no Excel, a mudança aparece lá na hora.</p>
+    </Gaveta>
   )
 }

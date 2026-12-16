@@ -6,6 +6,8 @@ import type { Aba } from "./xlsx"
 export type Linha = {
   bo: string; cliente: string; equipamento: string; vendedor: string; status: string; valor: number; mes: number | null; quarter: string; entrega: string | null; aba: "faturado" | "aberto"
   linha: number; quantidade: number; cidade: string; estado: string; forma: string
+  /** Todas as células da linha pelo cabeçalho como está na planilha (para editar). */
+  bruto: Record<string, string>
 }
 export type Fatia = { nome: string; valor: number; n: number }
 export type Entrega = { data: string; bo: string; cliente: string; equipamento: string; vendedor: string; dias: number }
@@ -52,12 +54,20 @@ export function etapa(status: string): (typeof ETAPAS)[number] {
 }
 
 /** Linhas de uma aba (cabeçalho na linha 1), só as que têm BO. */
+const ordemColuna = (a: string, b: string) => a.length - b.length || a.localeCompare(b)
+
+/** Os nomes do cabeçalho (linha 1) na ordem das colunas, como estão na planilha. */
+export function cabecalho(aba: Aba): string[] {
+  return [...aba.valores].filter(([ref, v]) => lin(ref) === 1 && v.trim()).sort((a, b) => ordemColuna(col(a[0]), col(b[0]))).map(([, v]) => v)
+}
+
 export function linhasDaAba(aba: Aba, tipo: Linha["aba"]): Linha[] {
   const cab = new Map<string, string>() // chave do cabeçalho → coluna
+  const nomes = new Map<string, string>() // coluna → cabeçalho como está
   const linhas = new Map<number, Map<string, string>>()
   for (const [ref, v] of aba.valores) {
     const r = lin(ref)
-    if (r === 1) { if (v.trim() && !cab.has(chave(v))) cab.set(chave(v), col(ref)) }
+    if (r === 1) { if (v.trim() && !cab.has(chave(v))) (cab.set(chave(v), col(ref)), nomes.set(col(ref), v)) }
     else if (v !== "") {
       if (!linhas.has(r)) linhas.set(r, new Map())
       linhas.get(r)!.set(col(ref), v)
@@ -72,6 +82,7 @@ export function linhasDaAba(aba: Aba, tipo: Linha["aba"]): Linha[] {
       status: limpo(c(l, "STATUS")), valor: numero(c(l, "VALOR")), mes: mes < 0 ? null : mes,
       quarter: /^Q[1-4]$/.test(q) ? q : mes < 0 ? "" : `Q${Math.floor(mes / 3) + 1}`, entrega: data(c(l, "PREVISÃO DE ENTREGA")), aba: tipo,
       linha, quantidade: numero(c(l, "QUANTIDADE")), cidade: limpo(c(l, "CIDADE")), estado: limpo(c(l, "ESTADO")).toUpperCase(), forma: limpo(c(l, "FORMA DE PAGAMENTO")),
+      bruto: Object.fromEntries([...nomes].map(([letra, nome]) => [nome, l.get(letra) ?? ""])),
     }
   })
 }
@@ -88,7 +99,7 @@ export function somarPor(linhas: Linha[], campo: (l: Linha) => string, vazio = "
   return [...m.values()].sort((a, b) => b.valor - a.valor || b.n - a.n)
 }
 
-const pegaAba = (abas: Map<string, Aba>, nome: string) => [...abas.entries()].find(([n]) => chave(n) === chave(nome))?.[1]
+export const pegaAba = (abas: Map<string, Aba>, nome: string) => [...abas.entries()].find(([n]) => chave(n) === chave(nome))?.[1]
 
 /** As linhas das duas abas, ou null se falta uma delas (planilha no meio de uma gravação, aba renomeada). */
 export function linhasDaPlanilha(abas: Map<string, Aba>): Linha[] | null {

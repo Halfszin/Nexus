@@ -41,7 +41,8 @@ type Api = {
   propostaLP(): Promise<{ nome: string; bytes: Uint8Array } | null>
   propostaCNPJ(cnpj: string): Promise<DadosCNPJ>
   propostaGerar(job: { modelo: string; cfg: Record<string, unknown>; nome: string }): Promise<{ ok: boolean; erro?: string; docx?: string; pdf?: string | null; avisos?: string[]; pasta?: string }>
-  faturamento(desde?: number): Promise<{ mtime?: number; nome?: string; bytes?: Uint8Array; erro?: string }>
+  faturamento(desde?: number): Promise<{ mtime?: number; nome?: string; bytes?: Uint8Array; erro?: string; teste?: boolean }>
+  gravarFaturamento(job: { acao: "novo" | "editar" | "faturar"; bo: string; aba?: string; linha?: number; valores: Record<string, string> }): Promise<{ alterou?: boolean; msg: string; naoSalvou?: boolean; teste?: boolean; erro?: boolean }>
   exportarExcel(d: { nome: string; aba: string; colunas: string[]; linhas: (string | number | undefined)[][] }): Promise<{ caminho?: string; cancelado?: boolean; erro?: string }>
 }
 

@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { data, etapa, montarPainel, numero, somarPor } from "./dashboard.ts"
+import { cabecalho, data, etapa, montarPainel, numero, somarPor } from "./dashboard.ts"
 import type { Aba } from "./xlsx.ts"
 
 // planilha fictícia: cada linha é um array na ordem das colunas A, B, C…
@@ -42,6 +42,8 @@ test("monta o painel das duas abas", () => {
     ])],
   ])
   const p = montarPainel(abas, "2026-12-16")
+  assert.deepEqual(cabecalho(abas.get("PEDIDOS")!), ["BO", "CLIENTE", "EQUIPAMENTO ", "VALOR", "VENDEDOR", "STATUS", "PREVISÃO DE ENTREGA"])
+  assert.deepEqual(p.aberto[0].bruto, { BO: "BO_1", CLIENTE: "CLINICA A", "EQUIPAMENTO ": "V5", VALOR: "100", VENDEDOR: "ANA", STATUS: "AGUARDANDO CADASTRO", "PREVISÃO DE ENTREGA": "46375" })
   assert.equal(p.aberto.length, 2)
   assert.deepEqual(p.porMes.map(m => m.valor), [200, 0, 300]) // até março
   assert.deepEqual(p.porQuarter.map(q => q.valor), [500, 0, 0, 0]) // março sem QUARTER vira Q1

@@ -291,15 +291,49 @@ async function apagarBaseAntiga() {
 }
 // Dashboard: a FATURAMENTO só para leitura (abre mesmo com o Excel usando). Com `desde` igual à data da última
 // gravação, não manda os bytes de novo: a tela confere a cada 30 s e só relê quando a planilha mudou.
+// Em modo teste o motor (e a tela BOs) grava na cópia "- TESTE NEXUS": a tela lê a cópia, se ela já existe.
+const planilhaDaTela = () => {
+  const teste = !!lerConfig().modo_teste && fs.existsSync(caminhoTeste());
+  return { p: teste ? caminhoTeste() : caminhoPlanilha(), teste };
+};
 ipcMain.handle('target:faturamento:ler', async (_, desde) => {
-  const p = caminhoPlanilha();
+  const { p, teste } = planilhaDaTela();
   try {
     const mtime = (await fs.promises.stat(p)).mtimeMs;
-    if (mtime === desde) return { mtime };
-    return { mtime, nome: path.basename(p), bytes: new Uint8Array(await fs.promises.readFile(p)) };
+    if (mtime === desde) return { mtime, teste };
+    return { mtime, teste, nome: path.basename(p), bytes: new Uint8Array(await fs.promises.readFile(p)) };
   } catch (e) {
     return { erro: e.code === 'ENOENT' ? `Não achei a planilha em ${p}. Confira o caminho em Outlook → Configurações.` : `Não consegui ler a planilha agora (${e.code || e.message}). Tento de novo em 30 segundos.` };
   }
+});
+
+// Tela BOs → planilha: quem grava é o motor (nexus.ps1 -Editar), pelo mesmo caminho das regras: backup, modo teste,
+// planilha aberta no Excel, novas tentativas se estiver em uso. Uma gravação por vez.
+let filaGravar = Promise.resolve();
+ipcMain.handle('target:faturamento:gravar', (_, job) => {
+  if (!['novo', 'editar', 'faturar'].includes(job?.acao) || !/^BO/i.test(String(job.bo || '').trim()) || typeof job.valores !== 'object')
+    return { erro: true, msg: 'Pedido de gravação inválido.' };
+  if (process.platform !== 'win32') return { erro: true, msg: 'Gravar na planilha só funciona no Windows (usa o Excel).' };
+  const gravar = () => new Promise(resolve => {
+    const arq = path.join(DADOS, 'estado', `edicao-${Date.now()}.json`);
+    fs.mkdirSync(path.dirname(arq), { recursive: true });
+    fs.writeFileSync(arq, JSON.stringify({ acao: job.acao, bo: String(job.bo).trim(), aba: job.aba, linha: job.linha, valores: job.valores }), 'utf8');
+    const p = powershell(['-Editar', arq]);
+    let erro = '';
+    p.stderr.on('data', d => { erro += d.toString('utf8'); });
+    const fim = setTimeout(() => p.kill(), 4 * 60 * 1000);   // o motor espera até 2 min pela planilha em uso
+    p.on('exit', () => {
+      clearTimeout(fim);
+      let r;
+      try { r = JSON.parse(fs.readFileSync(arq + '.res.json', 'utf8').replace(/^\uFEFF/, '')); }
+      catch { r = { erro: true, msg: erro.trim() || 'O motor não respondeu. Veja Outlook → E-mails tratados.' }; }
+      for (const f of [arq, arq + '.res.json']) fs.rm(f, { force: true }, () => {});
+      resolve(r);
+    });
+  });
+  const r = filaGravar.then(gravar, gravar);
+  filaGravar = r;
+  return r;
 });
 
 ipcMain.handle('abrir', (_, alvo) => {

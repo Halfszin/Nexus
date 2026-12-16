@@ -16,7 +16,7 @@ const titulo = (s: string) => s.charAt(0) + s.slice(1).toLowerCase()
 type Base = "faturado" | "aberto" | "tudo"
 
 export default function Dashboard() {
-  const { dados, erro, lido } = usePlanilha(abas => montarPainel(abas, hojeSP()))
+  const { dados, erro, lido, teste } = usePlanilha(abas => montarPainel(abas, hojeSP()))
   const [base, setBase] = useState<Base>("faturado")
 
   const linhas = useMemo<Linha[]>(() => (!dados ? [] : base === "faturado" ? dados.faturado : base === "aberto" ? dados.aberto : [...dados.aberto, ...dados.faturado]), [dados, base])
@@ -28,6 +28,7 @@ export default function Dashboard() {
   return (
     <div className="dash">
       {erro && <p className="aviso alerta" role="status">{erro}</p>}
+      {teste && <p className="aviso alerta" role="status">Modo teste: mostrando a cópia <b>FATURAMENTO - TESTE NEXUS</b>, onde o motor grava enquanto o modo teste estiver ligado.</p>}
       <Metricas itens={[
         { rotulo: "Faturado", valor: curto(fat), detalhe: `${bos(dados.faturado.length)} na aba 30,06` },
         { rotulo: "Em andamento", valor: curto(soma(dados.aberto)), detalhe: `${bos(dados.aberto.length)} na aba PEDIDOS` },

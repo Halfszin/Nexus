@@ -19,7 +19,7 @@ const TITULOS: Record<Pagina, { nome: string; descricao: string; grupo?: string 
   pedido: { nome: "Novo pedido de venda", descricao: "Preenchimento do template de pedido (em desenvolvimento)" },
   propostas: { nome: "Nova proposta", grupo: "Propostas", descricao: "Proposta comercial em Word e PDF a partir do pedido do vendedor e do modelo do equipamento" },
   dashboard: { nome: "Dashboard", grupo: "Faturamento · em teste", descricao: "Números da planilha FATURAMENTO: faturamento, vendedores, equipamentos, status e entregas" },
-  bos: { nome: "BOs", grupo: "Faturamento · em teste", descricao: "Os BOs da planilha FATURAMENTO agrupados, com o que vale conferir (só leitura, nada é gravado)" },
+  bos: { nome: "BOs", grupo: "Faturamento · em teste", descricao: "Os BOs da FATURAMENTO: inserir, corrigir e mover para a 30,06 direto na planilha, e o que vale conferir" },
   configuracoes: { nome: "Configurações", descricao: "Planilhas de referência, vendedores, pasta compartilhada, aparência e módulos" },
 }
 // "#/configuracoes/emprestimos": a parte depois da barra escolhe as seções (no Nexus, as de cada módulo)
