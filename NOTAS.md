@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.31.1
+- Balão do gráfico de evolução: "vs. mês anterior" ficava por cima da porcentagem (a regra `.coluna small` do nome do mês pegava também o `<small>` da variação). Agora `.coluna > small`.
+
 ## 0.31.0
 - Filtros do Dashboard **como no Excel** (`components/ui/MultiFiltro.tsx`): lista com caixinhas, busca, "(Selecionar tudo)", grupos (meses dentro do quarter), muda só no OK. `Filtro` virou `{ meses?: number[]; vendedores?: string[]; equipamentos?: string[] }` (vazio = todos); `nomePeriodo`, `periodoAnterior` (compara só com um mês ou um quarter inteiro marcado), `mesesDo`. Cliques no gráfico/rankings marcam e desmarcam. `irParaBOs` repete `vendedor`/`equipamento` na hash e a tela BOs lê com `getAll`.
 - Quadro **Quantidade por equipamento e vendedor** (`quantidades` em lib/dashboard.ts, testado): soma da coluna QUANTIDADE (vazia conta 1, com aviso), linhas = equipamentos, colunas = vendedores, totais, fundo azul mais forte quanto maior; com as duas abas escolhe "Vendidos (30,06)" ou "+ em andamento"; clique na célula filtra.
