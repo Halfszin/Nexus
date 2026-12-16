@@ -20,15 +20,13 @@ async function gravarJSON(arquivo, dados) {
 }
 const nomeSeguro = id => String(id).replace(/[^\w-]/g, "")
 
-/** `pasta`: Emprestimos (pasta da equipe) ou a base de BOs (ao lado da FATURAMENTO). */
-function armazem(raiz, pasta = "Emprestimos") {
-  const dir = path.join(raiz, pasta)
+function armazem(raiz) {
+  const dir = path.join(raiz, "Emprestimos")
   const arqDe = id => path.join(dir, `${nomeSeguro(id)}.json`)
   let lidos = new Map() // id → JSON como estava na última leitura: só o que mudar daqui em diante é gravado
 
   // a lista antiga (um arquivo só) vira um arquivo por empréstimo, uma vez
   async function migrar() {
-    if (pasta !== "Emprestimos") return
     const antigo = path.join(raiz, "emprestimos.json")
     const lista = await lerJSON(antigo, null)
     if (!Array.isArray(lista)) return
@@ -47,7 +45,7 @@ function armazem(raiz, pasta = "Emprestimos") {
       const atual = porId.get(e.id)
       if (!atual || (e.atualizadoEm ?? "") > (atual.atualizadoEm ?? "")) porId.set(e.id, e)
     }
-    const lista = [...porId.values()].sort((a, b) => (a.dataNF ?? a.id).localeCompare(b.dataNF ?? b.id))
+    const lista = [...porId.values()].sort((a, b) => (a.dataNF ?? "").localeCompare(b.dataNF ?? ""))
     lidos = new Map(lista.map(e => [e.id, JSON.stringify(e)]))
     return lista
   }

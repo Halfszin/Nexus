@@ -64,13 +64,11 @@ Sem o painel, o motor também roda sozinho: `motor\iniciar.bat` e `motor\testar.
 
 ## Início (módulos)
 
-O Nexus abre na tela **Início**, com o quadro **Hoje** (o que pede ação: empréstimos e senhas vencidos ou nos últimos 5 dias, e-mails que o motor não conseguiu tratar e os atendimentos da agenda do dia; clicar leva ao módulo) e um cartão por módulo: Empréstimo, Agenda, Senhas, Pedidos, Propostas, Outlook e Faturamento (Dashboard e BOs). Dentro de um módulo, o menu da esquerda mostra só as funções dele, inclusive as **Configurações** daquele módulo, e o botão **Início** volta aos cartões. A engrenagem do Início abre as configurações gerais (abrir com o Windows).
+O Nexus abre na tela **Início**, com o quadro **Hoje** (o que pede ação: empréstimos e senhas vencidos ou nos últimos 5 dias, e-mails que o motor não conseguiu tratar e os atendimentos da agenda do dia; clicar leva ao módulo) e um cartão por módulo: Empréstimo, Agenda, Senhas, Pedidos, Propostas, Outlook e Faturamento (Dashboard e BOs, em teste). Dentro de um módulo, o menu da esquerda mostra só as funções dele, inclusive as **Configurações** daquele módulo, e o botão **Início** volta aos cartões. A engrenagem do Início abre as configurações gerais (abrir com o Windows).
 
-## Faturamento: base de BOs
+## Faturamento (em teste)
 
-**Em teste.** O botão **Recomeçar do zero** apaga a base (pagamentos, observações e linha do tempo) e cria de novo a partir da planilha; a FATURAMENTO não é alterada.
-
-Primeiro passo para sair do Excel. O Nexus guarda cada BO num arquivo próprio, na pasta **`Nexus - BOs`** ao lado da FATURAMENTO (o mesmo acesso que a planilha já tem), e a cada minuto leva para lá o que mudou na planilha. A tela **Faturamento → BOs** mostra, de cada BO: as linhas que ele tem na planilha (aba e número da linha), a **linha do tempo** dos status com a data em que cada mudança apareceu (a planilha não guarda isso), **pagamentos** (data, valor, forma; mostra quanto falta) e **observações**. Pagamentos e observações são só do Nexus. Os dados da planilha continuam sendo editados na FATURAMENTO. O filtro **Para conferir** lista o que atrapalha a migração: BO nas duas abas, BO repetido, vendedores diferentes no mesmo BO, sem vendedor, sem status, sem valor.
+**Só lê a planilha FATURAMENTO; não grava nada** (o Nexus só guarda as senhas e os empréstimos/notas). A tela **BOs** agrupa as linhas das abas PEDIDOS e 30,06 por BO, mostra a aba e o número de cada linha e o filtro **Para conferir** aponta BO nas duas abas, repetido, com vendedores diferentes, sem vendedor, sem status ou sem valor. Corrija na planilha e a tela atualiza sozinha.
 
 ## Dashboard
 

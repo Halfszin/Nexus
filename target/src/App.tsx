@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { api, type Ajustes } from "./lib/api"
 import type { Catalogo, ListaLP } from "./lib/planilhas"
 import { AVISO_DIAS, PRAZO_MAX, avisoDoDia, hojeSP, situacaoDe, textoSituacao, usarVendedores, type Emprestimo } from "./lib/rules"
@@ -10,9 +10,6 @@ import Configuracoes from "./pages/Configuracoes"
 import Propostas from "./pages/Propostas"
 import Dashboard from "./pages/Dashboard"
 import BOs from "./pages/BOs"
-import { sincronizar, type Registro } from "./lib/bos"
-import { linhasDaPlanilha } from "./lib/dashboard"
-import { lerAbas } from "./lib/xlsx"
 
 const PAGINAS = ["validar", "emprestimos", "pedido", "configuracoes", "propostas", "dashboard", "bos"] as const
 type Pagina = (typeof PAGINAS)[number]
@@ -22,7 +19,7 @@ const TITULOS: Record<Pagina, { nome: string; descricao: string; grupo?: string 
   pedido: { nome: "Novo pedido de venda", descricao: "Preenchimento do template de pedido (em desenvolvimento)" },
   propostas: { nome: "Nova proposta", grupo: "Propostas", descricao: "Proposta comercial em Word e PDF a partir do pedido do vendedor e do modelo do equipamento" },
   dashboard: { nome: "Dashboard", grupo: "Faturamento · em teste", descricao: "Números da planilha FATURAMENTO: faturamento, vendedores, equipamentos, status e entregas" },
-  bos: { nome: "BOs", grupo: "Faturamento · em teste", descricao: "Cada BO com as linhas da planilha, a linha do tempo dos status, pagamentos e observações" },
+  bos: { nome: "BOs", grupo: "Faturamento · em teste", descricao: "Os BOs da planilha FATURAMENTO agrupados, com o que vale conferir (só leitura, nada é gravado)" },
   configuracoes: { nome: "Configurações", descricao: "Planilhas de referência, vendedores, pasta compartilhada, aparência e módulos" },
 }
 // "#/configuracoes/emprestimos": a parte depois da barra escolhe as seções (no Nexus, as de cada módulo)
@@ -102,50 +99,6 @@ export default function App() {
     return () => (clearInterval(t), removeEventListener("focus", reler))
   }, [])
 
-  // base de BOs: a cada minuto confere se a FATURAMENTO foi salva e leva as mudanças para a base (com a data de cada
-  // mudança de status). Sem a planilha neste computador, não faz nada.
-  const [bos, setBOs] = useState<Registro[] | null>(null)
-  const [erroBOs, setErroBOs] = useState("")
-  // sincronização e gravação da tela passam por esta fila, uma de cada vez: um pagamento salvo no meio de uma
-  // sincronização não é sobrescrito por ela
-  const fila = useRef<Promise<unknown>>(Promise.resolve())
-  const naFila = <T,>(f: () => Promise<T>) => (fila.current = fila.current.then(f, f)) as Promise<T>
-  const recomecar = useRef<() => Promise<void>>(async () => {})
-  useEffect(() => {
-    let mtime: number | undefined, vivo = true
-    const sinc = () => naFila(async () => {
-      try {
-        const r = await api.faturamento(mtime)
-        if (r.erro) return vivo && setErroBOs(r.erro)
-        let lista = await api.lerBOs() // também traz o que outro computador gravou (pagamentos, observações)
-        if (r.bytes) {
-          const linhas = linhasDaPlanilha(lerAbas(r.bytes))
-          // planilha sem as abas agora (no meio de uma gravação): não marca todos os BOs como "fora da planilha"
-          if (!linhas?.length) return vivo && setErroBOs("A planilha FATURAMENTO está sem as abas PEDIDOS e 30,06 agora. Tento de novo em 1 minuto.")
-          lista = sincronizar(lista, linhas, new Date().toISOString())
-          await api.gravarBOs(lista)
-          mtime = r.mtime
-        }
-        if (vivo) (setBOs(atual => (JSON.stringify(atual) === JSON.stringify(lista) ? atual : lista)), setErroBOs(""))
-      } catch (e) {
-        if (vivo) setErroBOs(`Não consegui atualizar a base de BOs agora (${(e as Error).message}). Tento de novo em 1 minuto.`)
-      }
-    })
-    // apaga a base e relê a planilha na hora (mtime esquecido), com a fila parada enquanto isso
-    recomecar.current = () => naFila(async () => { await api.limparBOs(); mtime = undefined; setBOs(null) }).then(sinc).then(() => {})
-    sinc()
-    const t = setInterval(sinc, 60000)
-    return () => ((vivo = false), clearInterval(t))
-  }, [])
-  /** Grava o que é só do Nexus (pagamentos, observações) sobre a versão mais nova do BO. */
-  const salvarBO = (id: string, mudanca: Pick<Registro, "pagamentos" | "obs">) => naFila(async () => {
-    const atual = (await api.lerBOs()).find(r => r.id === id)
-    if (!atual) throw new Error("Este BO não está mais na base.")
-    const reg = { ...atual, ...mudanca, atualizadoEm: new Date().toISOString() }
-    await api.gravarBOs([reg])
-    setBOs(l => (l ?? []).map(x => (x.id === id ? reg : x)))
-  })
-
   // notificação do Windows: faltam 5, 4, 3, 2, 1 dia(s) e no dia seguinte ao vencimento; uma vez por dia (regra em avisoDoDia)
   useEffect(() => {
     if (!emprestimos) return
@@ -224,7 +177,7 @@ export default function App() {
         {atual === "pedido" && <PedidoPage preencher={!!ajustes.preencherTexto} />}
         {atual === "propostas" && <Propostas config={hash.includes("/config")} />}
         {atual === "dashboard" && <Dashboard />}
-        {atual === "bos" && <BOs lista={bos} erro={erroBOs} salvar={salvarBO} recomecar={() => recomecar.current()} />}
+        {atual === "bos" && <BOs />}
         {atual === "configuracoes" && <Configuracoes key={hash} ajustes={ajustes} salvar={salvarAjustes} secoes={secoes} />}
       </main>
       </div>

@@ -1,5 +1,10 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.26.2
+- **O Faturamento não guarda nada.** O usuário não pediu para salvar dados de BOs: o Nexus só guarda senhas e empréstimos/notas. Removidos a base de BOs (canais `target:bos:*`, sincronização no App, pagamentos, observações, linha do tempo, botão Recomeçar) e o parâmetro `pasta` do `armazem`. A tela BOs agora só lê a planilha (`agrupar` + `pendencias` em `lib/bos.ts`), com o hook `usePlanilha` (lib/usePlanilha.ts) compartilhado com o Dashboard.
+- main.js apaga a pasta `Nexus - BOs` (só .json/.tmp) ao lado da FATURAMENTO a cada abertura, em qualquer computador que a tenha. Tirar quando todos tiverem passado da 0.26.2.
+- Lição: antes de criar qualquer arquivo novo de dados, perguntar ao usuário onde e se pode guardar.
+
 ## 0.26.1
 - Faturamento marcado **em teste** (selo no cartão e "Faturamento · em teste" no topo). A pedido do usuário, a base de BOs começa do zero: na primeira abertura da 0.26.1 o main.js apaga a pasta `Nexus - BOs` uma vez (marca `bos-limpo-0.26.1` em userData) e a sincronização recria a partir da planilha. Botão **Recomeçar do zero** na tela BOs (canal `target:bos:limpar`, com confirmação) para repetir quando quiser. Só apaga .json/.tmp dessa pasta; a FATURAMENTO não é tocada.
 

@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react"
-import { api } from "../lib/api"
-import { montarPainel, somarPor, type Entrega, type Fatia, type Linha, type Painel as Dados } from "../lib/dashboard"
-import { lerAbas } from "../lib/xlsx"
+import { useMemo, useState } from "react"
+import { usePlanilha } from "../lib/usePlanilha"
+import { montarPainel, somarPor, type Entrega, type Fatia, type Linha } from "../lib/dashboard"
 import { hojeSP } from "../lib/rules"
 import { Esqueleto, Filtros, Metricas, Painel, Vazio } from "../components/ui/base"
 
@@ -17,36 +16,8 @@ const titulo = (s: string) => s.charAt(0) + s.slice(1).toLowerCase()
 type Base = "faturado" | "aberto" | "tudo"
 
 export default function Dashboard() {
-  const [dados, setDados] = useState<Dados | null>(null)
-  const [erro, setErro] = useState("")
-  const [lido, setLido] = useState<{ nome: string; hora: string } | null>(null)
+  const { dados, erro, lido } = usePlanilha(abas => montarPainel(abas, hojeSP()))
   const [base, setBase] = useState<Base>("faturado")
-  const mtime = useRef<number | undefined>(undefined)
-
-  // relê a cada 30 s, mas só baixa e refaz as contas quando a planilha foi gravada de novo (motor ou Excel)
-  useEffect(() => {
-    let vivo = true
-    const ler = async (forcar = false) => {
-      try {
-        const r = await api.faturamento(forcar ? undefined : mtime.current)
-        if (!vivo) return
-        if (r.erro) return setErro(r.erro)
-        setErro("")
-        if (!r.bytes) return
-        setDados(montarPainel(lerAbas(r.bytes), hojeSP()))
-        mtime.current = r.mtime
-        setLido({ nome: r.nome ?? "", hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) })
-      } catch (e) {
-        // planilha no meio de uma gravação (OneDrive/Excel): fica com o que já estava na tela e tenta de novo
-        if (vivo) setErro(`Não consegui ler a planilha agora (${(e as Error).message}). Tento de novo em 30 segundos.`)
-      }
-    }
-    ler()
-    const t = setInterval(ler, 30000)
-    const foco = () => ler()
-    addEventListener("focus", foco)
-    return () => ((vivo = false), clearInterval(t), removeEventListener("focus", foco))
-  }, [])
 
   const linhas = useMemo<Linha[]>(() => (!dados ? [] : base === "faturado" ? dados.faturado : base === "aberto" ? dados.aberto : [...dados.aberto, ...dados.faturado]), [dados, base])
   if (!dados) return erro ? <p className="aviso erro" role="alert">{erro}</p> : <Painel><div style={{ padding: 16 }}><Esqueleto /></div></Painel>
