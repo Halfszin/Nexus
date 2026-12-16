@@ -103,8 +103,9 @@
 - VALOR TOTAL da ficha é formatado em R$ ao sair do campo.
 
 ## Contexto
-- Usuário: Rafael, backoffice de vendas. Windows (Dell, usuário `rafae`), Outlook **clássico**, conta corporativa.
-- Planilha: `C:\Users\rafae\OneDrive\Documentos\TRABALHO\0 PLANILHAS IMPORTANTES\FATURAMENTO` (extensão presumida .xlsx; o motor tenta .xlsx/.xlsm/.xls). Às vezes aberta no Excel.
+- Repositório público: nunca escrever caminhos reais, nome de usuário do Windows, pasta compartilhada ou dados de clientes aqui.
+- Usuário: Rafael, backoffice de vendas. Windows, Outlook **clássico**, conta corporativa.
+- Planilha: a do `planilha.caminho` do config (padrão em `%USERPROFILE%`; extensão presumida .xlsx; o motor tenta .xlsx/.xlsm/.xls). Às vezes aberta no Excel.
 - Código no GitHub (`Halfszin/Nexus`, **público** desde 01/12/2026; continua público com o TARGET dentro, decisão do usuário em 03/12/2026 — se precisar fechar, publicar instaladores num repositório público à parte, como o TARGET-atualizacoes). Instalador gerado pelo GitHub Actions; o app instalado se atualiza sozinho pelas Releases.
 - Claude via `claude -p` logado na assinatura (sem chave de API), modelo Haiku.
 
