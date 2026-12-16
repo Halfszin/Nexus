@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.27.1
+- Formulários da tela BOs: Enter num campo não grava mais (só o botão). O botão deixou de ser `type=submit` e o envio implícito do `<form>` é barrado.
+
 ## 0.27.0
 - Inserir e corrigir pela tela BOs, **gravando na própria FATURAMENTO** (o usuário escolheu a planilha; no futuro quer tudo automático). Novo BO (PEDIDOS), Editar (só o que mudou, por aba+linha, conferindo o BO da linha antes), Mover para 30,06 (como a regra Pagamento).
 - Motor: `nexus.ps1 -Editar <job.json>` roda uma vez e sai (sem mutex/Outlook), `Invoke-EdicaoManual` usa Invoke-Planilha/New-Linha/Set-Celula/Move-LinhaPlanilha; tipo da coluna por nome (`Get-TipoColuna` = `tipoColuna` do TS). Resultado em `<job>.res.json`; log "Tela BOs: …" no E-mails tratados. Invoke-Planilha marca `NaoSalvou` quando gravou num Excel aberto sem salvar.

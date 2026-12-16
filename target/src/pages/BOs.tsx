@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react"
+import { useMemo, useState } from "react"
 import { api } from "../lib/api"
 import { agrupar, mesQuarter, mudancas, paraCampo, paraPlanilha, pendencias, resumo, tipoColuna, type BO, type Item } from "../lib/bos"
 import { ETAPAS, MESES, cabecalho, etapa, linhasDaPlanilha, pegaAba, type Linha } from "../lib/dashboard"
@@ -201,8 +201,7 @@ function Formulario({ titulo, sub, botao, campos, inicial, dicas, aviso, aoMudar
   const [msg, setMsg] = useState("")
   const [gravando, setGravando] = useState(false)
   const muda = (c: string, x: string) => setV(atual => (aoMudar ? aoMudar(c, x, { ...atual, [c]: x }) : { ...atual, [c]: x }))
-  const submeter = async (e?: FormEvent) => {
-    e?.preventDefault()
+  const submeter = async () => {
     setGravando(true)
     setMsg("")
     try {
@@ -215,9 +214,10 @@ function Formulario({ titulo, sub, botao, campos, inicial, dicas, aviso, aoMudar
   }
   return (
     <Gaveta aberta titulo={titulo} sub={sub} fechar={() => !gravando && fechar()}
-      rodape={<><span className={msg ? "erro-txt pequeno" : "mudo pequeno"} role="status">{gravando ? "Gravando na planilha… (pode levar alguns segundos)" : msg}</span><span className="empurra" /><button type="button" disabled={gravando} onClick={fechar}>Cancelar</button><button type="submit" form="form-bo" className="primario" disabled={gravando}>{gravando ? "Gravando…" : botao}</button></>}>
+      rodape={<><span className={msg ? "erro-txt pequeno" : "mudo pequeno"} role="status">{gravando ? "Gravando na planilha… (pode levar alguns segundos)" : msg}</span><span className="empurra" /><button type="button" disabled={gravando} onClick={fechar}>Cancelar</button><button type="button" className="primario" disabled={gravando} onClick={() => submeter()}>{gravando ? "Gravando…" : botao}</button></>}>
       {aviso && <ul className="bo-pendencias"><li><IconAlerta /> {aviso}</li></ul>}
-      <form id="form-bo" className="grade estreita" onSubmit={submeter}>
+      {/* Enter num campo não grava (só o botão): o formulário não tem botão de envio e o envio implícito é barrado */}
+      <form id="form-bo" className="grade estreita" onSubmit={e => e.preventDefault()}>
         {campos.map(c => {
           const tipo = tipoColuna(c), lista = dicas.get(chave(c))
           return (
