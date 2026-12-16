@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { api } from "../lib/api"
 import { agrupar, mesQuarter, mudancas, paraCampo, paraPlanilha, pendencias, resumo, tipoColuna, type BO, type Item } from "../lib/bos"
-import { ETAPAS, MESES, cabecalho, etapa, linhasDaPlanilha, pegaAba, type Linha } from "../lib/dashboard"
+import { ETAPAS, MESES, cabecalho, etapa, fase, linhasDaPlanilha, pegaAba, type Linha } from "../lib/dashboard"
 import { hojeSP } from "../lib/rules"
 import { usePlanilha } from "../lib/usePlanilha"
 import { Esqueleto, Filtros, Gaveta, Metricas, Painel, Vazio } from "../components/ui/base"
@@ -13,6 +13,11 @@ const chave = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperC
 const POR_PAGINA = 50
 
 type Filtro = "andamento" | "faturados" | "pendencia" | "todos"
+type Extra = { etapa?: string; vendedor?: string; equipamento?: string }
+const FILTROS: Filtro[] = ["andamento", "faturados", "pendencia", "todos"]
+// "#/bos?filtro=todos&etapa=Cadastro&vendedor=…&bo=…": vindo de um clique no Dashboard
+const daHash = () => Object.fromEntries(new URLSearchParams(location.hash.split("?")[1] ?? "")) as Record<string, string | undefined>
+const Selo = ({ e }: { e: string }) => <span className={`selo ${tomEtapa(e)}`}><i className={`sw fase-${fase(e)}`} aria-hidden="true" />{e}</span>
 type Aviso = { texto: string; tipo: "ok" | "alerta" | "erro" } | null
 type Form =
   | { tipo: "novo" }
@@ -35,10 +40,12 @@ export default function BOs() {
     linhas: linhasDaPlanilha(abas) ?? [],
     cab: { PEDIDOS: (a => (a ? cabecalho(a) : []))(pegaAba(abas, "PEDIDOS")), "30,06": (a => (a ? cabecalho(a) : []))(pegaAba(abas, "30,06")) },
   }))
-  const [busca, setBusca] = useState("")
-  const [filtro, setFiltro] = useState<Filtro>("andamento")
+  const [h] = useState(daHash)
+  const [busca, setBusca] = useState(h.busca ?? "")
+  const [filtro, setFiltro] = useState<Filtro>(FILTROS.includes(h.filtro as Filtro) ? (h.filtro as Filtro) : "andamento")
+  const [extra, setExtra] = useState<Extra>({ etapa: h.etapa, vendedor: h.vendedor, equipamento: h.equipamento })
   const [pagina, setPagina] = useState(0)
-  const [aberto, setAberto] = useState<string | null>(null)
+  const [aberto, setAberto] = useState<string | null>(h.bo ?? null)
   const [form, setForm] = useState<Form | null>(null)
   const [aviso, setAviso] = useState<Aviso>(null)
 
@@ -50,7 +57,10 @@ export default function BOs() {
     andamento: x => !x.s.faturado, faturados: x => x.s.faturado, pendencia: x => x.p.length > 0, todos: () => true,
   }
   const termo = busca.trim().toUpperCase()
-  const filtrados = todos.filter(de[filtro]).filter(x => !termo || [x.b.id, x.s.cliente, x.s.equipamentos, x.s.vendedor].some(t => t.toUpperCase().includes(termo)))
+  const casa = (a: string, b?: string) => !b || chave(a) === chave(b)
+  const filtrados = todos.filter(de[filtro])
+    .filter(x => x.b.itens.some(i => (!extra.etapa || etapa(i.status) === extra.etapa) && casa(i.vendedor, extra.vendedor) && casa(i.equipamento, extra.equipamento)))
+    .filter(x => !termo || [x.b.id, x.s.cliente, x.s.equipamentos, x.s.vendedor].some(t => t.toUpperCase().includes(termo)))
   const paginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA)), pag = Math.min(pagina, paginas - 1)
   const visiveis = filtrados.slice(pag * POR_PAGINA, (pag + 1) * POR_PAGINA)
   const sel = todos.find(x => x.b.id === aberto)
@@ -70,7 +80,7 @@ export default function BOs() {
   return (
     <div className="pilha">
       {erro && <p className="aviso alerta" role="status">{erro}</p>}
-      {teste && <p className="aviso alerta" role="status">Modo teste: esta tela mostra e grava a cópia <b>FATURAMENTO - TESTE NEXUS</b>. A planilha real não é alterada (troque em Outlook → Configurações).</p>}
+      {teste && <p className="aviso alerta" role="status">Modo teste: esta tela mostra e grava a cópia <b>FATURAMENTO - TESTE NEXUS</b>. A planilha real não é alterada (troque em Faturamento → Configurações).</p>}
       {aviso && <p className={`aviso ${aviso.tipo === "ok" ? "ok" : aviso.tipo}`} role="status">{aviso.texto} <button type="button" className="link" onClick={() => setAviso(null)}>Fechar</button></p>}
       <Metricas itens={[
         { rotulo: "Em andamento", valor: todos.filter(de.andamento).length, detalhe: "só na aba PEDIDOS", onClick: filtrar("andamento") },
@@ -89,13 +99,18 @@ export default function BOs() {
           { id: "pendencia", nome: "Para conferir", n: todos.filter(de.pendencia).length },
           { id: "todos", nome: "Todos", n: todos.length },
         ]} />
+        {(["etapa", "vendedor", "equipamento"] as const).filter(k => extra[k]).map(k => (
+          <button key={k} type="button" className="chip-filtro" title="Tirar este filtro" onClick={() => (setExtra(x => ({ ...x, [k]: undefined })), setPagina(0))}>
+            {k === "etapa" ? "Etapa" : k === "vendedor" ? "Vendedor" : "Equipamento"}: <b>{extra[k]}</b> <span aria-hidden="true">×</span>
+          </button>
+        ))}
         <button type="button" className="primario empurra" disabled={!dados.cab.PEDIDOS.length} onClick={() => setForm({ tipo: "novo" })}><IconPlus /> Novo BO</button>
       </div>
 
       {!todos.length ? (
         <Painel><Vazio titulo="Nenhum BO na planilha">As abas PEDIDOS e 30,06 da FATURAMENTO estão sem linhas com BO.</Vazio></Painel>
       ) : !filtrados.length ? (
-        <Painel><Vazio titulo={termo ? `Nada encontrado para "${busca.trim()}"` : "Nenhum BO aqui"} acao={<button type="button" onClick={() => (setBusca(""), setFiltro("todos"))}>Limpar busca e filtro</button>} /></Painel>
+        <Painel><Vazio titulo={termo ? `Nada encontrado para "${busca.trim()}"` : "Nenhum BO aqui"} acao={<button type="button" onClick={() => (setBusca(""), setFiltro("todos"), setExtra({}))}>Limpar busca e filtro</button>} /></Painel>
       ) : (
         <div className="tabela-rolagem">
           <table className="clicavel">
@@ -111,7 +126,7 @@ export default function BOs() {
                   <td>{s.equipamentos}</td>
                   <td>{s.vendedor}</td>
                   <td className="num">{real.format(s.valor)}</td>
-                  <td><span className={`selo ${tomEtapa(e)}`}>{e}</span></td>
+                  <td><Selo e={e} /></td>
                 </tr>
               ))}
             </tbody>
@@ -127,7 +142,7 @@ export default function BOs() {
 
       {sel && (
         <Gaveta aberta titulo={sel.b.id} sub={[sel.s.cliente, sel.s.equipamentos, sel.s.vendedor].filter(Boolean).join(" · ")} fechar={() => setAberto(null)}>
-          <span className={`selo ${tomEtapa(sel.e)}`}>{sel.e}</span>
+          <Selo e={sel.e} />
           {sel.p.length > 0 && <ul className="bo-pendencias">{sel.p.map(t => <li key={t}><IconAlerta /> {t}</li>)}</ul>}
           {sel.b.itens.map(i => (
             <section key={i.aba + i.linha} className="bo-secao bo-item">

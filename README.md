@@ -74,11 +74,16 @@ Tudo fica **na própria FATURAMENTO**: o Nexus não guarda cópia (só as senhas
 - **Editar** (em cada linha do BO): grava só o que você mudou; campo apagado apaga a célula. Se a linha mudou de lugar na planilha, avisa em vez de gravar.
 - **Mover para 30,06**: como o e-mail de PAGAMENTO (STATUS, MÊS, QUARTER e PEDIDO; o QUARTER acompanha o mês).
 
-Quem grava é o motor, pelo mesmo caminho das regras: backup antes, planilha aberta no Excel (a mudança aparece lá; com "salvar quando aberta" desligado, falta você salvar), novas tentativas se estiver em uso. Em **modo teste** a tela mostra e grava a cópia "FATURAMENTO - TESTE NEXUS". Só funciona no Windows (usa o Excel).
+Quem grava é o motor, pelo mesmo caminho das regras: backup antes, planilha aberta no Excel (a mudança aparece lá; com "salvar quando aberta" desligado, falta você salvar), novas tentativas se estiver em uso. Em **Faturamento → Configurações** você escolhe a planilha (a mesma que o motor do Outlook usa) e se a tela BOs grava **na planilha real** (padrão) ou **na cópia de teste** "FATURAMENTO - TESTE NEXUS" (aí o Dashboard e a tela BOs mostram a cópia). Essa escolha é só do Faturamento; o modo teste dos e-mails continua em Outlook → Configurações. Só funciona no Windows (usa o Excel).
 
 ## Dashboard
 
-Lê a planilha FATURAMENTO (o caminho de Outlook → Configurações), só para leitura, e mostra: faturado, em andamento, ticket médio e entregas da semana; faturamento por mês e por quarter (aba 30,06); ranking por vendedor e por equipamento (faturados, em andamento ou todos); o funil pelo STATUS das duas abas; e as próximas entregas pela PREVISÃO DE ENTREGA. Confere a planilha a cada 30 segundos e se refaz sozinho quando ela é salva (pelo motor ou por você). Cada gráfico tem "Ver em tabela".
+Lê a planilha FATURAMENTO, só para leitura, e mostra: faturado, em andamento, ticket médio e entregas da semana; faturamento por mês e por quarter (aba 30,06); vendedores e equipamentos com o faturado (azul) e o em andamento (laranja); o funil pelo STATUS das duas abas, colorido por fase (mais escuro = mais adiantado; cinza = sem status); e as próximas entregas pela PREVISÃO DE ENTREGA.
+
+- **Filtros** numa linha só: período (ano todo, Q1–Q4 ou o mês clicado; vale só para os faturados), vendedor e equipamento.
+- **Cliques**: mês ou quarter filtram o período; um vendedor ou equipamento filtra por ele; uma etapa do funil, uma entrega ou os indicadores abrem a tela BOs já filtrada (ou o BO aberto).
+
+Confere a planilha a cada 30 segundos e se refaz sozinho quando ela é salva. Cada gráfico tem "Ver em tabela".
 
 ## Senhas das máquinas
 

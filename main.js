@@ -292,8 +292,11 @@ async function apagarBaseAntiga() {
 // Dashboard: a FATURAMENTO só para leitura (abre mesmo com o Excel usando). Com `desde` igual à data da última
 // gravação, não manda os bytes de novo: a tela confere a cada 30 s e só relê quando a planilha mudou.
 // Em modo teste o motor (e a tela BOs) grava na cópia "- TESTE NEXUS": a tela lê a cópia, se ela já existe.
+// O Faturamento tem a sua própria escolha (Faturamento → Configurações), separada do modo teste do motor:
+// config.faturamento.teste = true grava/lê a cópia; padrão é a planilha real.
+const faturamentoTeste = () => !!lerConfig().faturamento?.teste;
 const planilhaDaTela = () => {
-  const teste = !!lerConfig().modo_teste && fs.existsSync(caminhoTeste());
+  const teste = faturamentoTeste() && fs.existsSync(caminhoTeste());
   return { p: teste ? caminhoTeste() : caminhoPlanilha(), teste };
 };
 ipcMain.handle('target:faturamento:ler', async (_, desde) => {
@@ -303,7 +306,7 @@ ipcMain.handle('target:faturamento:ler', async (_, desde) => {
     if (mtime === desde) return { mtime, teste };
     return { mtime, teste, nome: path.basename(p), bytes: new Uint8Array(await fs.promises.readFile(p)) };
   } catch (e) {
-    return { erro: e.code === 'ENOENT' ? `Não achei a planilha em ${p}. Confira o caminho em Outlook → Configurações.` : `Não consegui ler a planilha agora (${e.code || e.message}). Tento de novo em 30 segundos.` };
+    return { erro: e.code === 'ENOENT' ? `Não achei a planilha em ${p}. Confira em Faturamento → Configurações.` : `Não consegui ler a planilha agora (${e.code || e.message}). Tento de novo em 30 segundos.` };
   }
 });
 
@@ -318,7 +321,7 @@ ipcMain.handle('target:faturamento:gravar', (_, job) => {
     const arq = path.join(DADOS, 'estado', `edicao-${Date.now()}.json`);
     fs.mkdirSync(path.dirname(arq), { recursive: true });
     fs.writeFileSync(arq, JSON.stringify({ acao: job.acao, bo: String(job.bo).trim(), aba: job.aba, linha: job.linha, valores: job.valores }), 'utf8');
-    const p = powershell(['-Editar', arq]);
+    const p = powershell(['-Editar', arq, faturamentoTeste() ? '-Teste' : '-Real']);
     let erro = '';
     p.stderr.on('data', d => { erro += d.toString('utf8'); });
     const fim = setTimeout(() => p.kill(), 4 * 60 * 1000);   // o motor espera até 2 min pela planilha em uso
@@ -334,6 +337,30 @@ ipcMain.handle('target:faturamento:gravar', (_, job) => {
   const r = filaGravar.then(gravar, gravar);
   filaGravar = r;
   return r;
+});
+
+// Faturamento → Configurações: qual planilha (a mesma do motor) e se a tela grava na real ou na cópia de teste
+async function infoFaturamento() {
+  const c = lerConfig(), p = caminhoPlanilha();
+  const st = await fs.promises.stat(p).catch(() => null);
+  return { caminho: p, existe: !!st, mtime: st?.mtimeMs, teste: !!c.faturamento?.teste, copia: caminhoTeste(), copiaExiste: fs.existsSync(caminhoTeste()), motorTeste: !!c.modo_teste };
+}
+ipcMain.handle('target:faturamento:config', () => infoFaturamento());
+ipcMain.handle('target:faturamento:configurar', async (_, o) => {
+  const c = lerConfig();
+  if (o?.escolher) {
+    const r = await dialog.showOpenDialog(win, { title: 'Escolha a planilha FATURAMENTO', defaultPath: caminhoPlanilha(), properties: ['openFile'], filters: [{ name: 'Excel', extensions: ['xlsx', 'xlsm', 'xls'] }] });
+    if (r.canceled) return infoFaturamento();
+    c.planilha.caminho = r.filePaths[0];
+  }
+  if (typeof o?.teste === 'boolean') c.faturamento = { ...c.faturamento, teste: o.teste };
+  salvarConfig(c);
+  if (o?.escolher) {   // o motor usa a mesma planilha
+    eventoLocal('OK', 'Planilha trocada em Faturamento → Configurações.' + (motor ? ' Reiniciando o motor...' : ''));
+    await reiniciarMotor();
+    publicarEstado();
+  }
+  return infoFaturamento();
 });
 
 ipcMain.handle('abrir', (_, alvo) => {

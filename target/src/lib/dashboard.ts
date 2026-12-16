@@ -118,8 +118,11 @@ export type Painel = {
 /** Tudo o que a tela mostra, a partir das abas lidas. `hoje` em aaaa-mm-dd. */
 export function montarPainel(abas: Map<string, Aba>, hoje: string): Painel {
   const fat = pegaAba(abas, "30,06"), ped = pegaAba(abas, "PEDIDOS")
-  const faturado = fat ? linhasDaAba(fat, "faturado") : []
-  const aberto = ped ? linhasDaAba(ped, "aberto") : []
+  return painelDe(fat ? linhasDaAba(fat, "faturado") : [], ped ? linhasDaAba(ped, "aberto") : [], hoje)
+}
+
+/** As contas do Dashboard para as linhas já filtradas. */
+export function painelDe(faturado: Linha[], aberto: Linha[], hoje: string): Painel {
   const porMes = MESES.map((nome, i) => {
     const ls = faturado.filter(l => l.mes === i)
     return { nome, valor: ls.reduce((s, l) => s + l.valor, 0), n: ls.length }
@@ -140,4 +143,36 @@ export function montarPainel(abas: Map<string, Aba>, hoje: string): Painel {
     proximas: entregas.filter(e => e.dias >= 0).sort((a, b) => a.dias - b.dias),
     passaram: entregas.filter(e => e.dias < 0 && e.dias >= -30).sort((a, b) => b.dias - a.dias),
   }
+}
+
+// ----- filtros e cores do Dashboard
+export type Filtro = { quarter?: string; mes?: number; vendedor?: string; equipamento?: string }
+/** Período (MÊS/QUARTER) só existe nos faturados; vendedor e equipamento valem para as duas abas. */
+export function filtrar(linhas: Linha[], f: Filtro): Linha[] {
+  return linhas.filter(l =>
+    (!f.vendedor || chave(l.vendedor) === chave(f.vendedor)) && (!f.equipamento || chave(l.equipamento) === chave(f.equipamento)) &&
+    (l.aba === "aberto" || ((f.mes == null || l.mes === f.mes) && (!f.quarter || l.quarter === f.quarter))))
+}
+
+export type Dupla = { nome: string; faturado: number; aberto: number; n: number }
+/** Soma por um campo separando faturado e em andamento (barra com as duas partes). Maior total primeiro. */
+export function somarDupla(faturado: Linha[], aberto: Linha[], campo: (l: Linha) => string, vazio = "(sem nome)"): Dupla[] {
+  const m = new Map<string, Dupla>()
+  for (const l of [...faturado, ...aberto]) {
+    const nome = campo(l) || vazio, k = chave(nome)
+    const d = m.get(k) ?? m.set(k, { nome, faturado: 0, aberto: 0, n: 0 }).get(k)!
+    d[l.aba] += l.valor
+    d.n++
+  }
+  return [...m.values()].sort((a, b) => b.faturado + b.aberto - (a.faturado + a.aberto) || b.n - a.n)
+}
+
+/** Fase de cada etapa (a cor do funil e do selo na tela BOs): mais escura quanto mais adiantado. */
+export const FASES = ["pedido", "cadastro", "faturado", "pago"] as const
+export function fase(e: (typeof ETAPAS)[number] | string): (typeof FASES)[number] | "neutro" {
+  if (/Aguardando pedido|Pedido enviado/.test(e)) return "pedido"
+  if (/Cadastro|Aguardando faturamento/.test(e)) return "cadastro"
+  if (e === "Faturado") return "faturado"
+  if (/Pago|Comissão/.test(e)) return "pago"
+  return "neutro"
 }

@@ -43,6 +43,8 @@ type Api = {
   propostaGerar(job: { modelo: string; cfg: Record<string, unknown>; nome: string }): Promise<{ ok: boolean; erro?: string; docx?: string; pdf?: string | null; avisos?: string[]; pasta?: string }>
   faturamento(desde?: number): Promise<{ mtime?: number; nome?: string; bytes?: Uint8Array; erro?: string; teste?: boolean }>
   gravarFaturamento(job: { acao: "novo" | "editar" | "faturar"; bo: string; aba?: string; linha?: number; valores: Record<string, string> }): Promise<{ alterou?: boolean; msg: string; naoSalvou?: boolean; teste?: boolean; erro?: boolean }>
+  faturamentoConfig(): Promise<ConfigFaturamento>
+  configurarFaturamento(o: { escolher?: boolean; teste?: boolean }): Promise<ConfigFaturamento>
   exportarExcel(d: { nome: string; aba: string; colunas: string[]; linhas: (string | number | undefined)[][] }): Promise<{ caminho?: string; cancelado?: boolean; erro?: string }>
 }
 
@@ -100,3 +102,5 @@ export async function textoDoArquivo(f: File): Promise<{ texto: string; ocr: boo
   }
   return { texto: await api.ocr(new Uint8Array(await f.arrayBuffer())), ocr: true }
 }
+
+export type ConfigFaturamento = { caminho: string; existe: boolean; mtime?: number; teste: boolean; copia: string; copiaExiste: boolean; motorTeste: boolean }

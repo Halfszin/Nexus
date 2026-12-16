@@ -10,13 +10,14 @@
 param(
     [switch]$TestarSelecionado,
     [switch]$Real,
+    [switch]$Teste,      # força o modo teste nesta execução (tela BOs com "Gravar na cópia de teste")
     [switch]$Painel,     # iniciado pelo painel: as notificações ficam por conta dele
     [string]$Dados,      # pasta de dados (config, logs, backups). Padrão: a pasta do script
     [string]$Editar      # tela BOs do Nexus: arquivo .json com o que gravar na planilha (resultado em <arquivo>.res.json)
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.27.1'
+$Versao = '0.28.0'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -24,7 +25,7 @@ try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 
 # ============================================================ CONFIG
 $Cfg = Get-Content (Join-Path $Pasta 'config.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-$ModoTeste = ([bool]$Cfg.modo_teste) -and (-not $Real)
+$ModoTeste = ([bool]$Cfg.modo_teste -or $Teste) -and (-not $Real)
 $NomeModo = if ($ModoTeste) { 'teste' } else { 'real' }
 
 foreach ($d in 'logs', 'estado', 'backups', 'estado\claude') {

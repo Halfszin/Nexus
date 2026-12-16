@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { cabecalho, data, etapa, montarPainel, numero, somarPor } from "./dashboard.ts"
+import { cabecalho, data, etapa, fase, filtrar, montarPainel, numero, somarDupla, somarPor } from "./dashboard.ts"
 import type { Aba } from "./xlsx.ts"
 
 // planilha fictícia: cada linha é um array na ordem das colunas A, B, C…
@@ -51,4 +51,18 @@ test("monta o painel das duas abas", () => {
   assert.deepEqual(p.funil.map(f => f.nome), ["Sem status", "Cadastro", "Faturado", "Comissão paga"])
   assert.deepEqual(p.proximas.map(e => [e.bo, e.dias]), [["BO_1", 3]])
   assert.deepEqual(p.passaram.map(e => [e.bo, e.dias]), [["BO_2", -6]])
+})
+
+test("filtros, soma faturado × em andamento e fases", () => {
+  const abas = new Map([
+    ["PEDIDOS", aba([["BO", "EQUIPAMENTO", "VALOR", "VENDEDOR", "STATUS"], ["BO_1", "V5", 100, "ANA", "CADASTRO CRIADO"], ["BO_2", "R20", 50, "BETO", ""]])],
+    ["30,06", aba([["BO", "EQUIPAMENTO", "VALOR", "VENDEDOR", "STATUS", "MÊS", "QUARTER"], ["BO_3", "V5", 200, "ana", "PAGO", "JANEIRO", "Q1"], ["BO_4", "V5", 300, "ANA", "FATURADO", "MAIO", "Q2"]])],
+  ])
+  const p = montarPainel(abas, "2026-12-16")
+  const todas = [...p.faturado, ...p.aberto]
+  assert.deepEqual(filtrar(todas, { vendedor: "Ana" }).map(l => l.bo), ["BO_3", "BO_4", "BO_1"])
+  assert.deepEqual(filtrar(todas, { quarter: "Q1" }).map(l => l.bo), ["BO_3", "BO_1", "BO_2"]) // período não corta os em andamento
+  assert.deepEqual(filtrar(todas, { mes: 4, equipamento: "v5" }).map(l => l.bo), ["BO_4", "BO_1"])
+  assert.deepEqual(somarDupla(p.faturado, p.aberto, l => l.vendedor), [{ nome: "ANA", faturado: 500, aberto: 100, n: 3 }, { nome: "BETO", faturado: 0, aberto: 50, n: 1 }])
+  assert.deepEqual(["Aguardando pedido assinado", "Cadastro", "Aguardando faturamento", "Faturado", "Comissão paga", "Sem status"].map(fase), ["pedido", "cadastro", "cadastro", "faturado", "pago", "neutro"])
 })

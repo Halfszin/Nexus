@@ -506,9 +506,42 @@ body.mais-abaixo .dica-rolar { display: inline-flex; }
 .ficha-tipo { display: flex; gap: 28px; padding: 4px 6px; }
 
 /* ===== Dashboard da FATURAMENTO =====
-   Uma série por gráfico: um só tom (--serie), sem legenda; valores no texto, não na cor. Validado contra --painel. */
-:root { --serie: #257de0; --trilho: #eef0f3; }
-:root[data-tema="escuro"] { --serie: #338ced; --trilho: #2d3050; }
+   Mês: uma série (--serie), sem legenda. Vendedor/equipamento: faturado × em andamento, com legenda. Validado contra --painel. */
+:root { --serie: #257de0; --trilho: #eef0f3; --s-fat: #257de0; --s-and: #f47230;
+  --f-pedido: #84b9f3; --f-cadastro: #338ced; --f-faturado: #1b64be; --f-pago: #0e3d7e; --f-neutro: #a3a9b5; }
+:root[data-tema="escuro"] { --serie: #338ced; --trilho: #2d3050; --s-fat: #338ced; --s-and: #e76624;
+  --f-pedido: #1757ac; --f-cadastro: #257de0; --f-faturado: #6aabf1; --f-pago: #b6d5f8; --f-neutro: #5d6278; }
+/* cores com função: azul = faturado, laranja = em andamento (paleta validada com legenda + tabela);
+   funil = um tom de azul por fase, mais forte quanto mais adiantado (pedido → cadastro → faturado → pago), cinza = sem status */
+.fat, .sw.fat { background: var(--s-fat); } .and, .sw.and { background: var(--s-and); }
+.fase-pedido { background: var(--f-pedido); } .fase-cadastro { background: var(--f-cadastro); } .fase-faturado { background: var(--f-faturado); }
+.fase-pago { background: var(--f-pago); } .fase-neutro { background: var(--f-neutro); }
+.selo .sw { width: 8px; height: 8px; margin-right: 5px; vertical-align: 0; }
+.chip-filtro { height: 28px; border-radius: 999px; font-size: 12px; font-weight: 400; background: var(--acento-suave); border-color: var(--acento); color: var(--texto); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.legenda { display: inline-flex; gap: var(--e3); font-size: 12px; color: var(--mudo); }
+.legenda > span { display: inline-flex; align-items: center; gap: 6px; }
+.metrica.serie-fat, .metrica.serie-and { box-shadow: inset 0 3px 0 var(--s-fat); }
+.metrica.serie-and { box-shadow: inset 0 3px 0 var(--s-and); }
+.dash-filtros { display: flex; align-items: center; gap: var(--e3); flex-wrap: wrap; }
+.dash-filtros .empurra { margin-left: auto; }
+.dash-select { display: inline-flex; flex-direction: row; align-items: center; gap: var(--e2); font-size: 12px; color: var(--mudo); }
+.dash-select select { height: 32px; max-width: 200px; }
+button.link { background: none; border-color: transparent; color: var(--acento); padding: 0 var(--e2); }
+.dash-quarters button { height: auto; flex-direction: column; align-items: flex-start; padding: var(--e2) var(--e3); background: var(--painel-2); border-color: var(--borda); }
+.dash-quarters button[aria-pressed="true"], .ranking button[aria-pressed="true"] { border-color: var(--acento); background: var(--acento-suave); }
+.coluna { height: auto; padding: 0 0 20px; background: none; border: 0; border-radius: 0; }
+button.coluna:hover:not(:disabled) { background: var(--painel-2); border-color: transparent; }
+.colunas.com-escolha .coluna[aria-pressed="false"] .coluna-barra { opacity: .35; }
+.coluna[aria-pressed="true"] small { color: var(--titulo); font-weight: 600; }
+.ranking button { width: 100%; height: auto; padding: 4px 6px; display: grid; grid-template-columns: minmax(90px, 34%) 1fr 9.5em; align-items: center; gap: var(--e3);
+  font-size: 12.5px; font-weight: 400; text-align: left; background: none; border-color: transparent; }
+.ranking-trilho { display: flex; gap: 2px; }
+.ranking-trilho > span:last-child { border-radius: 0 4px 4px 0; }
+.ranking-trilho > span:not(:last-child) { border-radius: 0; }
+.ranking-nome { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.entregas li { padding: 0; }
+.entregas li > button { width: 100%; height: auto; justify-content: flex-start; gap: var(--e3); padding: 6px 4px; text-align: left; font-weight: 400; background: none; border-color: transparent; white-space: normal; }
 .dash { display: flex; flex-direction: column; gap: var(--e4); }
 .dash p.aviso { margin: 0; }
 p.aviso.alerta { background: var(--alerta-bg); color: var(--alerta-fg); border: 1px solid var(--alerta-borda); }
@@ -540,10 +573,10 @@ p.aviso.alerta { background: var(--alerta-bg); color: var(--alerta-fg); border: 
 .coluna:hover .dica, .coluna:focus-visible .dica { display: block; bottom: auto; top: 0; }
 
 .ranking { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.ranking li { display: grid; grid-template-columns: minmax(90px, 34%) 1fr 9.5em; align-items: center; gap: var(--e3); font-size: 12.5px; }
+.ranking li { display: block; }
 .ranking-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texto); }
 .ranking-trilho { height: 10px; border-radius: 4px; background: var(--trilho); overflow: hidden; }
-.ranking-trilho span { display: block; height: 100%; background: var(--serie); border-radius: 0 4px 4px 0; }
+.ranking-trilho span { display: block; height: 100%; border-radius: 0 4px 4px 0; }
 .ranking-valor { font-variant-numeric: tabular-nums; color: var(--titulo); white-space: nowrap; text-align: right; }
 .ranking-resto { font-size: 12px; }
 .ranking-valor small { color: var(--mudo); }

@@ -7,6 +7,7 @@ import PedidoPage from "./pages/Pedido"
 import Emprestimos from "./pages/Emprestimos"
 import Validador from "./pages/Validador"
 import Configuracoes from "./pages/Configuracoes"
+import FaturamentoConfig from "./pages/FaturamentoConfig"
 import Propostas from "./pages/Propostas"
 import Dashboard from "./pages/Dashboard"
 import BOs from "./pages/BOs"
@@ -26,7 +27,7 @@ const TITULOS: Record<Pagina, { nome: string; descricao: string; grupo?: string 
 const SECOES: Record<string, string[]> = { emprestimos: ["pasta"], pedidos: ["planilhas", "vendedores", "modulos"] }
 const secoesDaHash = () => SECOES[location.hash.replace(/^#\/?/, "").split("/")[1] ?? ""]
 const daHash = (): Pagina => {
-  const h = location.hash.replace(/^#\/?/, "").split("/")[0]
+  const h = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] // "#/bos?etapa=…": filtros vindos do Dashboard
   return (PAGINAS as readonly string[]).includes(h) ? (h as Pagina) : "emprestimos"
 }
 
@@ -143,11 +144,13 @@ export default function App() {
 
   // conta ao Nexus a página aberta, se "Novo pedido" está ligado, quantos empréstimos estão fora e os que pedem ação
   useEffect(() => {
-    if (EMBUTIDO) parent.postMessage({ tipo: "target", pagina: atual, criarPedidos: !!ajustes.criarPedidos, emAberto, atencao: JSON.parse(atencao) }, "*")
-  }, [atual, ajustes.criarPedidos, emAberto, atencao])
+    if (EMBUTIDO) parent.postMessage({ tipo: "target", pagina: atual === "dashboard" && hash.includes("/config") ? "dashboard/config" : atual, criarPedidos: !!ajustes.criarPedidos, emAberto, atencao: JSON.parse(atencao) }, "*")
+  }, [atual, ajustes.criarPedidos, emAberto, atencao, atual === "dashboard" && hash.includes("/config")])
 
   const secoes = secoesDaHash()
-  const titulo = atual === "propostas" && hash.includes("/config")
+  const titulo = atual === "dashboard" && hash.includes("/config")
+    ? { nome: "Configurações", grupo: "Faturamento · em teste", descricao: "Qual é a planilha FATURAMENTO e se a tela BOs grava nela ou numa cópia de teste" }
+    : atual === "propostas" && hash.includes("/config")
     ? { nome: "Configurações", grupo: "Propostas", descricao: "Pasta dos modelos, assinaturas dos vendedores, lista de preços e onde salvar" }
     : atual === "configuracoes" && secoes
     ? { nome: "Configurações", grupo: secoes.includes("pasta") ? "Empréstimos" : "Pedidos", descricao: secoes.includes("pasta") ? "Pasta onde a equipe guarda os empréstimos e as notas fiscais" : "Template de pedido, lista de preços, vendedores autorizados e criação de pedidos" }
@@ -176,8 +179,8 @@ export default function App() {
         {atual === "emprestimos" && <Emprestimos lista={emprestimos ?? []} carregando={!emprestimos} salvar={salvarEmprestimos} />}
         {atual === "pedido" && <PedidoPage preencher={!!ajustes.preencherTexto} />}
         {atual === "propostas" && <Propostas config={hash.includes("/config")} />}
-        {atual === "dashboard" && <Dashboard />}
-        {atual === "bos" && <BOs />}
+        {atual === "dashboard" && (hash.includes("/config") ? <FaturamentoConfig /> : <Dashboard />)}
+        {atual === "bos" && <BOs key={hash} />}
         {atual === "configuracoes" && <Configuracoes key={hash} ajustes={ajustes} salvar={salvarAjustes} secoes={secoes} />}
       </main>
       </div>

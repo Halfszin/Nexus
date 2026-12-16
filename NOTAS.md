@@ -1,5 +1,11 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.28.0
+- **Faturamento → Configurações** (`#/dashboard/config`, página `FaturamentoConfig.tsx`): mostra e troca a planilha FATURAMENTO (é o mesmo `config.planilha.caminho` do motor; trocar reinicia o motor), confere as abas PEDIDOS e 30,06, botão Abrir. Escolha própria do Faturamento `config.faturamento.teste` (padrão **real**), separada do `modo_teste` dos e-mails: main.js passa `-Real` ou `-Teste` (switch novo no motor) ao `-Editar`, e `planilhaDaTela` segue essa escolha. Canais `target:faturamento:config` e `target:faturamento:configurar`.
+- **Dashboard com filtros e cliques**: período (Ano todo/Q1–Q4, ou o mês clicado; só vale para os faturados), vendedor, equipamento, Limpar. Clique no mês/quarter filtra; clique em vendedor/equipamento filtra; clique numa etapa do funil, numa entrega ou nos indicadores abre a tela BOs já filtrada por hash (`#/bos?filtro=&etapa=&vendedor=&equipamento=&bo=&busca=`; `daHash` do App corta no `?`, BOs remonta com `key={hash}` e mostra os filtros extras como chips removíveis). Funções puras `filtrar`, `painelDe`, `somarDupla`, `fase` em lib/dashboard.ts (testadas).
+- **Cores com função** (validadas com o script do dataviz): azul = faturado, laranja = em andamento (barras emendadas no ranking, com legenda e tabela); funil em 4 tons de azul por fase (pedido → cadastro → faturado → pago) e cinza para sem status/outros; o mesmo ponto de cor no selo de etapa da tela BOs.
+- O App avisa o Nexus `pagina: "dashboard/config"` para o menu marcar Configurações.
+
 ## 0.27.1
 - Formulários da tela BOs: Enter num campo não grava mais (só o botão). O botão deixou de ser `type=submit` e o envio implícito do `<form>` é barrado.
 
