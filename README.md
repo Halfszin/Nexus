@@ -68,6 +68,8 @@ O Nexus abre na tela **Início**, com o quadro **Hoje** (o que pede ação: empr
 
 ## Faturamento: base de BOs
 
+**Em teste.** O botão **Recomeçar do zero** apaga a base (pagamentos, observações e linha do tempo) e cria de novo a partir da planilha; a FATURAMENTO não é alterada.
+
 Primeiro passo para sair do Excel. O Nexus guarda cada BO num arquivo próprio, na pasta **`Nexus - BOs`** ao lado da FATURAMENTO (o mesmo acesso que a planilha já tem), e a cada minuto leva para lá o que mudou na planilha. A tela **Faturamento → BOs** mostra, de cada BO: as linhas que ele tem na planilha (aba e número da linha), a **linha do tempo** dos status com a data em que cada mudança apareceu (a planilha não guarda isso), **pagamentos** (data, valor, forma; mostra quanto falta) e **observações**. Pagamentos e observações são só do Nexus. Os dados da planilha continuam sendo editados na FATURAMENTO. O filtro **Para conferir** lista o que atrapalha a migração: BO nas duas abas, BO repetido, vendedores diferentes no mesmo BO, sem vendedor, sem status, sem valor.
 
 ## Dashboard

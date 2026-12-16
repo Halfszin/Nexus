@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { api } from "../lib/api"
 import { pendencias, resumo, FORA, type Pagamento, type Registro } from "../lib/bos"
 import { ETAPAS, etapa, numero } from "../lib/dashboard"
 import { hojeSP } from "../lib/rules"
@@ -15,7 +16,7 @@ type Filtro = "andamento" | "faturados" | "pendencia" | "todos"
 const etapaDo = (r: Registro) => r.naPlanilha ? r.itens.map(i => etapa(i.status)).sort((a, b) => ETAPAS.indexOf(b) - ETAPAS.indexOf(a)).find(e => e !== "Outros") ?? "Outros" : FORA
 const tomEtapa = (e: string) => (e === FORA ? "erro" : /Pago|Comissão/.test(e) ? "ok" : e === "Faturado" ? "ok" : e === "Sem status" ? "neutro" : "aviso")
 
-export default function BOs({ lista, erro, salvar }: { lista: Registro[] | null; erro: string; salvar: (id: string, m: Pick<Registro, "pagamentos" | "obs">) => Promise<void> }) {
+export default function BOs({ lista, erro, salvar, recomecar }: { lista: Registro[] | null; erro: string; salvar: (id: string, m: Pick<Registro, "pagamentos" | "obs">) => Promise<void>; recomecar: () => Promise<void> }) {
   const [busca, setBusca] = useState("")
   const [filtro, setFiltro] = useState<Filtro>("andamento")
   const [pagina, setPagina] = useState(0)
@@ -54,6 +55,9 @@ export default function BOs({ lista, erro, salvar }: { lista: Registro[] | null;
           { id: "pendencia", nome: "Para conferir", n: todos.filter(de.pendencia).length },
           { id: "todos", nome: "Todos", n: todos.length },
         ]} />
+        <button type="button" className="contorno empurra" title="Fase de teste: apaga pagamentos, observações e linha do tempo e cria a base de novo a partir da planilha" onClick={async () => {
+          if (await api.confirmar("Apagar toda a base de BOs (pagamentos, observações e linha do tempo) e começar de novo a partir da planilha? A planilha FATURAMENTO não é alterada.", "Apagar e recomeçar")) await recomecar()
+        }}>Recomeçar do zero</button>
       </div>
 
       {!todos.length ? (

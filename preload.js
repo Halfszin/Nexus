@@ -70,5 +70,6 @@ contextBridge.exposeInMainWorld('target', {
   faturamento: call('faturamento:ler'),
   lerBOs: call('bos:ler'),
   gravarBOs: call('bos:gravar'),
+  limparBOs: call('bos:limpar'),
   exportarExcel: d => ipcRenderer.invoke('exportar:excel', d),
 });

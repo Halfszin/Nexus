@@ -21,8 +21,8 @@ const TITULOS: Record<Pagina, { nome: string; descricao: string; grupo?: string 
   emprestimos: { nome: "Empréstimos", grupo: "Controle de equipamentos", descricao: `Prazo de até ${PRAZO_MAX} dias contado da emissão da nota · aviso ${AVISO_DIAS} dias antes de vencer` },
   pedido: { nome: "Novo pedido de venda", descricao: "Preenchimento do template de pedido (em desenvolvimento)" },
   propostas: { nome: "Nova proposta", grupo: "Propostas", descricao: "Proposta comercial em Word e PDF a partir do pedido do vendedor e do modelo do equipamento" },
-  dashboard: { nome: "Dashboard", grupo: "Faturamento", descricao: "Números da planilha FATURAMENTO: faturamento, vendedores, equipamentos, status e entregas" },
-  bos: { nome: "BOs", grupo: "Faturamento", descricao: "Cada BO com as linhas da planilha, a linha do tempo dos status, pagamentos e observações" },
+  dashboard: { nome: "Dashboard", grupo: "Faturamento · em teste", descricao: "Números da planilha FATURAMENTO: faturamento, vendedores, equipamentos, status e entregas" },
+  bos: { nome: "BOs", grupo: "Faturamento · em teste", descricao: "Cada BO com as linhas da planilha, a linha do tempo dos status, pagamentos e observações" },
   configuracoes: { nome: "Configurações", descricao: "Planilhas de referência, vendedores, pasta compartilhada, aparência e módulos" },
 }
 // "#/configuracoes/emprestimos": a parte depois da barra escolhe as seções (no Nexus, as de cada módulo)
@@ -110,6 +110,7 @@ export default function App() {
   // sincronização não é sobrescrito por ela
   const fila = useRef<Promise<unknown>>(Promise.resolve())
   const naFila = <T,>(f: () => Promise<T>) => (fila.current = fila.current.then(f, f)) as Promise<T>
+  const recomecar = useRef<() => Promise<void>>(async () => {})
   useEffect(() => {
     let mtime: number | undefined, vivo = true
     const sinc = () => naFila(async () => {
@@ -130,6 +131,8 @@ export default function App() {
         if (vivo) setErroBOs(`Não consegui atualizar a base de BOs agora (${(e as Error).message}). Tento de novo em 1 minuto.`)
       }
     })
+    // apaga a base e relê a planilha na hora (mtime esquecido), com a fila parada enquanto isso
+    recomecar.current = () => naFila(async () => { await api.limparBOs(); mtime = undefined; setBOs(null) }).then(sinc).then(() => {})
     sinc()
     const t = setInterval(sinc, 60000)
     return () => ((vivo = false), clearInterval(t))
@@ -221,7 +224,7 @@ export default function App() {
         {atual === "pedido" && <PedidoPage preencher={!!ajustes.preencherTexto} />}
         {atual === "propostas" && <Propostas config={hash.includes("/config")} />}
         {atual === "dashboard" && <Dashboard />}
-        {atual === "bos" && <BOs lista={bos} erro={erroBOs} salvar={salvarBO} />}
+        {atual === "bos" && <BOs lista={bos} erro={erroBOs} salvar={salvarBO} recomecar={() => recomecar.current()} />}
         {atual === "configuracoes" && <Configuracoes key={hash} ajustes={ajustes} salvar={salvarAjustes} secoes={secoes} />}
       </main>
       </div>

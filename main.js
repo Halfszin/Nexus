@@ -279,8 +279,6 @@ ipcMain.handle('planilha:escolher', async () => {
   return r.canceled ? null : r.filePaths[0];
 });
 ipcMain.handle('planilha:existe', () => fs.existsSync(caminhoPlanilha()));
-// Dashboard: a FATURAMENTO só para leitura (abre mesmo com o Excel usando). Com `desde` igual à data da última
-// gravação, não manda os bytes de novo: a tela confere a cada 30 s e só relê quando a planilha mudou.
 // Base de BOs: um arquivo por BO numa pasta ao lado da FATURAMENTO (mesmo acesso que a planilha já tem).
 // Sem a planilha neste computador não há base: a tela avisa e nada é criado.
 const pastaPlanilha = () => (fs.existsSync(caminhoPlanilha()) ? path.dirname(caminhoPlanilha()) : null);
@@ -291,8 +289,26 @@ const bos = () => {
   if (raiz !== baseDe) { baseBOs = armazemRegistros(raiz, 'Nexus - BOs'); baseDe = raiz; }
   return baseBOs;
 };
-ipcMain.handle('target:bos:ler', () => bos().ler());
+ipcMain.handle('target:bos:ler', async () => (await limpezaInicial, bos().ler()));
 ipcMain.handle('target:bos:gravar', (_, lista) => bos().gravar(lista));
+// Recomeçar do zero (fase de teste): apaga só os .json da pasta da base; a próxima sincronização recria a partir da planilha.
+async function limparBOs() {
+  const raiz = pastaPlanilha();
+  if (!raiz) return 0;
+  const dir = path.join(raiz, 'Nexus - BOs');
+  const nomes = (await fs.promises.readdir(dir).catch(() => [])).filter(n => n.endsWith('.json') || n.endsWith('.tmp'));
+  for (const n of nomes) await fs.promises.rm(path.join(dir, n), { force: true });
+  await fs.promises.rmdir(dir).catch(() => {});   // só se ficou vazia
+  baseBOs = null; baseDe = '';                      // esquece o que foi lido (senão não regrava o que já "conhecia")
+  return nomes.length;
+}
+ipcMain.handle('target:bos:limpar', limparBOs);
+// A 0.26.1 limpa uma vez a base criada na 0.26.0 (pedido do usuário: o Faturamento começa como teste, do zero).
+const MARCA_LIMPEZA = path.join(app.getPath('userData'), 'bos-limpo-0.26.1');
+const limpezaInicial = fs.existsSync(MARCA_LIMPEZA) ? Promise.resolve()
+  : limparBOs().then(() => fs.writeFileSync(MARCA_LIMPEZA, new Date().toISOString()), () => {});
+// Dashboard: a FATURAMENTO só para leitura (abre mesmo com o Excel usando). Com `desde` igual à data da última
+// gravação, não manda os bytes de novo: a tela confere a cada 30 s e só relê quando a planilha mudou.
 ipcMain.handle('target:faturamento:ler', async (_, desde) => {
   const p = caminhoPlanilha();
   try {

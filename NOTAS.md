@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.26.1
+- Faturamento marcado **em teste** (selo no cartão e "Faturamento · em teste" no topo). A pedido do usuário, a base de BOs começa do zero: na primeira abertura da 0.26.1 o main.js apaga a pasta `Nexus - BOs` uma vez (marca `bos-limpo-0.26.1` em userData) e a sincronização recria a partir da planilha. Botão **Recomeçar do zero** na tela BOs (canal `target:bos:limpar`, com confirmação) para repetir quando quiser. Só apaga .json/.tmp dessa pasta; a FATURAMENTO não é tocada.
+
 ## 0.26.0
 - **Base de BOs** (passo 1 para sair do Excel). `target/src/lib/bos.ts` (testado): `Registro` = { id (BO), itens (linhas da planilha, com aba e nº da linha), naPlanilha, historico [{em, situacao}], pagamentos, obs }. `sincronizar` leva a planilha à base: troca os itens, anota no histórico quando a situação (aba + status das linhas) muda, marca "Fora da planilha" e nunca apaga. `pendencias` lista o que conferir.
 - Gravação: `armazem(raiz, pasta)` de dados.cjs (um arquivo por registro, cópia de conflito da nuvem resolvida pelo mais novo), pasta `Nexus - BOs` ao lado da FATURAMENTO (canais `target:bos:ler/gravar` em main.js). A sincronização roda no App do TARGET (sempre carregado) a cada minuto; ela e o "Salvar" da tela passam por uma fila, e o Salvar só troca pagamentos/obs sobre a versão mais nova. Se a planilha vier sem as abas, não sincroniza (não marca tudo como fora).

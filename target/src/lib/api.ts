@@ -45,6 +45,7 @@ type Api = {
   faturamento(desde?: number): Promise<{ mtime?: number; nome?: string; bytes?: Uint8Array; erro?: string }>
   lerBOs(): Promise<Registro[]>
   gravarBOs(l: Registro[]): Promise<void>
+  limparBOs(): Promise<number>
   exportarExcel(d: { nome: string; aba: string; colunas: string[]; linhas: (string | number | undefined)[][] }): Promise<{ caminho?: string; cancelado?: boolean; erro?: string }>
 }
 
