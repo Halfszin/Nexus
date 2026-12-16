@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.24.6'
+$Versao = '0.24.7'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -71,6 +71,9 @@ if (Test-Path $ArqProcessados) {
 }
 if (-not (Test-Path $ArqInicio)) { (Get-Date).ToString('o') | Set-Content $ArqInicio -Encoding UTF8 }
 $script:Inicio = [datetime]::Parse((Get-Content $ArqInicio -Raw -Encoding UTF8).Trim(), $null, [Globalization.DateTimeStyles]::RoundtripKind)
+# até quando o motor já conferiu o Outlook: ao abrir de novo, recupera desde aí (noite, fim de semana), não só as últimas horas
+$ArqVisto = Join-Path $Pasta "estado\${NomeModo}_visto.txt"
+$RecuperarMaxDias = 10
 
 function Set-Processado([string]$Id) {
     if ($script:Processados.Add($Id)) { Add-Content -Path $ArqProcessados -Value $Id -Encoding UTF8 }
@@ -887,9 +890,8 @@ function Invoke-Email($Item, [string]$Direcao, [string]$Conta, [switch]$Forcar) 
 
 function Invoke-Varredura {
     # Rede de segurança: confere os e-mails recentes caso algum evento tenha se perdido (ou o Nexus estava fechado).
-    $desde = $script:Inicio
-    $limite = (Get-Date).AddHours(-[double]$Cfg.recuperar_horas)
-    if ($limite -gt $desde) { $desde = $limite }
+    $agora = Get-Date
+    $desde = Get-InicioVarredura $agora
     $falhou = $false
     foreach ($p in $script:Pastas) {
         $campo = if ($p.Direcao -eq 'enviado') { 'SentOn' } else { 'ReceivedTime' }
@@ -913,6 +915,23 @@ function Invoke-Varredura {
         }
     }
     if ($falhou) { Connect-Outlook }   # redescobre as contas que ainda existem e registra os eventos de novo
+    else { $agora.ToString('o') | Set-Content $ArqVisto -Encoding UTF8 }   # conferido até aqui (só se leu todas as contas)
+}
+
+function Get-InicioVarredura([datetime]$Agora) {
+    # O mais antigo entre "últimas recuperar_horas" e "a última vez que o motor conferiu" (com folga de 1 hora),
+    # limitado a RecuperarMaxDias e nunca antes da instalação. E-mail já tratado é pulado (lista de processados).
+    $desde = $Agora.AddHours(-[double]$Cfg.recuperar_horas)
+    if (Test-Path $ArqVisto) {
+        try {
+            $visto = [datetime]::Parse((Get-Content $ArqVisto -Raw -Encoding UTF8).Trim(), $null, [Globalization.DateTimeStyles]::RoundtripKind).AddHours(-1)
+            if ($visto -lt $desde) { $desde = $visto }
+        } catch {}
+    }
+    $teto = $Agora.AddDays(-$RecuperarMaxDias)
+    if ($desde -lt $teto) { $desde = $teto }
+    if ($desde -lt $script:Inicio) { $desde = $script:Inicio }
+    $desde
 }
 
 # ============================================================ EXECUÇÃO
@@ -942,6 +961,8 @@ try {
     Write-Log "Nexus $Versao iniciado. Modo: $(if ($ModoTeste) { 'TESTE (não altera a planilha)' } else { 'REAL' })" 'OK' 'inicio'
     Connect-Outlook
     Show-Aviso 'Nexus' "Vigiando o Outlook (modo $NomeModo)."
+    $d0 = Get-InicioVarredura (Get-Date)
+    Write-Log "Conferindo os e-mails desde $($d0.ToString('dd/MM/yyyy HH:mm')) (o que chegou com o Nexus fechado)."
     Invoke-Varredura
     $proxima = (Get-Date).AddMinutes([double]$Cfg.varredura_minutos)
 

@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.24.7
+- E-mails que chegam com o Nexus fechado (noite, fim de semana): a varredura ao abrir só olhava as últimas `recuperar_horas` (12 h), então um e-mail das 19h aberto às 8h30 do dia seguinte se perdia. Agora o motor grava até quando conferiu (`estado/<modo>_visto.txt`, só depois de ler todas as contas) e, ao abrir, recupera desde aí (com 1 h de folga), no máximo 10 dias e nunca antes da instalação. E-mail já tratado é pulado (lista de processados). O log diz desde quando está conferindo.
+
 ## 0.24.6
 - Datas gravadas pelo motor (ex.: PREVISÃO DE ENTREGA) apareciam como número (46381): o formato só era trocado para dd/mm/aaaa quando a célula estava "General", mas o Excel em português devolve "Geral". Agora qualquer formato sem ano vira dd/mm/aaaa; formato de data que já existe é mantido.
 
