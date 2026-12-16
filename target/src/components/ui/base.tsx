@@ -3,13 +3,13 @@ import { useEffect, useRef, type ReactNode } from "react"
 import { IconX } from "./icons"
 
 /** Faixa compacta de indicadores. */
-export function Metricas({ itens }: { itens: { rotulo: string; valor: number | string; detalhe?: string; tom?: "ok" | "alerta" | "erro"; onClick?: () => void; icone?: ReactNode; cor?: string }[] }) {
+export function Metricas({ itens }: { itens: { rotulo: string; valor: number | string; detalhe?: string; tom?: "ok" | "alerta" | "erro"; onClick?: () => void; icone?: ReactNode; cor?: string; extra?: ReactNode }[] }) {
   // com ícone e cor (azul, roxo, verde, laranja): cartões separados, como no painel de empréstimos
   const cartoes = itens.some(m => m.icone)
   return (
     <div className={cartoes ? "metricas cartoes" : "metricas"}>
       {itens.map(m => {
-        const texto = (<><small>{m.rotulo}</small><b className={m.tom}>{m.valor}</b>{m.detalhe && <span>{m.detalhe}</span>}</>)
+        const texto = (<><small>{m.rotulo}</small><b className={m.tom}>{m.valor}</b>{m.detalhe && <span>{m.detalhe}</span>}{m.extra}</>)
         const corpo = m.icone ? <><span className="metrica-icone">{m.icone}</span><span className="metrica-texto">{texto}</span></> : texto
         const classe = ["metrica", m.cor].filter(Boolean).join(" ")
         return m.onClick

@@ -78,12 +78,15 @@ Quem grava é o motor, pelo mesmo caminho das regras: backup antes, planilha abe
 
 ## Dashboard
 
-Lê a planilha FATURAMENTO, só para leitura, e mostra: faturado, em andamento, ticket médio e entregas da semana; faturamento por mês e por quarter (aba 30,06); vendedores e equipamentos com o faturado (azul) e o em andamento (laranja); o funil pelo STATUS das duas abas, colorido por fase (mais escuro = mais adiantado; cinza = sem status); e as próximas entregas pela PREVISÃO DE ENTREGA.
+Lê a planilha FATURAMENTO, só para leitura, e mostra:
 
-- **Filtros** numa linha só: período (ano todo, Q1–Q4 ou o mês clicado; vale só para os faturados), vendedor e equipamento.
-- **Cliques**: mês ou quarter filtram o período; um vendedor ou equipamento filtra por ele; uma etapa do funil, uma entrega ou os indicadores abrem a tela BOs já filtrada (ou o BO aberto).
+- **Cartões**: faturado no período (com a variação contra o mês ou quarter anterior), mês atual, em andamento e ticket médio, cada um com o mini gráfico mês a mês.
+- **Evolução do faturamento** mensal ou trimestral (aba 30,06).
+- **Situação**: rosca por fase (pedido → cadastro → faturado → pago; cinza = sem status) e quanto do valor já foi faturado ou pago.
+- **Por vendedor** e **por equipamento**: faturado (azul) e em andamento (laranja), com a parte de cada um no total.
+- **Entregas** pela PREVISÃO DE ENTREGA, com as que já passaram da data.
 
-Confere a planilha a cada 30 segundos e se refaz sozinho quando ela é salva. Cada gráfico tem "Ver em tabela".
+Filtros de período, vendedor e equipamento numa linha só. Clicar num mês, quarter, vendedor ou equipamento filtra; clicar numa fase, numa entrega ou num cartão abre a tela BOs já filtrada. **Exportar** gera um Excel com as linhas filtradas. Confere a planilha a cada 30 segundos e cada gráfico tem "Ver em tabela".
 
 ## Senhas das máquinas
 

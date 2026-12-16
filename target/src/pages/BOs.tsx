@@ -13,7 +13,8 @@ const chave = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperC
 const POR_PAGINA = 50
 
 type Filtro = "andamento" | "faturados" | "pendencia" | "todos"
-type Extra = { etapa?: string; vendedor?: string; equipamento?: string }
+type Extra = { etapa?: string; fase?: string; vendedor?: string; equipamento?: string }
+const NOME_FASE: Record<string, string> = { pedido: "Pedido", cadastro: "Cadastro", faturado: "Faturado", pago: "Pago", neutro: "Sem status / outros" }
 const FILTROS: Filtro[] = ["andamento", "faturados", "pendencia", "todos"]
 // "#/bos?filtro=todos&etapa=Cadastro&vendedor=…&bo=…": vindo de um clique no Dashboard
 const daHash = () => Object.fromEntries(new URLSearchParams(location.hash.split("?")[1] ?? "")) as Record<string, string | undefined>
@@ -43,7 +44,7 @@ export default function BOs() {
   const [h] = useState(daHash)
   const [busca, setBusca] = useState(h.busca ?? "")
   const [filtro, setFiltro] = useState<Filtro>(FILTROS.includes(h.filtro as Filtro) ? (h.filtro as Filtro) : "andamento")
-  const [extra, setExtra] = useState<Extra>({ etapa: h.etapa, vendedor: h.vendedor, equipamento: h.equipamento })
+  const [extra, setExtra] = useState<Extra>({ etapa: h.etapa, fase: h.fase, vendedor: h.vendedor, equipamento: h.equipamento })
   const [pagina, setPagina] = useState(0)
   const [aberto, setAberto] = useState<string | null>(h.bo ?? null)
   const [form, setForm] = useState<Form | null>(null)
@@ -59,7 +60,7 @@ export default function BOs() {
   const termo = busca.trim().toUpperCase()
   const casa = (a: string, b?: string) => !b || chave(a) === chave(b)
   const filtrados = todos.filter(de[filtro])
-    .filter(x => x.b.itens.some(i => (!extra.etapa || etapa(i.status) === extra.etapa) && casa(i.vendedor, extra.vendedor) && casa(i.equipamento, extra.equipamento)))
+    .filter(x => x.b.itens.some(i => (!extra.etapa || etapa(i.status) === extra.etapa) && (!extra.fase || fase(etapa(i.status)) === extra.fase) && casa(i.vendedor, extra.vendedor) && casa(i.equipamento, extra.equipamento)))
     .filter(x => !termo || [x.b.id, x.s.cliente, x.s.equipamentos, x.s.vendedor].some(t => t.toUpperCase().includes(termo)))
   const paginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA)), pag = Math.min(pagina, paginas - 1)
   const visiveis = filtrados.slice(pag * POR_PAGINA, (pag + 1) * POR_PAGINA)
@@ -99,9 +100,9 @@ export default function BOs() {
           { id: "pendencia", nome: "Para conferir", n: todos.filter(de.pendencia).length },
           { id: "todos", nome: "Todos", n: todos.length },
         ]} />
-        {(["etapa", "vendedor", "equipamento"] as const).filter(k => extra[k]).map(k => (
+        {(["etapa", "fase", "vendedor", "equipamento"] as const).filter(k => extra[k]).map(k => (
           <button key={k} type="button" className="chip-filtro" title="Tirar este filtro" onClick={() => (setExtra(x => ({ ...x, [k]: undefined })), setPagina(0))}>
-            {k === "etapa" ? "Etapa" : k === "vendedor" ? "Vendedor" : "Equipamento"}: <b>{extra[k]}</b> <span aria-hidden="true">×</span>
+            {{ etapa: "Etapa", fase: "Situação", vendedor: "Vendedor", equipamento: "Equipamento" }[k]}: <b>{k === "fase" ? NOME_FASE[extra[k]!] ?? extra[k] : extra[k]}</b> <span aria-hidden="true">×</span>
           </button>
         ))}
         <button type="button" className="primario empurra" disabled={!dados.cab.PEDIDOS.length} onClick={() => setForm({ tipo: "novo" })}><IconPlus /> Novo BO</button>
