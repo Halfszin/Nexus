@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.24.5'
+$Versao = '0.24.6'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -594,7 +594,8 @@ function Set-Celula($Ws, [int]$Linha, [int]$Col, $Valor, [string]$Tipo) {
     $n = if ($Tipo -eq 'numero') { ConvertTo-Numero $Valor } else { $null }
     if ($d) {
         Set-Valor $cel $d.ToOADate()
-        if ($cel.NumberFormat -eq 'General') { $cel.NumberFormat = 'dd/mm/yyyy' }
+        # o Excel em português chama o formato padrão de "Geral" (não "General"): qualquer formato sem ano vira data
+        if ([string]$cel.NumberFormat -notmatch 'yy') { $cel.NumberFormat = 'dd/mm/yyyy' }
     }
     elseif ($null -ne $n) { Set-Valor $cel $n }
     else {

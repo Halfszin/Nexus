@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.24.6
+- Datas gravadas pelo motor (ex.: PREVISÃO DE ENTREGA) apareciam como número (46381): o formato só era trocado para dd/mm/aaaa quando a célula estava "General", mas o Excel em português devolve "Geral". Agora qualquer formato sem ano vira dd/mm/aaaa; formato de data que já existe é mantido.
+
 ## 0.24.5
 - Configurações gerais → "Módulos na tela inicial": desmarcar esconde o módulo do Início e do quadro Hoje (preferência de cada computador, em localStorage). Com todos ocultos, o Início mostra um aviso com link para as configurações.
 
