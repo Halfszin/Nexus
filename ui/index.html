@@ -48,6 +48,12 @@
         <h1>Acesse os módulos do sistema</h1>
         <p class="sub">Escolha uma opção abaixo para continuar</p>
       </header>
+      <div class="faixa-aviso erro" id="faixaInstalacao" hidden>
+        <strong>O Nexus está instalado dentro do OneDrive</strong> (<span id="pastaInstalacao"></span>).
+        Por isso, a cada atualização o OneDrive pergunta se é para excluir arquivos: são só os arquivos do programa, pode confirmar.
+        Para o aviso parar: desinstale o Nexus (Configurações do Windows → Aplicativos) e instale de novo com o instalador da última versão,
+        aceitando a pasta que ele sugere. Empréstimos, notas, senhas e configurações não ficam na pasta do programa e não se perdem.
+      </div>
       <section class="hoje" id="quadroHoje" aria-labelledby="hojeTitulo">
         <div class="hoje-topo"><div><h2 id="hojeTitulo">Hoje</h2><span class="sub" id="hojeData"></span></div><span class="hoje-status" id="hojeResumo"></span></div>
         <div class="hoje-cartoes" id="hojeCartoes"></div>

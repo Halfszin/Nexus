@@ -159,6 +159,8 @@ function aplicarStatus(s) {
   $('btnAtualizar').hidden = $('btnAtualizarInicio').hidden = !s.atualizacao;
   $('btnAtualizar').title = s.atualizacao ? `Instalar a versão ${s.atualizacao} agora` : '';
   mostrarAtualizacao(s);
+  $('faixaInstalacao').hidden = !s.instalacao;
+  $('pastaInstalacao').textContent = s.instalacao || '';
   const el = $('statusMotor');
   el.classList.toggle('rodando', s.rodando && !s.modoTeste);
   el.classList.toggle('teste', s.rodando && s.modoTeste);

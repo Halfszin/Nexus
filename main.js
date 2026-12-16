@@ -40,7 +40,11 @@ let win = null;
 let tray = null;
 let motor = null;
 let saindo = false;
-let estado = { rodando: false, pid: null, externo: false, modoTeste: true, versao: app.getVersion(), atualizacao: null,
+// Instalado dentro do OneDrive: cada atualização apaga e grava de novo os arquivos do programa, e o OneDrive pergunta
+// se é para excluir na nuvem. O Início avisa para reinstalar na pasta padrão (o instalador deixa escolher a pasta).
+const pastasNuvem = ['OneDrive', 'OneDriveCommercial', 'OneDriveConsumer'].map(v => process.env[v]).filter(Boolean).map(p => path.resolve(p).toLowerCase() + path.sep);
+const dentroDoOneDrive = app.isPackaged && (pastasNuvem.some(p => (path.resolve(process.execPath).toLowerCase() + path.sep).startsWith(p)) || /[\\/]onedrive( - [^\\/]+)?[\\/]/i.test(process.execPath));
+let estado = { rodando: false, pid: null, externo: false, modoTeste: true, versao: app.getVersion(), atualizacao: null, instalacao: dentroDoOneDrive ? path.dirname(process.execPath) : null,
   download: { fase: app.isPackaged ? 'procurando' : 'dev' } };   // tela Configurações gerais → Atualização
 const eventosHoje = [];
 
@@ -278,17 +282,8 @@ ipcMain.handle('planilha:escolher', async () => {
   return r.canceled ? null : r.filePaths[0];
 });
 ipcMain.handle('planilha:existe', () => fs.existsSync(caminhoPlanilha()));
-// O Faturamento não guarda nada (só lê a planilha). A 0.26.0 chegou a criar a pasta "Nexus - BOs" ao lado da
-// FATURAMENTO: é apagada a cada abertura, em qualquer computador que a tenha (só os .json/.tmp que ela criou).
-// shortcut: limpeza fica sempre ligada; tirar quando todos os computadores tiverem passado da 0.26.2
-async function apagarBaseAntiga() {
-  const p = caminhoPlanilha();
-  if (!fs.existsSync(p)) return;
-  const dir = path.join(path.dirname(p), 'Nexus - BOs');
-  const nomes = (await fs.promises.readdir(dir).catch(() => [])).filter(n => n.endsWith('.json') || n.endsWith('.tmp'));
-  for (const n of nomes) await fs.promises.rm(path.join(dir, n), { force: true });
-  await fs.promises.rmdir(dir).catch(() => {});   // só se ficou vazia
-}
+// 0.29.1: o Nexus não apaga mais nada sozinho em pastas sincronizadas. A limpeza da antiga pasta "Nexus - BOs"
+// (0.26.2 a 0.29.0) rodava a cada abertura e o OneDrive perguntava se era para excluir os arquivos também na nuvem.
 // Dashboard: a FATURAMENTO só para leitura (abre mesmo com o Excel usando). Com `desde` igual à data da última
 // gravação, não manda os bytes de novo: a tela confere a cada 30 s e só relê quando a planilha mudou.
 // Em modo teste o motor (e a tela BOs) grava na cópia "- TESTE NEXUS": a tela lê a cópia, se ela já existe.
@@ -551,7 +546,6 @@ ipcMain.handle('app:procurar', () => verificar());
 
 // ---------- início
 app.whenReady().then(() => {
-  apagarBaseAntiga().catch(() => {});
   migrarDoTarget();
   for (const m of regrasCorrigidas) eventoLocal('OK', m);
   const oculto = process.argv.includes('--oculto');

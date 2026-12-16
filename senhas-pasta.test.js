@@ -47,3 +47,12 @@ test('excluir senha: some do arquivo, mesmo com cópia de conflito mais antiga',
   const l = a.ler(); l[0].senhas = l[0].senhas.filter(x => x.id !== 's1'); a.gravar(l);
   assert.deepStrictEqual(armazemSenhas(dir).ler()[0].senhas.map(x => x.id), ['s2']);
 });
+
+test('lista incompleta (várias máquinas sumindo de uma vez) não apaga nada na pasta', () => {
+  const dir = pasta();
+  const a = armazemSenhas(dir);
+  a.gravar([maq('m1', 'A'), maq('m2', 'B'), maq('m3', 'C')]);
+  a.ler();
+  a.gravar([]);
+  assert.strictEqual(fs.readdirSync(dir).filter(n => n.endsWith('.json')).length, 3);
+});

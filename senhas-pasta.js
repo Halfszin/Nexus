@@ -45,6 +45,8 @@ function armazemSenhas(dir) {
     }
     // só o que foi lido antes e saiu da lista: máquina que um colega acabou de criar não some
     const sairam = [...lidos.keys()].filter(id => !ids.has(id));
+    // a tela tira uma máquina por vez: se sumiram várias de uma vez, é lista incompleta (nuvem sincronizando), não exclusão
+    if (sairam.length > 1) return;
     if (sairam.length) {
       // apaga também as cópias de conflito da nuvem ("id-PC.json"), senão a máquina volta na próxima leitura
       let nomes = [];

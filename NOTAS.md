@@ -1,5 +1,9 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.29.1
+- **OneDrive pedindo para excluir arquivos a cada atualização.** Causas possíveis e correções: (1) `apagarBaseAntiga` (0.26.2–0.29.0) apagava os .json da pasta "Nexus - BOs" a cada abertura, e se o usuário restaurava no OneDrive voltava a apagar → **removida**; o Nexus não apaga mais nada sozinho em pasta sincronizada. (2) Nexus instalado dentro do OneDrive (o instalador deixa escolher a pasta): a atualização troca centenas de arquivos do programa → main.js detecta (`estado.instalacao`, pelas variáveis OneDrive*/caminho) e o Início mostra a faixa `#faixaInstalacao` pedindo para reinstalar na pasta padrão. (3) Trava nas senhas: `armazemSenhas.gravar` não apaga nada se mais de uma máquina some de uma vez (lista incompleta); teste em senhas-pasta.test.js.
+- Regra: nunca apagar arquivos em pastas da nuvem sem ação explícita do usuário em um item.
+
 ## 0.29.0
 - Dashboard no visual que o usuário mandou (cartões coloridos com ícone e mini gráfico, evolução, rosca, rankings numerados, lista de entregas). Tirados do modelo por não existirem nos dados: "Clientes ativos" (vira **Em andamento**), "Dica do Nexus", Semanal/Diário e "período anterior" (a 30,06 só tem MÊS de um ano; não há data do faturamento), "Metas do mês" (não há meta guardada; ver com o usuário se quer uma meta em Faturamento → Configurações) e "Vendas recentes" (vira **Entregas**, pela PREVISÃO DE ENTREGA).
 - Cartões: Faturado no período (variação vs. mês/quarter anterior), Mês atual (vs. mês anterior), Em andamento (% do valor total), Ticket médio. `Metricas` ganhou `extra` (ReactNode). Evolução com Mensal/Trimestral (clique filtra). Rosca "Situação" por fase em valor, centro = % faturado ou pago; clique abre BOs com `?fase=` (novo filtro na tela BOs). Rankings: 5 maiores + "Ver todos", com % do total. Botão **Exportar** (as linhas filtradas, via `exportarExcel`).
