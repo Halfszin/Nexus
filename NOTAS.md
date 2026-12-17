@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.31.2
+- Ícone do Nexus trocado pelo logo do TARGET (alvo azul e cinza): `assets/icone.png` (256) e `assets/icone.ico` (16–256), gerados do `target/src/assets/logo.svg` (que também volta a servir de favicon do TARGET). Vale para barra de título, menu lateral, janela, bandeja, atalho e instalador.
+
 ## 0.31.1
 - Balão do gráfico de evolução: "vs. mês anterior" ficava por cima da porcentagem (a regra `.coluna small` do nome do mês pegava também o `<small>` da variação). Agora `.coluna > small`.
 
