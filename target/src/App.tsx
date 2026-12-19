@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { api, type Ajustes } from "./lib/api"
 import type { Catalogo, ListaLP } from "./lib/planilhas"
-import { AVISO_DIAS, PRAZO_MAX, avisoDoDia, hojeSP, situacaoDe, textoSituacao, usarVendedores, type Emprestimo } from "./lib/rules"
+import { AVISO_DIAS, PRAZO_MAX, avisoDoDia, hojeSP, situacaoDe, textoSituacao, usarVendedores, vendedores, type Emprestimo } from "./lib/rules"
 import { CATALOGO, LP, usarPlanilhas } from "./lib/tango"
 import PedidoPage from "./pages/Pedido"
 import Emprestimos from "./pages/Emprestimos"
@@ -49,10 +49,21 @@ export default function App() {
 
   const [, setPlanilhas] = useState(0)
   useEffect(() => {
-    api.ajustes().then(setAjustes, e => setErro(String(e.message ?? e)))
+    // 0.32: o catálogo, a LP e os vendedores vão sair do instalador; quem usava os embutidos guarda uma cópia antes
+    api.ajustes().then(async a => {
+      if (a.listaVendedores === undefined) {
+        usarVendedores(undefined, a.vendedores)
+        a = await api.salvarAjustes({ listaVendedores: vendedores() })
+      }
+      setAjustes(a)
+    }).catch(e => setErro(String(e.message ?? e)))
     // template de pedido e LP trocados em Configurações (senão valem os padrões do app)
     Promise.all([api.lerDados<Catalogo>("catalogo"), api.lerDados<ListaLP>("lp")]).then(
-      ([catalogo, lp]) => (usarPlanilhas({ catalogo: catalogo ?? undefined, lp: lp ?? undefined }), setPlanilhas(n => n + 1)),
+      async ([catalogo, lp]) => {
+        if (!catalogo) await api.gravarDados("catalogo", CATALOGO)
+        if (!lp) await api.gravarDados("lp", LP)
+        usarPlanilhas({ catalogo: catalogo ?? undefined, lp: lp ?? undefined }), setPlanilhas(n => n + 1)
+      },
       e => setErro(`Não foi possível ler as planilhas de referência: ${e.message}`),
     )
   }, [])

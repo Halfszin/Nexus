@@ -17,7 +17,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.31.2'
+$Versao = '0.32.0'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -409,6 +409,7 @@ function Stop-ExcelInvisivel {
 }
 
 function Get-CaminhoPlanilha {
+    if (-not [string]$Cfg.planilha.caminho) { throw 'Nenhuma planilha FATURAMENTO escolhida. Escolha em Faturamento > Configurações.' }
     $p = [IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables([string]$Cfg.planilha.caminho))
     if (Test-Path -LiteralPath $p) { return $p }
     foreach ($ext in '.xlsx', '.xlsm', '.xls') { if (Test-Path -LiteralPath ($p + $ext)) { return ($p + $ext) } }

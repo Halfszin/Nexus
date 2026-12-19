@@ -1082,13 +1082,21 @@ $('btnTestar').addEventListener('click', async () => {
 
 $('btnNovaRegra').addEventListener('click', () => abrirEditor(-1));
 
-$('btnRegrasPadrao').addEventListener('click', async () => {
-  const padrao = await api.configPadrao();
-  const nomes = padrao.regras.map(r => '• ' + r.nome).join('\n');
-  if (!confirm(`Trocar TODAS as suas regras pelas regras padrão desta versão?\n\n${nomes}\n\nAs regras atuais serão substituídas.`)) return;
-  config.regras = padrao.regras;
-  config.planilha = { ...config.planilha, maiusculas: !!padrao.planilha?.maiusculas };
-  await salvarConfig('Regras padrão aplicadas');
+// o Nexus não vem mais com regras: elas passam de um computador para outro por arquivo
+$('btnExportarRegras').addEventListener('click', async () => {
+  const r = await api.exportarRegras();
+  if (r?.erro) toast('Não foi possível exportar: ' + r.erro);
+  else if (r?.caminho) toast(`${(config?.regras || []).length} regra(s) exportada(s) para ${r.caminho}`);
+});
+$('btnImportarRegras').addEventListener('click', async () => {
+  const r = await api.importarRegras();
+  if (!r) return;
+  if (r.erro) return toast('Não foi possível importar: ' + r.erro);
+  const nomes = r.regras.map(x => '• ' + x.nome).join('\n');
+  if (!confirm(`Trocar as regras deste computador pelas do arquivo?\n\n${nomes}\n\nAs regras atuais serão substituídas (exporte antes se quiser guardar).`)) return;
+  config.regras = r.regras;
+  if (r.contas) config.contas = r.contas;
+  await salvarConfig(`${r.regras.length} regra(s) importada(s)`);
 });
 
 for (const id of ['btnAtualizar', 'btnAtualizarInicio', 'btnAtualizarConfig']) $(id).addEventListener('click', () => {

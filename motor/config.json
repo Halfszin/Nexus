@@ -1,4 +1,4 @@
-{
+﻿{
   "modo_teste": true,
   "notificacoes": true,
   "ignorar_respostas": true,
@@ -9,7 +9,7 @@
     "ignorar": []
   },
   "planilha": {
-    "caminho": "%USERPROFILE%\\OneDrive\\Documentos\\TRABALHO\\0 PLANILHAS IMPORTANTES\\FATURAMENTO.xlsx",
+    "caminho": "",
     "linha_cabecalho": 1,
     "salvar_quando_aberta": true,
     "manter_backups": 50,
@@ -21,179 +21,7 @@
     "modelo": "haiku",
     "timeout_segundos": 120
   },
-  "regras": [
-    {
-      "nome": "Pedido novo",
-      "ativa": true,
-      "direcao": "enviado",
-      "assunto_contem": "PEDIDO NOVO",
-      "acao": "adicionar_linha",
-      "aba": "PEDIDOS",
-      "coluna_chave": "BO",
-      "evitar_duplicado": true,
-      "instrucoes": "O corpo do e-mail tem a tabela 'Resumo do pedido'. Garantia no formato '2 ANOS'.",
-      "campos": [
-        {
-          "coluna": "BO",
-          "descricao": "número do BO, no formato BO_ seguido de números",
-          "tipo": "texto",
-          "regex": "(BO_\\d+)"
-        },
-        {
-          "coluna": "CLIENTE",
-          "descricao": "nome do cliente (linha NOME DO CLIENTE da tabela)",
-          "tipo": "texto",
-          "regex": "NOME DO CLIENTE\\s*:?\\s*([^\\r\\n\\t]+)"
-        },
-        {
-          "coluna": "EQUIPAMENTO",
-          "descricao": "modelo da máquina (linha MÁQUINA da tabela)",
-          "tipo": "texto",
-          "regex": "M[ÁA]QUINA\\s*:?\\s*([^\\r\\n\\t]+)"
-        },
-        {
-          "coluna": "VALOR",
-          "descricao": "valor total do pedido",
-          "tipo": "numero",
-          "regex": "VALOR TOTAL\\s*:?\\s*([^\\r\\n\\t]+)"
-        },
-        {
-          "coluna": "QUANTIDADE",
-          "descricao": "quantidade",
-          "tipo": "numero",
-          "valor": "1"
-        },
-        {
-          "coluna": "VENDEDOR",
-          "descricao": "vendedor: célula M9 da aba 'Pedido de Vendas' da planilha do pedido anexada",
-          "tipo": "texto",
-          "anexo": "Pedido de Vendas!M9",
-          "primeiro_nome": true,
-          "excecoes": {
-            "Jose Escani": "ESCANI"
-          }
-        },
-        {
-          "coluna": "GARANTIA",
-          "descricao": "garantia em anos, no formato '2 ANOS'",
-          "tipo": "texto",
-          "regex": "Garantia de\\s*0*(\\d+\\s*anos?)"
-        },
-        {
-          "coluna": "CIDADE",
-          "descricao": "cidade (no assunto, antes da UF)",
-          "tipo": "texto",
-          "regex": "^Assunto:.*?BO_\\d+_[^_]+_\\s*(.+?)\\s+[A-Z]{2}\\s*_"
-        },
-        {
-          "coluna": "ESTADO",
-          "descricao": "UF com 2 letras (no assunto, depois da cidade)",
-          "tipo": "texto",
-          "regex": "^Assunto:.*?BO_\\d+_[^_]+_\\s*.+?\\s+([A-Z]{2})\\s*_"
-        },
-        {
-          "coluna": "STATUS",
-          "descricao": "status",
-          "tipo": "texto",
-          "valor": "PEDIDO ENVIADO"
-        },
-        {
-          "coluna": "FORMA DE PAGAMENTO",
-          "descricao": "condição de pagamento (linha Condição de pagamento definida)",
-          "tipo": "texto",
-          "regex": "pagamento definida\\s*:?\\s*([^\\r\\n\\t]+)"
-        }
-      ]
-    },
-    {
-      "nome": "Pagamento",
-      "ativa": true,
-      "direcao": "qualquer",
-      "assunto_contem": "PAGAMENTO",
-      "acao": "mover_linha",
-      "aba_origem": "PEDIDOS",
-      "aba_destino": "30,06",
-      "coluna_chave": "BO",
-      "apagar_da_origem": true,
-      "criar_se_nao_achar": true,
-      "dados_de_regra": "Pedido novo",
-      "campos_extras": [
-        { "coluna": "STATUS", "descricao": "pago", "tipo": "texto", "valor": "PAGO" },
-        { "coluna": "MÊS", "descricao": "mês do e-mail de pagamento", "tipo": "texto", "auto": "mes" },
-        { "coluna": "QUARTER", "descricao": "trimestre do e-mail de pagamento", "tipo": "texto", "auto": "quarter" },
-        { "coluna": "PEDIDO", "descricao": "B3B se o e-mail envolve @bluehealth, senão SAMSUNG", "tipo": "texto", "valor": "SAMSUNG", "se_contem": { "bluehealth": "B3B" } }
-      ],
-      "campos": [
-        {
-          "coluna": "BO",
-          "descricao": "número do BO, no formato BO_ seguido de números",
-          "tipo": "texto",
-          "regex": "(BO_\\d+)"
-        }
-      ]
-    },
-    {
-      "nome": "Comissão SEDA",
-      "ativa": true,
-      "direcao": "recebido",
-      "assunto_contem": "",
-      "remetente_contem": "seda.run",
-      "acao": "alterar_status",
-      "abas": [
-        "30,06",
-        "PEDIDOS"
-      ],
-      "coluna_chave": "BO",
-      "coluna_status": "STATUS",
-      "valor_status": "PAGO COMISSÃO",
-      "criar_se_nao_achar": true,
-      "aba_destino": "30,06",
-      "dados_de_regra": "Pedido novo",
-      "campos_extras": [
-        { "coluna": "STATUS", "descricao": "comissão paga", "tipo": "texto", "valor": "PAGO COMISSÃO" },
-        { "coluna": "MÊS", "descricao": "mês do e-mail do seda.run", "tipo": "texto", "auto": "mes" },
-        { "coluna": "QUARTER", "descricao": "trimestre do e-mail do seda.run", "tipo": "texto", "auto": "quarter" },
-        { "coluna": "PEDIDO", "descricao": "B3B se o e-mail (ou o do pedido novo) envolve @bluehealth, senão SAMSUNG", "tipo": "texto", "valor": "SAMSUNG", "se_contem": { "bluehealth": "B3B" } }
-      ],
-      "campos": [
-        {
-          "coluna": "BO",
-          "descricao": "número do BO, no formato BO_ seguido de números",
-          "tipo": "texto",
-          "regex": "(BO_\\d+)"
-        },
-        { "coluna": "CLIENTE", "descricao": "Ship-To Name da tabela (reserva: vale o do PEDIDO NOVO, se achado)", "tipo": "texto", "reserva": true, "regex": "\\d{4,}[ \\t]*[\\t\\r\\n]+[ \\t]*([^\\t\\r\\n]+?)[ \\t]*[\\t\\r\\n]+[ \\t]*[^\\t\\r\\n]+?[ \\t]*[\\t\\r\\n]+[ \\t]*[A-Z]{2}[ \\t]*[\\t\\r\\n]+[ \\t]*BO_\\d+" },
-        { "coluna": "CIDADE", "descricao": "City da tabela (reserva)", "tipo": "texto", "reserva": true, "regex": "\\d{4,}[ \\t]*[\\t\\r\\n]+[ \\t]*[^\\t\\r\\n]+?[ \\t]*[\\t\\r\\n]+[ \\t]*([^\\t\\r\\n]+?)[ \\t]*[\\t\\r\\n]+[ \\t]*[A-Z]{2}[ \\t]*[\\t\\r\\n]+[ \\t]*BO_\\d+" },
-        { "coluna": "ESTADO", "descricao": "Region da tabela (reserva)", "tipo": "texto", "reserva": true, "regex": "[ \\t]*[\\t\\r\\n]+[ \\t]*([A-Z]{2})[ \\t]*[\\t\\r\\n]+[ \\t]*BO_\\d+" },
-        { "coluna": "VALOR", "descricao": "A/R Amount da tabela, o número antes da Booking Dt (reserva)", "tipo": "numero", "reserva": true, "regex": "BO_\\d+[\\s\\S]{0,800}?[ \\t]*[\\t\\r\\n]+[ \\t]*(\\d[\\d.,]*)[ \\t]*[\\t\\r\\n]+[ \\t]*\\d{1,2}/\\d{1,2}/\\d{4}" },
-        { "coluna": "QUANTIDADE", "descricao": "Dlv.Qty da tabela (reserva)", "tipo": "numero", "reserva": true, "regex": "BO_\\d+[ \\t]*[\\t\\r\\n]+[ \\t]*\\d+[ \\t]*[\\t\\r\\n]+[ \\t]*\\d+[ \\t]*[\\t\\r\\n]+[ \\t]*[^\\t\\r\\n]+?[ \\t]*[\\t\\r\\n]+[ \\t]*(\\d+)[ \\t]*[\\t\\r\\n]+[ \\t]*" },
-        { "coluna": "PREVISÃO DE ENTREGA", "descricao": "data da coluna Booking Dt da tabela (a primeira data depois do BO)", "tipo": "data", "regex": "BO_\\d+[\\s\\S]{0,800}?(\\d{1,2}/\\d{1,2}/\\d{4})" }
-      ],
-      "gravar_junto": ["PREVISÃO DE ENTREGA"],
-      "criar_colunas": ["PREVISÃO DE ENTREGA"],
-      "usar_claude": false
-    },
-    {
-      "nome": "Previsão de entrega (resposta)",
-      "ativa": true,
-      "direcao": "recebido",
-      "assunto_contem": "Agendamento de Entrega",
-      "remetente_contem": "",
-      "so_respostas": true,
-      "acao": "alterar_status",
-      "abas": ["30,06", "PEDIDOS"],
-      "coluna_chave": "BO",
-      "coluna_status": "",
-      "valor_status": "",
-      "gravar_junto": ["PREVISÃO DE ENTREGA"],
-      "criar_colunas": ["PREVISÃO DE ENTREGA"],
-      "usar_claude": false,
-      "campos": [
-        { "coluna": "BO", "descricao": "número do BO (no e-mail original citado na resposta)", "tipo": "texto", "regex": "(BO_\\d+)" },
-        { "coluna": "PREVISÃO DE ENTREGA", "descricao": "nova data de entrega pedida na resposta", "tipo": "data", "regex": "data de entrega para\\s*(?:o dia\\s*)?(\\d{1,2}/\\d{1,2}/\\d{4})" }
-      ]
-    }
-  ],
+  "regras": [],
   "painel": {
     "iniciar_motor_automatico": false
   }

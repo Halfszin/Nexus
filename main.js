@@ -7,7 +7,6 @@ const { consultarAgenda } = require('./agenda');
 const { avisosDoDia } = require('./senhas');
 const { gerarXlsx } = require('./excel');
 const { armazemSenhas } = require('./senhas-pasta');
-const { corrigirRegras } = require('./migracoes');
 const { migrarDoTarget, infoPasta } = require('./target/electron/target.cjs');   // registra os canais "target:"
 
 // Em desenvolvimento (npm start) tudo fica na pasta motor/.
@@ -28,13 +27,6 @@ if (app.isPackaged && !fs.existsSync(CONFIG)) {
   fs.mkdirSync(DADOS, { recursive: true });
   fs.copyFileSync(path.join(MOTOR, 'config.json'), CONFIG);   // primeira execução: config padrão
 }
-// correções nas regras de quem já tinha o Nexus (só nas regras ainda como vieram de fábrica)
-let regrasCorrigidas = [];
-try {
-  const c = JSON.parse(fs.readFileSync(CONFIG, 'utf8').replace(/^\uFEFF/, ''));
-  regrasCorrigidas = corrigirRegras(c, JSON.parse(fs.readFileSync(path.join(MOTOR, 'config.json'), 'utf8').replace(/^\uFEFF/, '')));
-  if (regrasCorrigidas.length) fs.writeFileSync(CONFIG, JSON.stringify(c, null, 2), 'utf8');
-} catch { /* sem config ainda: nada a corrigir */ }
 
 let win = null;
 let tray = null;
@@ -68,13 +60,15 @@ function expandir(p) {
   return String(p || '').replace(/%([^%]+)%/g, (_, v) => process.env[v] || process.env[v.toUpperCase()] || `%${v}%`);
 }
 function caminhoPlanilha() {
-  const p = expandir(lerConfig().planilha.caminho);
+  const p = expandir(lerConfig().planilha?.caminho);
+  if (!p) return '';   // instalação nova: nenhuma planilha escolhida ainda
   if (fs.existsSync(p)) return p;
   for (const ext of ['.xlsx', '.xlsm', '.xls']) if (fs.existsSync(p + ext)) return p + ext;
   return p;
 }
 function caminhoTeste() {   // igual ao Get-CaminhoTeste do motor
   const p = caminhoPlanilha();
+  if (!p) return '';
   const ext = path.extname(p);
   return path.join(path.dirname(p), path.basename(p, ext) + ' - TESTE NEXUS' + ext);
 }
@@ -263,8 +257,26 @@ ipcMain.handle('motor:testar', () => testarSelecionado());
 ipcMain.handle('eventos:hoje', () => eventosHoje);
 
 ipcMain.handle('config:ler', () => lerConfig());
-// regras que vêm com a versão instalada (motor/config.json do app), para o botão "Usar regras padrão"
-ipcMain.handle('config:padrao', () => JSON.parse(fs.readFileSync(path.join(MOTOR, 'config.json'), 'utf8').replace(/^\uFEFF/, '')));
+// O Nexus vem sem regras (nada da empresa no instalador): as regras vão de um computador para outro por arquivo.
+ipcMain.handle('regras:exportar', async () => {
+  const c = lerConfig();
+  const r = await dialog.showSaveDialog(win, { title: 'Exportar regras do Outlook', defaultPath: path.join(app.getPath('documents'), 'Nexus - regras.json'), filters: [{ name: 'Regras do Nexus', extensions: ['json'] }] });
+  if (r.canceled || !r.filePath) return null;
+  try {
+    fs.writeFileSync(r.filePath, JSON.stringify({ nexus: 'regras', versao: app.getVersion(), regras: c.regras || [], contas: c.contas }, null, 2), 'utf8');
+    return { caminho: r.filePath };
+  } catch (e) { return { erro: e.message }; }
+});
+ipcMain.handle('regras:importar', async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Importar regras do Outlook', properties: ['openFile'], filters: [{ name: 'Regras do Nexus', extensions: ['json'] }] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  try {
+    const d = JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8').replace(/^\uFEFF/, ''));
+    // aceita o arquivo exportado e também um config.json inteiro do Nexus
+    if (!Array.isArray(d?.regras) || !d.regras.every(x => x && typeof x.nome === 'string' && typeof x.acao === 'string')) return { erro: 'o arquivo não tem regras do Nexus.' };
+    return { regras: d.regras, contas: d.contas && Array.isArray(d.contas.incluir) && Array.isArray(d.contas.ignorar) ? d.contas : null };
+  } catch (e) { return { erro: 'arquivo inválido (' + e.message + ').' }; }
+});
 ipcMain.handle('config:salvar', async (_, c) => {
   salvarConfig(c);
   eventoLocal('OK', 'Configuração salva.' + (motor ? ' Reiniciando o motor...' : ''));
@@ -301,7 +313,7 @@ ipcMain.handle('target:faturamento:ler', async (_, desde) => {
     if (mtime === desde) return { mtime, teste };
     return { mtime, teste, nome: path.basename(p), bytes: new Uint8Array(await fs.promises.readFile(p)) };
   } catch (e) {
-    return { erro: e.code === 'ENOENT' ? `Não achei a planilha em ${p}. Confira em Faturamento → Configurações.` : `Não consegui ler a planilha agora (${e.code || e.message}). Tento de novo em 30 segundos.` };
+    return { erro: !p ? 'Nenhuma planilha FATURAMENTO escolhida ainda. Escolha em Faturamento → Configurações.' : e.code === 'ENOENT' ? `Não achei a planilha em ${p}. Confira em Faturamento → Configurações.` : `Não consegui ler a planilha agora (${e.code || e.message}). Tento de novo em 30 segundos.` };
   }
 });
 
@@ -547,7 +559,6 @@ ipcMain.handle('app:procurar', () => verificar());
 // ---------- início
 app.whenReady().then(() => {
   migrarDoTarget();
-  for (const m of regrasCorrigidas) eventoLocal('OK', m);
   const oculto = process.argv.includes('--oculto');
   criarJanela(oculto);
 

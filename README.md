@@ -47,7 +47,7 @@ Antes de gerar o instalador, o GitHub roda os testes e também **abre o Nexus de
 Para gerar no próprio PC: `npm run dist` (sai em `dist\Nexus-Setup-X.Y.Z.exe`). Ele instala só para o seu usuário (sem administrador) e cria atalho na área de trabalho.
 
 No app instalado, a configuração, os logs e os backups ficam em `%APPDATA%\Nexus` (não se perdem ao atualizar).
-Na primeira execução o Nexus copia o `config.json` padrão para lá. Depois, edite pelo painel (Configurações e Regras).
+Na primeira execução o Nexus copia o `config.json` padrão para lá. Ele vem vazio: sem regras do Outlook e sem planilha escolhida. Depois, edite pelo painel (Configurações e Regras).
 
 O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem assinatura digital: clique em **Mais informações > Executar assim mesmo**.
 
@@ -133,7 +133,7 @@ As colunas precisam ter **o mesmo texto do cabeçalho** (maiúsculas e acentos n
 Campos podem ter `"regex"` (ex.: `"Cliente:\\s*(.+)"`) para ler sem usar o Claude quando o e-mail tem formato fixo.
 Um campo com `"anexo": "Pedido de Vendas!M9"` lê essa célula da planilha do pedido anexada ao e-mail (aberta só para leitura, sem macros), e `"primeiro_nome": true` guarda só a primeira palavra (ex.: "Fernando Ribeiro" → FERNANDO); `"excecoes"` troca nomes específicos antes disso (ex.: `"Jose Escani": "ESCANI"`).
 Um campo com `"valor"` grava sempre esse texto (ex.: `"STATUS"` = `"PEDIDO ENVIADO"`). Com `"maiusculas": true` em `planilha`, os textos vão em maiúsculas.
-O botão **Usar regras padrão do Nexus** (tela Regras) troca as suas regras pelas que vêm com a versão instalada.
+O Nexus não vem com regras. Para levar as suas a outro computador use **Exportar regras** e **Importar regras** (tela Regras): o arquivo `.json` leva as regras e as contas; importar substitui as regras daquele computador.
 
 ## Atualizar
 

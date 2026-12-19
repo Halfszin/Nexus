@@ -34,9 +34,9 @@ export default function FaturamentoConfig() {
         <ul className="linhas contorno">
           <li className="linha">
             <div className="linha-texto">
-              <b>{c.caminho.split(/[\\/]/).pop()}</b>
-              <span>{c.caminho}</span>
-              <span>{!c.existe ? "Não encontrada neste caminho." : `Última gravação: ${quando(c.mtime)}`}</span>
+              <b>{c.caminho ? c.caminho.split(/[\\/]/).pop() : "Nenhuma planilha escolhida"}</b>
+              {c.caminho && <span>{c.caminho}</span>}
+              <span>{!c.caminho ? "Escolha a FATURAMENTO para o Dashboard, a tela BOs e o motor do Outlook." : !c.existe ? "Não encontrada neste caminho." : `Última gravação: ${quando(c.mtime)}`}</span>
             </div>
             {c.existe && <button type="button" onClick={() => api.abrir(c.caminho)}>Abrir</button>}
             <button type="button" className={c.existe ? "" : "primario"} onClick={() => mudar({ escolher: true })}>{c.existe ? "Trocar…" : "Escolher…"}</button>

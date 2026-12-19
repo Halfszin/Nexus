@@ -1,5 +1,11 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.32.0
+- **Instalador vazio** (pedido do Rafael): `motor/config.json` de fábrica sem regras (`"regras": []`) e sem caminho de planilha (`planilha.caminho ""`). Sem planilha: o motor (`Get-CaminhoPlanilha`) e o Faturamento dão mensagem pedindo para escolher em Faturamento → Configurações.
+- Botão "Usar regras padrão do Nexus" trocado por **Exportar regras** / **Importar regras** (IPC `regras:exportar` / `regras:importar`; arquivo `{ nexus: "regras", versao, regras, contas }`; importar valida `nome` e `acao` de cada regra e pede confirmação).
+- `migracoes.js` removido: as correções dependiam da regra "Comissão SEDA" de fábrica, e todas já rodaram no PC do Rafael.
+- **Etapa 1 de 2** para tirar catálogo, LP e nomes de vendedores do código: ao abrir, o TARGET grava o catálogo e a LP em uso (se nada foi carregado ainda) e a `listaVendedores` (se nunca foi salva). Etapa 2, depois que o Rafael confirmar que atualizou: esvaziar `catalogo.json`, `lp.json` e `VENDEDORES`, trocar os testes por dados fictícios e orientar quando não houver template/LP carregado. Os dados antigos continuam no histórico do git.
+
 ## 0.31.2
 - Ícone do Nexus trocado pelo logo do TARGET (alvo azul e cinza): `assets/icone.png` (256) e `assets/icone.ico` (16–256), gerados do `target/src/assets/logo.svg` (que também volta a servir de favicon do TARGET). Vale para barra de título, menu lateral, janela, bandeja, atalho e instalador.
 
