@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.33.1
+- Mesmo código da 0.33.0, publicado sobre o histórico novo do git (um commit só; o antigo tinha dados da empresa). As Releases e tags antigas são apagadas pelo usuário (esta sessão não tem permissão); fica só esta.
+
 ## 0.33.0
 - **Sem dados da empresa no código nem no instalador** (pedido do usuário). Saíram: `catalogo.json` e `lp.json` (o app começa vazio: "Template não carregado" / "LP não carregada" e aviso em Validar/Novo pedido), `scripts/padroes.ts`, a lista `VENDEDORES` (começa vazia; cadastro em Configurações → Vendedores).
 - Regras que tinham nome de gente viraram configuração da equipe (gravadas com os vendedores no config.json da pasta comum): **Escola parceira** (`ajustes.escola = { vendedor, nome }`, antes fixo no código) e **Preço aprovado por** (`ajustes.aprovador`, ficha do pedido; antes fixo).
