@@ -84,7 +84,7 @@ Garantia 02 anos.`, [V8], vendedores)
 
 test("lê o 2º exemplo (pessoa física, data de nascimento ignorada, vendedor bruno)", () => {
   const Z20: AbaLP = { aba: "Z20 (10.26)", nome: "Z20", inclusos: "", blocos: [{ nome: "HERA Z20", itens: [] }] }
-  const r = lerPedidoProposta(`HERA Z20 EX...450.000,00
+  const r = lerPedidoProposta(`HERA Z20 EX...400.000,00
 - João Exemplo da Silva.
 - 529.982.247-25.
      15/05/1981.
@@ -92,7 +92,7 @@ test("lê o 2º exemplo (pessoa física, data de nascimento ignorada, vendedor b
  - Avenida Exemplo 100 - Centro - Cidade/PA - 68000000
 vendedor bruno`, [Z20], vendedores)
   assert.equal(r.equipamento, "Z20 (10.26)")
-  assert.equal(r.valor, 450000)
+  assert.equal(r.valor, 400000)
   assert.equal(r.nome, "João Exemplo da Silva.")
   assert.equal(r.doc, "529.982.247-25")
   assert.deepEqual(r.extras, ["Avenida Exemplo 100 - Centro - Cidade/PA - 68000000"])

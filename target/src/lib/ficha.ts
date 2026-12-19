@@ -4,8 +4,9 @@
 import { PADRAO, brl, centavos, type Pedido } from "./rules.ts"
 
 export type LinhaFicha = { chave: string; rotulo: string; valor: string; negrito?: boolean; fixo?: boolean }
-// "fixo": não muda por pedido nem é editado (o preço é sempre aprovado pelo Gianpaolo)
-export const APROVADOR = "GIANPAOLO"
+// "fixo": não muda por pedido nem é editado (quem aprova os preços vem de Configurações → Vendedores)
+let aprovador = ""
+export function usarAprovador(nome?: string) { aprovador = (nome ?? "").trim().toLocaleUpperCase("pt-BR") }
 const CAMPOS: { chave: string; rotulo: string; negrito?: boolean; fixo?: boolean }[] = [
   { chave: "maquina", rotulo: "MÁQUINA" },
   { chave: "cliente", rotulo: "NOME DO CLIENTE" },
@@ -40,14 +41,14 @@ export function fichaPadrao(p: Pedido): Record<string, string> {
     brs: "",
     endereco: endereco.toLocaleUpperCase("pt-BR"),
     svc: `USO ${PADRAO.uso.toLocaleUpperCase("pt-BR")}`,
-    aprovado: APROVADOR,
+    aprovado: aprovador,
     inicio: "",
   }
 }
 
 /** Linhas da ficha: o que foi editado à mão vale; o resto vem do pedido. */
 export function linhasFicha(p: Pedido): LinhaFicha[] {
-  const base: Record<string, string> = { ...fichaPadrao(p), ...(p.ficha ?? {}), aprovado: APROVADOR }
+  const base: Record<string, string> = { ...fichaPadrao(p), ...(p.ficha ?? {}), aprovado: aprovador }
   return CAMPOS.map(c => ({ ...c, valor: c.chave === "tipo" ? textoTipoVenda(base.tipo) : base[c.chave] ?? "" }))
 }
 

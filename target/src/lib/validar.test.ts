@@ -1,5 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
+import { VENDEDORES_TESTE } from "./fixtures/planilhas-teste.ts"
 import { readFileSync } from "node:fs"
 import { lerDocumento, lerPlanilha } from "./leitura.ts"
 import { acharModelo, exibir, juntar, validar, valorNum, type Achado, type CEPInfo } from "./validar.ts"
@@ -16,7 +17,7 @@ function planilha(mudar: (m: Record<string, string>) => void = () => {}) {
   const cel = celulas(p)
   for (const [k, v] of Object.entries(cel)) m[k] = String(v).replace(/^'/, "")
   itensDoPedido(p).forEach((it, i) => ((m[`B${49 + i}`] = String(it.qtd)), (m[`F${49 + i}`] = it.descricao)))
-  Object.assign(m, { J3: "Versão Padrão 10.26_TANGO", L94: "300000", C358: "GARANTIA 2 ANOS" })
+  Object.assign(m, { J3: "Versão Teste 1.00", L94: "300000", C358: "GARANTIA 2 ANOS" })
   const mexidas = new Set<string>() // célula que o teste muda vira texto digitado
   mudar(new Proxy(m, { set: (o, k: string, v) => (mexidas.add(k), (o[k] = v), true) }))
   // CPF, CNPJ e CEP vão como número (o formato da célula mostra pontos e zeros)
@@ -44,7 +45,7 @@ test("erros clássicos são apontados", () => {
   assert.match(msgs(m => (m.E99 = "250000")), /R\$\s?300\.000,00, mas financiado \+ antecipado \+ sinal \+ outros dá R\$\s?250\.000,00/)
   assert.match(msgs(m => (m.F50 = "TRANSDUTOR INVENTADO X1")), /fora do catálogo|não consta na LP/)
   assert.match(msgs(m => (m.D15 = "Clínica São José")), /maiúsculo, sem acento/)
-  assert.match(msgs(m => (m.J4 = "Versão Padrão 10.26_TANGO")), /BO/)
+  assert.match(msgs(m => (m.J4 = "Versão Teste 1.00")), /BO/)
   assert.match(msgs(m => (m.D16 = "11222333000180")), /dígitos verificadores/)
   assert.match(msgs(() => {}, { ...SP, cidade: "Campinas" }), /CEP é de Campinas/)
   assert.doesNotMatch(msgs(m => ((m.L98 = "100000"), (m.E99 = "200000"), (m.E98 = "ANTECIPADO + BB"), (m.L100 = "Nome do banco"))), /banco/i) // "Financiado por" não é conferido
@@ -105,9 +106,9 @@ test("nome do arquivo: acentos, espaços e maiúsculas não contam; nome errado 
   const arq = (n: string) => validar(l.campos, l.itens, SP, [n]).filter(a => a.k === "arquivo")
   assert.equal(arq("PEDIDO - Clínica  Exemplo - V4 EX.xlsm")[0].status, "ok")
   assert.equal(arq("PEDIDO - CLINICA EXEMPLO - V4.pdf")[0].status, "aviso")
-  assert.match(arq("PEDIDO - CLINICA EXEMPLO - V4.pdf")[0].msg, /PEDIDO_BO_20260000416692_CLINICA EXEMPLO_SAO PAULO SP_V4 EX|PEDIDO_BO_/)
+  assert.match(arq("PEDIDO - CLINICA EXEMPLO - V4.pdf")[0].msg, /PEDIDO_BO_20260000000001_CLINICA EXEMPLO_SAO PAULO SP_V4 EX|PEDIDO_BO_/)
   // formato novo: PEDIDO_BO_CLIENTE_CIDADE UF_EQUIPAMENTO
-  const novo = arq("PEDIDO_BO_20260000416692_CLINICA EXEMPLO_SÃO PAULO SP_V4 EX.pdf")
+  const novo = arq("PEDIDO_BO_20260000000001_CLINICA EXEMPLO_SÃO PAULO SP_V4 EX.pdf")
   assert.equal(novo[0]?.status, "ok", JSON.stringify(novo))
 })
 
@@ -122,15 +123,15 @@ test("PDF do pedido: lê os campos pelos rótulos", () => {
   const t = readFileSync(new URL("./fixtures/pedido-pdf.txt", import.meta.url), "utf8")
     .replace("V8V4", "V4").replace("EX: SIMSIM", "EX: SIM").replace("KIT LV: SIMNÃO", "KIT LV: NÃO").replace("KIT CV: SIMSIM", "KIT CV: NÃO").replace("CardiologiaImagem Geral", "Imagem Geral")
   const { campos: c, itens } = lerDocumento(t)
-  assert.equal(c.bo, "BO_20260000416692")
-  assert.equal(c.razao, "CLINICA DE DIAGNOSTICO POR IMAGEM SAO FRANCISCO DE ASSIS")
+  assert.equal(c.bo, "BO_20260000000001")
+  assert.equal(c.razao, "CLINICA DE DIAGNOSTICO POR IMAGEM SANTA CLARA EXEMPLO")
   assert.equal(c.cnpj, "11222333000181")
   assert.equal(c.cep, "01310100")
   assert.equal(c.cidade, "SAO PAULO")
   assert.equal(c.uf, "SP")
   assert.equal(c.email, "A@B.COM")
   assert.equal(c.numero, "1000")
-  assert.equal(c.vendedor, "Jose Escani")
+  assert.equal(c.vendedor, "Joao Teste")
   assert.equal(c.modelo, "V4")
   assert.equal(c.ex, "SIM")
   assert.equal(c.qtd, "1")
@@ -172,36 +173,36 @@ test("divergência entre Excel e PDF é erro", () => {
   assert.match(j.achados[0].msg, /01310100.*01310200/)
 })
 
-test("vendedores editáveis: incluído passa a valer, removido (mesmo do manual) deixa de valer", async () => {
-  const { usarVendedores, VENDEDORES } = await import("./rules.ts")
+test("vendedores editáveis: incluído passa a valer, removido deixa de valer", async () => {
+  const { usarVendedores } = await import("./rules.ts")
   const l = planilha(m => (m.M9 = "Maria Nova"))
   assert.ok(erros(l).some(a => a.k === "vendedor"))
   usarVendedores(undefined, ["Maria Nova"]) // versão antiga guardava só os extras
   assert.ok(!erros(l).some(a => a.k === "vendedor"))
   const vend = planilha().campos.vendedor
-  usarVendedores(VENDEDORES.filter(v => v.toUpperCase() !== vend?.toUpperCase())) // saiu da empresa
+  usarVendedores(VENDEDORES_TESTE.filter(v => v.toUpperCase() !== vend?.toUpperCase())) // saiu da empresa
   assert.ok(erros(planilha()).some(a => a.k === "vendedor"))
-  usarVendedores(undefined)
+  usarVendedores(VENDEDORES_TESTE)
 })
 
 test("pedido gerado pelo app em caixa alta (VISITA, IMAGEM GERAL, CONSUMO) passa no validador", () => {
-  const l = planilha(m => Object.assign(m, { I8: "VISITA", M8: "IMAGEM GERAL", I10: "CONSUMO", I11: "NÃO", M11: "HUMANO", M10: "CLÍNICA PARTICULAR", M9: "JOSE ESCANI" }))
+  const l = planilha(m => Object.assign(m, { I8: "VISITA", M8: "IMAGEM GERAL", I10: "CONSUMO", I11: "NÃO", M11: "HUMANO", M10: "CLÍNICA PARTICULAR", M9: "JOAO TESTE" }))
   assert.deepEqual(erros(l), [])
 })
 
 test("LP: valor igual ou abaixo da promoção pede aprovação de preço", () => {
-  // V4 EX na promoção da LP: R$ 130.000; o pedido de teste vale R$ 300.000 (acima): sem alerta
+  // V4 EX na promoção da LP: R$ 120.000; o pedido de teste vale R$ 300.000 (acima): sem alerta
   const acima = planilha()
   assert.ok(!validar(acima.campos, acima.itens, SP).some(a => /aprovação de preço/.test(a.msg)))
-  for (const valor of ["130000", "120000"]) {
+  for (const valor of ["120000", "110000"]) {
     const l = planilha(m => Object.assign(m, { L94: valor, E99: valor }))
     const a: Achado | undefined = validar(l.campos, l.itens, SP).find(x => /aprovação de preço/.test(x.msg))
     assert.ok(a, `R$ ${valor} deveria pedir aprovação`)
     assert.equal(a.status, "aviso")
-    assert.match(a.msg, /V4 EX \(R\$\s?130\.000,00\)/)
+    assert.match(a.msg, /V4 EX \(R\$\s?120\.000,00\)/)
   }
-  const kit = planilha(m => Object.assign(m, { L94: "150000", E99: "150000", K47: "SIM", L47: "1", B53: "1", F53: "TRANSDUTOR SETORIAL ADULTO PA1-5AED", B54: "1", F54: "[HW/SW] V4 CV KIT BR" }))
-  assert.match(validar(kit.campos, kit.itens, SP).find(x => /aprovação/.test(x.msg))?.msg ?? "", /EX \+ KIT CV \(R\$\s?150\.000,00\)/)
+  const kit = planilha(m => Object.assign(m, { L94: "130000", E99: "130000", K47: "SIM", L47: "1", B53: "1", F53: "TRANSDUTOR SETORIAL ADULTO PA1-5AED", B54: "1", F54: "[HW/SW] V4 CV KIT BR" }))
+  assert.match(validar(kit.campos, kit.itens, SP).find(x => /aprovação/.test(x.msg))?.msg ?? "", /EX \+ KIT CV \(R\$\s?130\.000,00\)/)
 })
 
 test("valores mostrados no padrão brasileiro", () => {
@@ -212,10 +213,10 @@ test("valores mostrados no padrão brasileiro", () => {
   assert.equal(exibir("forma", "ANTECIPADO"), "ANTECIPADO")
 })
 
-test("Claudia: pedido fora da CETRUS (Visita, sem escola/evento) é válido; da CETRUS pede conferência", () => {
-  const fora = planilha(m => ((m.M9 = "Claudia Caetano"), (m.I8 = "Visita"), delete m.I9))
+test("Carla: pedido fora da ESCOLA EXEMPLO (Visita, sem escola/evento) é válido; da ESCOLA EXEMPLO pede conferência", () => {
+  const fora = planilha(m => ((m.M9 = "Carla Escola"), (m.I8 = "Visita"), delete m.I9))
   const achados = validar(fora.campos, fora.itens, SP).filter(a => /evento/i.test(a.campo))
   assert.ok(!achados.some(a => a.status === "erro"), JSON.stringify(achados))
-  const cetrus = planilha(m => ((m.M9 = "Claudia Caetano"), (m.I8 = "Escola"), (m.I9 = "CETRUS")))
-  assert.ok(validar(cetrus.campos, cetrus.itens, SP).some(a => /evento/i.test(a.campo) && a.status === "aviso"))
+  const daEscola = planilha(m => ((m.M9 = "Carla Escola"), (m.I8 = "Escola"), (m.I9 = "ESCOLA EXEMPLO")))
+  assert.ok(validar(daEscola.campos, daEscola.itens, SP).some(a => /evento/i.test(a.campo) && a.status === "aviso"))
 })

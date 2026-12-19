@@ -6,7 +6,7 @@ import { lerXlsx } from "./xlsx.ts"
 test("lê células da aba pelo nome", () => {
   const get = lerXlsx(new Uint8Array(readFileSync(new URL("./fixtures/mini.xlsx", import.meta.url))), "Pedido de Vendas")
   assert.ok(get)
-  assert.equal(get("J4"), "BO_20260000416692")
+  assert.equal(get("J4"), "BO_20260000000001")
   assert.equal(get("D15"), "CLINICA & CIA <TESTE>")
   assert.equal(get("J20"), "01310100") // texto: zero à esquerda mantido
   assert.equal(get("F47"), "2")

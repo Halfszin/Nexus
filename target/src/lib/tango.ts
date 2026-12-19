@@ -1,17 +1,15 @@
 // Template de pedido (hoje o TANGO, "Versão Padrão 10.26_TANGO") e lista de preços LP.
-// Vêm padrões gerados por scripts/padroes.ts; Configurações troca pelas planilhas novas (usarPlanilhas).
-import catalogoPadrao from "./catalogo.json" with { type: "json" }
-import lpPadrao from "./lp.json" with { type: "json" }
+// O app não vem com nenhum: cada equipe carrega os seus em Configurações (usarPlanilhas).
 import { chavePreco, modeloBase, type Catalogo, type ItemCat, type ListaLP } from "./planilhas.ts"
 import { PADRAO, centavos, normalizarBO, parcelas, validarDoc, type ItemPedido, type Pedido } from "./rules.ts"
 
-export let CATALOGO = catalogoPadrao as Catalogo
+export let CATALOGO: Catalogo = { versao: "", modelos: {}, listas: { meio: [], especialidade: [], local: [], formaPagamento: [], contribuinte: [], opcional: [] } }
 // template salvo antes de existir a lista de garantia: usa as opções do template 10.26
 const GARANTIAS = ["GARANTIA 5 ANOS", "GARANTIA 4 ANOS", "GARANTIA 3 ANOS", "GARANTIA 2 ANOS", "GARANTIA 1 ANO"]
 const comGarantia = (l: Catalogo["listas"]) => ({ ...l, garantia: l.garantia?.length ? l.garantia : GARANTIAS })
 export let LISTAS = comGarantia(CATALOGO.listas)
 export let MODELOS = Object.keys(CATALOGO.modelos)
-export let LP = lpPadrao as ListaLP
+export let LP: ListaLP = { versao: "", modelos: {} }
 export function usarPlanilhas(p: { catalogo?: Catalogo; lp?: ListaLP }) {
   if (p.catalogo) {
     CATALOGO = p.catalogo

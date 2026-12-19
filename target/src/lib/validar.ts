@@ -1,7 +1,7 @@
 // Validação de um pedido já preenchido (Excel, PDF ou imagem) pelas regras do manual, do template de pedido e da LP.
 import { nomeCampo, secaoCampo, type Campos, type ItemLido, type Lido, type Secao } from "./leitura.ts"
 import { modeloBase } from "./planilhas.ts"
-import { brl, centavos, mascaraDoc, vendedores, pedeNomeEvento, hojeSP, garantiaPadrao, nomeArquivo, nomeArquivoManual, normalizarBO, sugerirLocal, validarDoc } from "./rules.ts"
+import { brl, centavos, mascaraDoc, vendedores, pedeNomeEvento, hojeSP, garantiaPadrao, nomeArquivo, nomeArquivoManual, normalizarBO, sugerirLocal, validarDoc, ehDaEscola, escola } from "./rules.ts"
 import { CATALOGO, LISTAS, LP, MODELOS, blocoDe, precisaAprovacao, referenciaPromo, tx } from "./tango.ts"
 
 export type Status = "erro" | "aviso" | "ok"
@@ -140,8 +140,8 @@ export function validar(c: Campos, itens: ItemLido[], cep?: CEPInfo, nomesArquiv
 
   const vend = vendedores().find(v => igual(v, c.vendedor))
   checa(vend, "vendedor", vend ?? "", c.vendedor ? `"${c.vendedor}" não está na lista de vendedores autorizados` : "não preenchido")
-  // Claudia vende pelo CETRUS (com o nome do evento) ou fora dele, como Visita (sem escola/evento): os dois valem
-  if (vend === "Claudia Caetano" && tem("evento")) add("aviso", "evento", `"${c.evento}": confirmar com a vendedora (pedido da CETRUS)`)
+  // o vendedor da escola parceira vende por ela (com o nome do evento) ou fora dela, como Visita (sem escola/evento): os dois valem
+  if (ehDaEscola(vend) && tem("evento")) add("aviso", "evento", `"${c.evento}": confirmar com o vendedor (pedido da ${escola().nome})`)
   // nome escola/evento só é preenchido quando o meio de conhecimento é Escola ou Evento
   else if (pedeNomeEvento(c.meio ?? "")) checa(tem("evento"), "evento", c.evento, `o meio de conhecimento é ${c.meio}: informe o nome ${/escola/i.test(c.meio) ? "da escola" : "do evento"}`)
 

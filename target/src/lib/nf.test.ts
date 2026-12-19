@@ -60,16 +60,16 @@ test("DANFE sem rótulos no lugar: data pelo mês/ano da chave e CNPJ que não �
   assert.equal(r.cnpj, "45.997.418/0001-53")
 })
 
-test("nota real de empréstimo: ultrassom entre os transdutores, série S, valor, cidade e período", () => {
+test("nota de empréstimo (layout de outro emissor): ultrassom entre os transdutores, série S, valor, cidade e período", () => {
   const r = lerNF(readFileSync(new URL("./fixtures/nf-emprestimo.txt", import.meta.url), "utf8"), ["V4", "V6", "V7", "V8", "HERA Z20"])
   assert.equal(r.nf, "1730")
   assert.equal(r.dataNF, "2026-02-09")
-  assert.equal(r.cliente, "LABORATORIO AMARAL COSTA")
-  assert.equal(r.cnpj, "04.572.038/0001-90")
+  assert.equal(r.cliente, "LABORATORIO EXEMPLO")
+  assert.equal(r.cnpj, "45.997.418/0001-53")
   assert.equal(r.equipamento, "Ultrassom V7")
   assert.equal(r.modelo, "V7")
-  assert.equal(r.numeroSerie, "S2GTM3HT900015Y") // a do ultrassom, não a dos transdutores (K0…)
-  assert.equal(r.valorTotal, "133.533,94")
+  assert.equal(r.numeroSerie, "S2AAA1AA000001Y") // a do ultrassom, não a dos transdutores (K0…)
+  assert.equal(r.valorTotal, "120.000,00")
   assert.equal(r.cidade, "BELEM")
   assert.equal(r.uf, "PA")
   assert.equal(r.prazo, 90)

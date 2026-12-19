@@ -1,10 +1,18 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.33.0
+- **Sem dados da empresa no código nem no instalador** (pedido do usuário). Saíram: `catalogo.json` e `lp.json` (o app começa vazio: "Template não carregado" / "LP não carregada" e aviso em Validar/Novo pedido), `scripts/padroes.ts`, a lista `VENDEDORES` (começa vazia; cadastro em Configurações → Vendedores).
+- Regras que tinham nome de gente viraram configuração da equipe (gravadas com os vendedores no config.json da pasta comum): **Escola parceira** (`ajustes.escola = { vendedor, nome }`, antes fixo no código) e **Preço aprovado por** (`ajustes.aprovador`, ficha do pedido; antes fixo).
+- Testes com dados inventados: `fixtures/catalogo-teste.json` e `lp-teste.json` (poucos modelos, preços inventados), `fixtures/planilhas-teste.ts` (vendedores "Ana Teste", "Joao Teste", "Carla Escola", escola "ESCOLA EXEMPLO"). NF de empréstimo, pedidos em PDF/OCR e mini.xlsx anonimizados (emitente, cliente, CNPJ, endereços, telefones, conta bancária, números de série, valores e BO).
+- Docs e comentários do motor sem nomes, e-mails ou domínios de parceiros. Continua no código (é o que ele lê): nomes das abas/colunas da FATURAMENTO, células do template TANGO, nomes de sistemas (seda.run, e2Medical) e o `appId` (mudar quebraria a atualização).
+- O histórico do git e os instaladores das Releases antigas ainda têm os dados antigos.
+- Repositório público: nunca escrever nomes de vendedores, aprovador, clientes, preços, CNPJs, e-mails ou documentos reais, nem em teste. Teste usa dado inventado.
+
 ## 0.32.0
-- **Instalador vazio** (pedido do Rafael): `motor/config.json` de fábrica sem regras (`"regras": []`) e sem caminho de planilha (`planilha.caminho ""`). Sem planilha: o motor (`Get-CaminhoPlanilha`) e o Faturamento dão mensagem pedindo para escolher em Faturamento → Configurações.
+- **Instalador vazio** (pedido do usuário): `motor/config.json` de fábrica sem regras (`"regras": []`) e sem caminho de planilha (`planilha.caminho ""`). Sem planilha: o motor (`Get-CaminhoPlanilha`) e o Faturamento dão mensagem pedindo para escolher em Faturamento → Configurações.
 - Botão "Usar regras padrão do Nexus" trocado por **Exportar regras** / **Importar regras** (IPC `regras:exportar` / `regras:importar`; arquivo `{ nexus: "regras", versao, regras, contas }`; importar valida `nome` e `acao` de cada regra e pede confirmação).
-- `migracoes.js` removido: as correções dependiam da regra "Comissão SEDA" de fábrica, e todas já rodaram no PC do Rafael.
-- **Etapa 1 de 2** para tirar catálogo, LP e nomes de vendedores do código: ao abrir, o TARGET grava o catálogo e a LP em uso (se nada foi carregado ainda) e a `listaVendedores` (se nunca foi salva). Etapa 2, depois que o Rafael confirmar que atualizou: esvaziar `catalogo.json`, `lp.json` e `VENDEDORES`, trocar os testes por dados fictícios e orientar quando não houver template/LP carregado. Os dados antigos continuam no histórico do git.
+- `migracoes.js` removido: as correções dependiam da regra "Comissão SEDA" de fábrica, e todas já rodaram no PC do usuário.
+- **Etapa 1 de 2** para tirar catálogo, LP e nomes de vendedores do código: ao abrir, o TARGET grava o catálogo e a LP em uso (se nada foi carregado ainda) e a `listaVendedores` (se nunca foi salva). Etapa 2, depois que o usuário confirmar que atualizou: esvaziar `catalogo.json`, `lp.json` e `VENDEDORES`, trocar os testes por dados fictícios e orientar quando não houver template/LP carregado. Os dados antigos continuam no histórico do git.
 
 ## 0.31.2
 - Ícone do Nexus trocado pelo logo do TARGET (alvo azul e cinza): `assets/icone.png` (256) e `assets/icone.ico` (16–256), gerados do `target/src/assets/logo.svg` (que também volta a servir de favicon do TARGET). Vale para barra de título, menu lateral, janela, bandeja, atalho e instalador.
@@ -90,10 +98,10 @@
 - Motor: `gravar_junto` (colunas gravadas junto com o status; o status é opcional), `so_respostas` (regra só para RES:/ENC:, as demais continuam ignorando respostas) e `usar_claude: false`. "Já estava certo" quando nada muda. migracoes.js leva tudo às regras instaladas.
 
 ## 0.23.1
-- seda.run: BO que não está em PEDIDOS nem na 30,06 é criado na 30,06 como PAGO COMISSÃO (dados do e-mail PEDIDO NOVO achado no Outlook; MÊS/QUARTER pela data do e-mail do seda.run; PEDIDO = B3B se o seda.run ou o pedido novo envolve @bluehealth). BO já como PAGO COMISSÃO: "já estava certo", não grava de novo. Lógica de criar a linha que falta juntada em New-RegistroFaltante (Pagamento e seda.run). migracoes.js leva isso às regras instaladas.
+- seda.run: BO que não está em PEDIDOS nem na 30,06 é criado na 30,06 como PAGO COMISSÃO (dados do e-mail PEDIDO NOVO achado no Outlook; MÊS/QUARTER pela data do e-mail do seda.run; PEDIDO = o valor configurado se o seda.run ou o pedido novo envolve um domínio parceiro). BO já como PAGO COMISSÃO: "já estava certo", não grava de novo. Lógica de criar a linha que falta juntada em New-RegistroFaltante (Pagamento e seda.run). migracoes.js leva isso às regras instaladas.
 
 ## 0.23.0
-- Regra "Comissão SEDA": reconhece o e-mail pelo remetente (seda.run12@samsung.com), não pelo assunto ("Agendamento de Entrega - ..." não tem SEDA.run). Continua marcando PAGO COMISSÃO (confirmado pelo Rafael). migracoes.js corrige sozinho a regra instalada em cada PC, se ela ainda estiver como veio de fábrica.
+- Regra "Comissão SEDA": reconhece o e-mail pelo remetente (o endereço do seda.run), não pelo assunto ("Agendamento de Entrega - ..." não tem SEDA.run). Continua marcando PAGO COMISSÃO (confirmado pelo usuário). migracoes.js corrige sozinho a regra instalada em cada PC, se ela ainda estiver como veio de fábrica.
 
 ## 0.22.9
 - Quadro Hoje refeito: um cartão-resumo por módulo (ícone e cor do módulo, número grande, resumo curto) e a lista só abre ao clicar no cartão, ordenada da mais grave; selo "N itens pedem sua atenção" / "Tudo em dia".
@@ -102,7 +110,7 @@
 - Início: quadro **Hoje** com o que pede ação (empréstimos e senhas vencidos ou a 5 dias, e-mails com problema, agenda do dia); clicar leva ao módulo.
 - Testes de ponta a ponta (`e2e/`, Playwright + Electron): o GitHub abre o Nexus no Windows e clica nas telas antes de publicar; se falhar, não publica.
 
-## Pendências (lembrar o Rafael)
+## Pendências (lembrar o usuário)
 - Propostas fase 2: precisa dos modelos .docx reais, do MODELOS.docx e de um PDF gerado.
 - Pagamentos parciais: registrar cada parcela (data e valor) na linha da 30,06.
 - Unificar as telas do Nexus no React do TARGET (módulo por módulo).
@@ -127,12 +135,12 @@
 
 ## 0.22.2
 - Pedidos → Ficha do pedido: **Copiar tabela** voltou a funcionar (cola no e-mail como tabela).
-- "Preço Aprovado por" fica fixo em GIANPAOLO e não pode ser alterado.
+- "Preço Aprovado por" fica fixo em o nome configurado em Configurações e não pode ser alterado.
 - VALOR TOTAL da ficha é formatado em R$ ao sair do campo.
 
 ## Contexto
 - Repositório público: nunca escrever caminhos reais, nome de usuário do Windows, pasta compartilhada ou dados de clientes aqui.
-- Usuário: Rafael, backoffice de vendas. Windows, Outlook **clássico**, conta corporativa.
+- Usuário: backoffice de vendas. Windows, Outlook **clássico**, conta corporativa.
 - Planilha: a do `planilha.caminho` do config (padrão em `%USERPROFILE%`; extensão presumida .xlsx; o motor tenta .xlsx/.xlsm/.xls). Às vezes aberta no Excel.
 - Código no GitHub (`Halfszin/Nexus`, **público** desde 01/12/2026; continua público com o TARGET dentro, decisão do usuário em 03/12/2026 — se precisar fechar, publicar instaladores num repositório público à parte, como o TARGET-atualizacoes). Instalador gerado pelo GitHub Actions; o app instalado se atualiza sozinho pelas Releases.
 - Claude via `claude -p` logado na assinatura (sem chave de API), modelo Haiku.
@@ -165,10 +173,10 @@
 - **PEDIDOS**: BO | CLIENTE | EQUIPAMENTO | VALOR | QUANTIDADE | VENDEDOR | GARANTIA | CIDADE | ESTADO | STATUS | FORMA DE PAGAMENTO | DATA DE ENVIO DOPAGAMENTO | OBS | CADASTROS. Tudo em maiúsculas. Linha identificada pelo **BO** (`BO_2026...`).
 - **30,06** (com vírgula): BO | CLIENTE | EQUIPAMENTO | QUANTIDADE | VALOR | CIDADE | ESTADO | VENDEDOR | STATUS | MÊS | QUARTER | PEDIDO.
 - **ATUALIZAÇÕES**: BO | CLIENTE | ALTERAÇÃO | DATA.
-- E-mail "PEDIDO NOVO" (enviado pelo backoffice): assunto `PEDIDO NOVO_BO_<nº>_<CLIENTE>_<CIDADE> <UF>_ <MODELO>`; corpo com a tabela "Resumo do pedido" (MÁQUINA, NOME DO CLIENTE, VALOR TOTAL, Condição de pagamento definida, BRs...) e "Garantia de 02 anos". A regra lê tudo por regex, sem o Claude. VENDEDOR vem da planilha do pedido anexada (`.xlsm` do TANGO, aba "Pedido de Vendas", célula M9, nome completo) e fica só o primeiro nome, em maiúsculas (exceção: Jose Escani = ESCANI).
+- E-mail "PEDIDO NOVO" (enviado pelo backoffice): assunto `PEDIDO NOVO_BO_<nº>_<CLIENTE>_<CIDADE> <UF>_ <MODELO>`; corpo com a tabela "Resumo do pedido" (MÁQUINA, NOME DO CLIENTE, VALOR TOTAL, Condição de pagamento definida, BRs...) e "Garantia de 02 anos". A regra lê tudo por regex, sem o Claude. VENDEDOR vem da planilha do pedido anexada (`.xlsm` do TANGO, aba "Pedido de Vendas", célula M9, nome completo) e fica só o primeiro nome, em maiúsculas (exceção: nome composto → sobrenome).
 
 ## Pendências
-- [x] Exemplo do e-mail do SEDA.run (Agendamento de Entrega, remetente seda.run12@samsung.com)
+- [x] Exemplo do e-mail do SEDA.run (Agendamento de Entrega, remetente o endereço do seda.run)
 - [ ] Exemplos dos e-mails de PAGAMENTO (para preencher MÊS/QUARTER/PEDIDO na 30,06 e confirmar o formato).
 - [ ] Confirmar STATUS "PEDIDO ENVIADO" e QUANTIDADE 1 fixos no pedido novo.
 - [ ] Primeiro teste no Windows (nada foi executado em Windows ainda; UI só vista com dados simulados).
@@ -190,7 +198,7 @@
 - 0.7.4 (02/12/2026): corrige "não é possível converter System.Double em System.String" ao gravar número: o PowerShell 5.1 converte o valor para o tipo do conteúdo anterior da célula; agora toda escrita usa `Set-Valor` (InvokeMember direto no Excel).
 - 0.7.5 (02/12/2026): Excel escondido que o motor abre tem o processo anotado (`estado\excel_nexus.txt`) e é fechado no fim, mesmo com erro; ao iniciar e quando a planilha está travada, fecha os que sobraram (só EXCEL sem janela). Causa provável do "planilha em uso" depois dos erros anteriores.
 - 0.7.6 (02/12/2026): VENDEDOR lido da célula M9 (aba Pedido de Vendas) da planilha do pedido anexada, com tradução para o nome curto; campos `anexo` e `traduzir`; `New-ExcelEscondido` reaproveitado.
-- 0.7.7 / 0.7.8 (02/12/2026): VENDEDOR = só o primeiro nome do pedido (`primeiro_nome`), com `excecoes` (Jose Escani = ESCANI).
+- 0.7.7 / 0.7.8 (02/12/2026): VENDEDOR = só o primeiro nome do pedido (`primeiro_nome`), com `excecoes` (nome composto → sobrenome).
 - 0.8.0 (03/12/2026): TARGET dentro do Nexus (pasta `target/`): área "Pedidos e empréstimos" no menu com Painel de empréstimos, Empréstimos, Validar pedido, Novo pedido e Ajustes de pedidos. Ajustes do TARGET instalado são trazidos uma vez. Motor sem mudança de lógica.
 - 0.8.1 (03/12/2026): Agenda Samsung com duas formas de ver: Lista (como antes) e Calendário (um quadro por mês, atendimentos por dia com hora · técnico, cor por tipo, ✓ realizado); a escolha fica lembrada.
 - 0.8.2 (03/12/2026): Agenda consulta sozinha ao abrir o Nexus e a cada 1 hora (com os filtros da tela; só com chave cadastrada); mostra a hora da última atualização.
@@ -212,10 +220,10 @@
   - Tela `pages/Propostas.tsx` (#/propostas e #/propostas/config): colar pedido → conferir/editar → gerar; razão social pelo CNPJ (BrasilAPI). Arquivos em Propostas → Configurações (pasta dos modelos, MODELOS.docx, LP — padrão: a LP da pasta da equipe —, saída = Downloads). Nada é sobrescrito (ganha " (2)").
   - Fica para a 2ª etapa (precisa de modelos reais): versão da capa, copiar seção de kit entre modelos, sincronizar "Transdutores da configuração padrão", marcadores CEUS+/5D Follicle/MV-Flow, "vale só o que o vendedor listou", kits separados com preço (kits_opcionais.py), tabela antiga de opcionais de outro cliente.
 - 0.19.1 (04/12/2026): corrige "Abra pelo aplicativo TARGET para usar esta função" (ex.: Empréstimo → Configurações → Escolher pasta). Testado no Electron real (xvfb): com sandbox, o preload NÃO roda no quadro (window.target indefinido), mas `parent.target` é acessível. `api.ts` agora procura a ponte a cada chamada (no quadro e, se não houver, na janela do Nexus). Títulos de diálogo "TARGET" → "Nexus". Para testar no Electron daqui: `node node_modules/electron/install.js` e `xvfb-run -a node_modules/electron/dist/electron --no-sandbox <script>`.
-- 0.19.2 (05/12/2026): Claudia Caetano pode vender fora do CETRUS. Novo pedido: escolha "Do CETRUS" (escola/evento CETRUS, meio Escola) ou "Fora do CETRUS" (meio Visita, sem escola/evento), sempre com "Confirmado com a vendedora". Validar pedido: Claudia sem escola/evento não é mais erro (vale a regra geral: nome só se o meio for Escola/Evento); com o CETRUS continua pedindo conferência.
-- 0.19.3 (05/12/2026): textos dizem "da CETRUS" (é uma escola), não "do CETRUS".
+- 0.19.2 (05/12/2026): a vendedora da escola parceira pode vender fora do escola parceira. Novo pedido: escolha "Do escola parceira" (escola/evento escola parceira, meio Escola) ou "Fora do escola parceira" (meio Visita, sem escola/evento), sempre com "Confirmado com a vendedora". Validar pedido: a vendedora sem escola/evento não é mais erro (vale a regra geral: nome só se o meio for Escola/Evento); com o escola parceira continua pedindo conferência.
+- 0.19.3 (05/12/2026): textos dizem "da escola parceira" (é uma escola), não "do escola parceira".
 - 0.19.4 (07/12/2026): pagamento "Outra condição" com forma de um pagador só ("100% …", "CREDITO SAMSUNG") e as parcelas em branco: o valor todo vai como financiado (L98) e o banco sai da forma (L100), sem pendência (`parcelas()` e `bancoDaForma()` em rules.ts). "ANTECIPADO + …" pede a divisão com mensagem clara; banco só é obrigatório quando a forma não diz qual é (ex.: OUTROS).
 - 0.20.0 (07/12/2026): barra de título própria. Janela com `titleBarStyle: "hidden"` + `titleBarOverlay` (os botões minimizar/maximizar/fechar continuam do Windows, com snap e duplo clique); a barra (`.barra-titulo`, 36 px, `-webkit-app-region: drag`) mostra logo, "Nexus" e o módulo aberto. A cor dos botões acompanha o tema (IPC `janela:tema` → `setTitleBarOverlay`).
-- 0.21.0 (08/12/2026): Pagamento. Na 30,06 a linha recebe STATUS = PAGO, MÊS (do e-mail, por extenso), QUARTER (trimestre comum) e PEDIDO (B3B se o e-mail — remetente, para, CC ou corpo — tiver "bluehealth", senão SAMSUNG): `campos_extras` com `valor`, `auto` ("mes"/"quarter") e `se_contem`. Se o BO não está em PEDIDOS (`criar_se_nao_achar`), o motor procura no Outlook o e-mail da regra `dados_de_regra` ("Pedido novo") com o BO no assunto (Items.Restrict, o mais recente), lê com as regras do pedido novo (inclusive VENDEDOR do anexo) e cria a linha direto na 30,06 (`New-LinhaDestino`): o que o pagamento tem vale, o resto vem do pedido; não duplica; avisa o que ficou em branco. Precisa de "Usar regras padrão do Nexus".
+- 0.21.0 (08/12/2026): Pagamento. Na 30,06 a linha recebe STATUS = PAGO, MÊS (do e-mail, por extenso), QUARTER (trimestre comum) e PEDIDO (o valor configurado se o e-mail — remetente, para, CC ou corpo — tiver o domínio configurado, senão outro valor): `campos_extras` com `valor`, `auto` ("mes"/"quarter") e `se_contem`. Se o BO não está em PEDIDOS (`criar_se_nao_achar`), o motor procura no Outlook o e-mail da regra `dados_de_regra` ("Pedido novo") com o BO no assunto (Items.Restrict, o mais recente), lê com as regras do pedido novo (inclusive VENDEDOR do anexo) e cria a linha direto na 30,06 (`New-LinhaDestino`): o que o pagamento tem vale, o resto vem do pedido; não duplica; avisa o que ficou em branco. Precisa de "Usar regras padrão do Nexus".
 - 0.22.0 (08/12/2026): Novo pedido → Revisão: "Ficha do pedido para o e-mail" (`lib/ficha.ts`), a tabela azul do e-mail PEDIDO NOVO (MÁQUINA, NOME DO CLIENTE, Tipo Venda, VALOR TOTAL, Condição de pagamento definida, BRs, Confirmação do Endereço, SVC_Info, Preço Aprovado por, Início da Negociação), preenchida pelo pedido e editável (`Pedido.ficha`, vai no rascunho). "Copiar tabela" grava HTML com estilo em linha + texto com TAB pelo `clipboard.write` do Electron (IPC `target:copiar`): cola como tabela no Outlook/Excel. Os rótulos são os que o motor lê no e-mail. Obs.: no xvfb daqui o clipboard do Electron trava; testado só que o IPC chega com o HTML.
 - 0.22.1 (08/12/2026): pagamento de BO que não está em PEDIDOS mas já está na 30,06 (outra parcela de pagamento parcial, ou já registrado) não é mais aviso: `Move-LinhaPlanilha` devolve JaFeito ("já está na aba 30,06 (linha N, STATUS: …)"), o log vai com `jaFeito` (nível INFO) e o painel mostra "✓ Já estava certo" (estado `certo`, fora dos avisos).

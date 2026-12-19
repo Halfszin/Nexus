@@ -111,9 +111,9 @@ Cadastre a chave (`e2a_...`) em **Configurações → Agenda Samsung**. Ela fica
 
 ## Regras
 
-**Pagamento:** e-mail com "PAGAMENTO" no assunto move a linha do BO de PEDIDOS para a 30,06 como PAGO, com MÊS e QUARTER do e-mail e PEDIDO = B3B (e-mail com @bluehealth) ou SAMSUNG. Se o BO não está em PEDIDOS, o Nexus procura o e-mail PEDIDO NOVO desse BO no Outlook e cria a linha direto na 30,06 com os dados dele.
+**Pagamento:** e-mail com "PAGAMENTO" no assunto move a linha do BO de PEDIDOS para a 30,06 como PAGO, com MÊS e QUARTER do e-mail e PEDIDO = o valor configurado (e-mail de um domínio configurado na regra) ou SAMSUNG. Se o BO não está em PEDIDOS, o Nexus procura o e-mail PEDIDO NOVO desse BO no Outlook e cria a linha direto na 30,06 com os dados dele.
 
-**Comissão SEDA:** e-mail recebido do remetente seda.run (ex.: "Agendamento de Entrega") muda o STATUS do BO para PAGO COMISSÃO, na 30,06 ou em PEDIDOS. Se já estiver como PAGO COMISSÃO, não muda nada. Se o BO não estiver em nenhuma das duas, o Nexus procura o e-mail PEDIDO NOVO dele no Outlook e cria a linha na 30,06 como PAGO COMISSÃO, com MÊS e QUARTER da data do e-mail do seda.run e PEDIDO = B3B se algum dos e-mails envolve @bluehealth.
+**Comissão SEDA:** e-mail recebido do remetente seda.run (ex.: "Agendamento de Entrega") muda o STATUS do BO para PAGO COMISSÃO, na 30,06 ou em PEDIDOS. Se já estiver como PAGO COMISSÃO, não muda nada. Se o BO não estiver em nenhuma das duas, o Nexus procura o e-mail PEDIDO NOVO dele no Outlook e cria a linha na 30,06 como PAGO COMISSÃO, com MÊS e QUARTER da data do e-mail do seda.run e PEDIDO = o valor configurado se algum dos e-mails envolve um domínio parceiro.
 
 Fluxo: **Pedido novo** (cria em PEDIDOS) → **Pagamento** (move para a 30,06 como PAGO) → **seda.run** (troca para PAGO COMISSÃO).
 
@@ -131,7 +131,7 @@ As colunas precisam ter **o mesmo texto do cabeçalho** (maiúsculas e acentos n
 | `alterar_status` | Procura o cliente nas `abas` e grava `valor_status` na `coluna_status`. |
 
 Campos podem ter `"regex"` (ex.: `"Cliente:\\s*(.+)"`) para ler sem usar o Claude quando o e-mail tem formato fixo.
-Um campo com `"anexo": "Pedido de Vendas!M9"` lê essa célula da planilha do pedido anexada ao e-mail (aberta só para leitura, sem macros), e `"primeiro_nome": true` guarda só a primeira palavra (ex.: "Fernando Ribeiro" → FERNANDO); `"excecoes"` troca nomes específicos antes disso (ex.: `"Jose Escani": "ESCANI"`).
+Um campo com `"anexo": "Pedido de Vendas!M9"` lê essa célula da planilha do pedido anexada ao e-mail (aberta só para leitura, sem macros), e `"primeiro_nome": true` guarda só a primeira palavra (ex.: "Joao Teste" → JOAO); `"excecoes"` troca nomes específicos antes disso (ex.: `"Joao Teste": "TESTE"`).
 Um campo com `"valor"` grava sempre esse texto (ex.: `"STATUS"` = `"PEDIDO ENVIADO"`). Com `"maiusculas": true` em `planilha`, os textos vão em maiúsculas.
 O Nexus não vem com regras. Para levar as suas a outro computador use **Exportar regras** e **Importar regras** (tela Regras): o arquivo `.json` leva as regras e as contas; importar substitui as regras daquele computador.
 

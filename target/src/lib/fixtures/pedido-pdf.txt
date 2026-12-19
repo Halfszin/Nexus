@@ -1,24 +1,24 @@
-                                                                                                                     PEDIDO DE VENDA Versão Padrão 10.26_TANGO                                                                                  11/16/2026
+                                                                                                                     PEDIDO DE VENDA Versão Teste 1.00                                                                                  11/16/2026
                                                                                                                                                                                                                                                                                  TARGET
 
 
 
 
-                                                                                                                                                                                         BO_20260000416692
+                                                                                                                                                                                         BO_20260000000001
 
 
-                      HME (HEALTH & MEDICAL EQUIPAMENT)                                                                    REP:      TARGET                   TARGET                                             REGIONAL:BRUNA LOPES
-             CNPJ FINANCEIRO: CNPJ 00.280.273/0007-22 I.E. 116.810.684.110                                            MEIO DE
+                      HME (HEALTH & MEDICAL EQUIPAMENT)                                                                    REP:      TARGET                   TARGET                                             REGIONAL:ANA REGIONAL
+             CNPJ FINANCEIRO: CNPJ 00.000.000/0001-91 I.E. 000.000.000.000                                            MEIO DE
                                                                                                                CONHECIMENTO:        Visita                      Visita                                   ESPECIALIDADE: CardiologiaImagem Geral
- Av Doutor Chucri Zaidan, 1240, Bairro: Vila São Francisco Zona Sul, CEP.: 04711-130 São
+ Av Exemplo, 100, Bairro: Centro, CEP.: 01000-000 São
                                                                                                                         NOME
- Paulo, SP - BRASIL TEL.: 11 56446400 Contact Center: 11 4004-5047                                             ESCOLA/EVENTO:                                  VISITA                                          VENDEDOR:                                   Jose Escani
-          CNPJ DE FATURAMENTO: CNPJ 00.280.273/0010-28 I.E. : 257.541.608                                        INTENÇÃO: Consumo                           Consumo                                                   LOCAL: Clínica Particular
+ Paulo, SP - BRASIL TEL.: 11 30000000 Contact Center: 11 4000-0000                                             ESCOLA/EVENTO:                                  VISITA                                          VENDEDOR:                                   Joao Teste
+          CNPJ DE FATURAMENTO: CNPJ 00.000.000/0002-72 I.E. : 000.000.000                                        INTENÇÃO: Consumo                           Consumo                                                   LOCAL: Clínica Particular
                                                                                                                                                                                                                                         Clínica Particular
-   Rod Contorno Sul de Garuva Sidney Pensky, 2201, Bairro: Palmital, CEP.:89248-000 -
-                                   Garuva, SC - BRASIL                                                                  DEMO: Não                                Não                                                      USO: Humano                        Humano
+   Rodovia Exemplo, 200, Bairro: Industrial, CEP.:89000-000 -
+                                   Joinville, SC - BRASIL                                                                  DEMO: Não                                Não                                                      USO: Humano                        Humano
 1. DADOS PARA FATURAMENTO
-*RAZÃO SOCIAL / NOME:            CLINICA DE DIAGNOSTICO POR IMAGEM                                                                                                                   SAO FRANCISCO DE ASSIS
+*RAZÃO SOCIAL / NOME:            CLINICA DE DIAGNOSTICO POR IMAGEM                                                                                                                   SANTA CLARA EXEMPLO
                    *CNPJ:              11222333000181                                                                                                           *CPF:
                       *IE :         ISENTO          Contribuinte de ICMS:
                                                                                                              Pessoa Física
@@ -96,7 +96,7 @@ CONFIGURAÇÃO DE OPCIONAL: NÃO
                                     ANTECIPADO                                                                                                              *VALOR FINANCIADO (R$): R$                                                                                                          -
                  *VALOR ANTECIPADO (R$): R$                                                                                            300,000.00                                         *SINAL: R$                                                                                            -
                                    *OUTROS: R$                                                                                                       -                 *FINANCIADO POR: -
-                                              SAMSUNG ELETRÔNICA DA AMAZÔNIA LTDA. CNPJ 00.280.273/0007-22 - Banco: Santander Agência: 3689- Conta Corrente: 13002369-0 Cód. Identificador: CPF e CNPJ do comprador, igual ao deste pedido de vendas. Para OCT: No campo Finalidade o CNPJ do
+                                              FABRICANTE EXEMPLO LTDA. CNPJ 00.000.000/0001-91 - Banco: Exemplo Agência: 0001- Conta Corrente: 00000000-0 Cód. Identificador: CPF e CNPJ do comprador, igual ao deste pedido de vendas. Para OCT: No campo Finalidade o CNPJ do
       DADOS BANCÁRIOS SAMSUNG:                depositante; Para OCT: No campo Remetente o CPF do depositante.
 
 4. CONTRA-PARTIDA                              SIM ( )             NÃO ( )

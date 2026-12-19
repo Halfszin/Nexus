@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { api, type Ajustes } from "../lib/api"
 import { catalogoDoTemplate, diferencas, lpDaPlanilha, type Catalogo, type ListaLP } from "../lib/planilhas"
 import { vendedores } from "../lib/rules"
@@ -17,6 +17,10 @@ export default function Configuracoes({ ajustes, salvar, secoes }: { ajustes: Aj
   const [previa, setPrevia] = useState<Previa | null>(null)
   const [, atualizar] = useState(0)
   const [novoVendedor, setNovoVendedor] = useState("")
+  const [escolaVend, setEscolaVend] = useState(ajustes.escola?.vendedor ?? "")
+  const [escolaNome, setEscolaNome] = useState(ajustes.escola?.nome ?? "")
+  const [aprovador, setAprovador] = useState(ajustes.aprovador ?? "")
+  useEffect(() => { setEscolaVend(ajustes.escola?.vendedor ?? ""); setEscolaNome(ajustes.escola?.nome ?? ""); setAprovador(ajustes.aprovador ?? "") }, [ajustes.escola?.vendedor, ajustes.escola?.nome, ajustes.aprovador]) // ajustes chegam depois
   type Aba = "pasta" | "planilhas" | "vendedores" | "aparencia" | "modulos"
   const [aba, setAba] = useState<Aba>((secoes?.[0] as Aba) ?? "planilhas")
   const lista = vendedores() // todos editáveis, inclusive os que vieram do manual
@@ -178,6 +182,22 @@ export default function Configuracoes({ ajustes, salvar, secoes }: { ajustes: Aj
             <form className="acoes" onSubmit={incluirVendedor}>
               <input aria-label="Nome do vendedor" placeholder="Nome e sobrenome" value={novoVendedor} onChange={e => setNovoVendedor(e.target.value)} style={{ maxWidth: 320 }} />
               <button type="submit" className="primario" disabled={!novoVendedor.trim()}>Adicionar vendedor</button>
+            </form>
+            <h2>Preço aprovado por</h2>
+            <p className="mudo pequeno">Nome que vai fixo no campo "Preço Aprovado por" da ficha do pedido.</p>
+            <form className="acoes" onSubmit={ev => (ev.preventDefault(), tenta(() => salvar({ aprovador: aprovador.trim() })))}>
+              <input aria-label="Preço aprovado por" placeholder="Nome" value={aprovador} onChange={e => setAprovador(e.target.value)} style={{ maxWidth: 240 }} />
+              <button type="submit" disabled={aprovador.trim() === (ajustes.aprovador ?? "")}>Salvar</button>
+            </form>
+            <h2>Escola parceira</h2>
+            <p className="mudo pequeno">Se um vendedor vende por uma escola parceira, o pedido dele pergunta se é da escola (meio de conhecimento Escola, com o nome dela) ou fora dela (Visita). Deixe em branco se não houver.</p>
+            <form className="acoes" onSubmit={ev => (ev.preventDefault(), tenta(() => salvar({ escola: { vendedor: escolaVend, nome: escolaNome.trim() } })))}>
+              <select aria-label="Vendedor da escola" style={{ maxWidth: 240 }} value={escolaVend} onChange={e => setEscolaVend(e.target.value)}>
+                <option value="">Nenhum</option>
+                {lista.map(v => <option key={v}>{v}</option>)}
+              </select>
+              <input aria-label="Nome da escola" placeholder="Nome da escola" value={escolaNome} onChange={e => setEscolaNome(e.target.value)} style={{ maxWidth: 240 }} />
+              <button type="submit" disabled={escolaVend === (ajustes.escola?.vendedor ?? "") && escolaNome.trim() === (ajustes.escola?.nome ?? "")}>Salvar escola</button>
             </form>
       
         </>)}

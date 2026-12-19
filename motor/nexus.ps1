@@ -17,7 +17,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.32.0'
+$Versao = '0.33.0'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -231,12 +231,12 @@ function Invoke-Extracao($Info, $Regra) {
     $dados = [ordered]@{}   # na ordem dos campos da regra, para o painel mostrar igual
     $faltando = @()
     $texto = "Assunto: $($Info.Assunto)`r`n$($Info.Corpo)"
-    $envolvidos = "$($Info.Remetente) $($Info.Para) $($Info.CC) $($Info.Corpo)"   # para "se_contem" (ex.: @bluehealth)
+    $envolvidos = "$($Info.Remetente) $($Info.Para) $($Info.CC) $($Info.Corpo)"   # para "se_contem" (ex.: @parceiro.com.br)
     $quando = if ($Info.Data) { [datetime]$Info.Data } else { Get-Date }
     foreach ($c in $campos) {
         $v = $null
         $se = if ($c.se_contem) { $c.se_contem.PSObject.Properties | Where-Object { Test-Contem $envolvidos $_.Name } | Select-Object -First 1 }
-        if ($se) { $v = [string]$se.Value }   # ex.: e-mail com @bluehealth -> PEDIDO = B3B
+        if ($se) { $v = [string]$se.Value }   # ex.: e-mail com @parceiro.com.br -> valor configurado na regra
         elseif ($c.auto -eq 'mes') { $v = $MesesPt[$quando.Month - 1] }   # mês do e-mail, por extenso
         elseif ($c.auto -eq 'quarter') { $v = 'Q' + [math]::Ceiling($quando.Month / 3) }   # trimestre comum (jan-mar = Q1)
         elseif ($null -ne $c.valor -and "$($c.valor)" -ne '') { $v = [string]$c.valor }   # valor fixo (ex.: STATUS = "PEDIDO ENVIADO")
@@ -246,10 +246,10 @@ function Invoke-Extracao($Info, $Regra) {
             if ($m.Success -and $m.Groups.Count -gt 1 -and $m.Groups[1].Value.Trim()) { $v = $m.Groups[1].Value.Trim() }
         }
         if ($null -ne $v) {
-            # exceções primeiro (ex.: "Jose Escani" -> "ESCANI"; sem diferenciar maiúsculas e acentos), senão só o primeiro nome
+            # exceções primeiro (ex.: "Joao Teste" -> "TESTE"; sem diferenciar maiúsculas e acentos), senão só o primeiro nome
             $exc = if ($c.excecoes) { $c.excecoes.PSObject.Properties | Where-Object { (ConvertTo-Chave $_.Name) -eq (ConvertTo-Chave $v) } | Select-Object -First 1 }
             if ($exc) { $v = [string]$exc.Value }
-            elseif ($c.primeiro_nome) { $v = ($v.Trim() -split '\s+')[0] }   # "Fernando Ribeiro" -> "Fernando"
+            elseif ($c.primeiro_nome) { $v = ($v.Trim() -split '\s+')[0] }   # "Joao Teste" -> "Joao"
         }
         $dados[[string]$c.coluna] = $v
         if ($null -eq $v -and -not $c.anexo) { $faltando += $c }   # o que vem do anexo não é adivinhado pelo Claude
@@ -782,7 +782,7 @@ function New-RegistroFaltante($Regra, $Dados, [string]$Chave) {
             $temPedido = -not [string]::IsNullOrWhiteSpace([string]$pd.Dados[$k])
             if (-not $Dados.Contains($k) -or [string]::IsNullOrWhiteSpace([string]$Dados[$k]) -or ($reserva.ContainsKey([string]$k) -and $temPedido)) { $Dados[$k] = $pd.Dados[$k] }
         }
-        # "@bluehealth" pode estar só no e-mail do pedido (ex.: PEDIDO = B3B)
+        # o domínio do "se_contem" pode estar só no e-mail do pedido
         foreach ($c in @($Regra.campos_extras | Where-Object { $_ -and $_.se_contem })) {
             foreach ($p in $c.se_contem.PSObject.Properties) { if ($pd.Texto.IndexOf($p.Name, [StringComparison]::OrdinalIgnoreCase) -ge 0) { $Dados[[string]$c.coluna] = $p.Value } }
         }

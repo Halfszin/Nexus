@@ -179,18 +179,18 @@ const config = async () => path.join(await raiz(), "config.json") // vendedores 
 ipcMain.handle("target:ajustes:ler", async () => {
   const local = await lerJSON(ajustes(), {})
   const comum = await lerJSON(await config(), {})
-  return { ...local, vendedores: comum.vendedores ?? local.vendedores, listaVendedores: comum.listaVendedores ?? local.listaVendedores }
+  return { ...local, vendedores: comum.vendedores ?? local.vendedores, listaVendedores: comum.listaVendedores ?? local.listaVendedores, escola: comum.escola, aprovador: comum.aprovador }
 })
 ipcMain.handle("target:ajustes:gravar", async (_e, patch) => {
-  const { vendedores, listaVendedores, ...resto } = patch // vendedores são da equipe: vão para a pasta comum
-  if (vendedores || listaVendedores) {
+  const { vendedores, listaVendedores, escola, aprovador, ...resto } = patch // vendedores (e a escola parceira) são da equipe: vão para a pasta comum
+  if (vendedores || listaVendedores || escola || aprovador !== undefined) {
     const comum = await lerJSON(await config(), {})
-    await gravarJSON(await config(), { ...comum, ...(vendedores && { vendedores }), ...(listaVendedores && { listaVendedores }) })
+    await gravarJSON(await config(), { ...comum, ...(vendedores && { vendedores }), ...(listaVendedores && { listaVendedores }), ...(escola && { escola }), ...(aprovador !== undefined && { aprovador }) })
   }
   const novo = { ...(await lerJSON(ajustes(), {})), ...resto }
   await gravarJSON(ajustes(), novo)
   const comum = await lerJSON(await config(), {})
-  return { ...novo, vendedores: comum.vendedores ?? novo.vendedores, listaVendedores: comum.listaVendedores ?? novo.listaVendedores }
+  return { ...novo, vendedores: comum.vendedores ?? novo.vendedores, listaVendedores: comum.listaVendedores ?? novo.listaVendedores, escola: comum.escola, aprovador: comum.aprovador }
 })
 ipcMain.handle("target:emprestimos:ler", async () => (await emprestimos()).ler())
 ipcMain.handle("target:emprestimos:gravar", async (_e, lista) => (await emprestimos()).gravar(lista))

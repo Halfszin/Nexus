@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react"
 import { api, type Ajustes } from "./lib/api"
 import type { Catalogo, ListaLP } from "./lib/planilhas"
-import { AVISO_DIAS, PRAZO_MAX, avisoDoDia, hojeSP, situacaoDe, textoSituacao, usarVendedores, vendedores, type Emprestimo } from "./lib/rules"
-import { CATALOGO, LP, usarPlanilhas } from "./lib/tango"
+import { AVISO_DIAS, PRAZO_MAX, avisoDoDia, hojeSP, situacaoDe, textoSituacao, usarEscola, usarVendedores, vendedores, type Emprestimo } from "./lib/rules"
+import { CATALOGO, LP, MODELOS, usarPlanilhas } from "./lib/tango"
+import { usarAprovador } from "./lib/ficha"
 import PedidoPage from "./pages/Pedido"
 import Emprestimos from "./pages/Emprestimos"
 import Validador from "./pages/Validador"
@@ -49,25 +50,16 @@ export default function App() {
 
   const [, setPlanilhas] = useState(0)
   useEffect(() => {
-    // 0.32: o catálogo, a LP e os vendedores vão sair do instalador; quem usava os embutidos guarda uma cópia antes
-    api.ajustes().then(async a => {
-      if (a.listaVendedores === undefined) {
-        usarVendedores(undefined, a.vendedores)
-        a = await api.salvarAjustes({ listaVendedores: vendedores() })
-      }
-      setAjustes(a)
-    }).catch(e => setErro(String(e.message ?? e)))
-    // template de pedido e LP trocados em Configurações (senão valem os padrões do app)
+    api.ajustes().then(setAjustes, e => setErro(String(e.message ?? e)))
+    // template de pedido e LP carregados em Configurações (o app não vem com nenhum)
     Promise.all([api.lerDados<Catalogo>("catalogo"), api.lerDados<ListaLP>("lp")]).then(
-      async ([catalogo, lp]) => {
-        if (!catalogo) await api.gravarDados("catalogo", CATALOGO)
-        if (!lp) await api.gravarDados("lp", LP)
-        usarPlanilhas({ catalogo: catalogo ?? undefined, lp: lp ?? undefined }), setPlanilhas(n => n + 1)
-      },
+      ([catalogo, lp]) => (usarPlanilhas({ catalogo: catalogo ?? undefined, lp: lp ?? undefined }), setPlanilhas(n => n + 1)),
       e => setErro(`Não foi possível ler as planilhas de referência: ${e.message}`),
     )
   }, [])
   usarVendedores(ajustes.listaVendedores, ajustes.vendedores)
+  usarEscola(ajustes.escola)
+  usarAprovador(ajustes.aprovador)
   // no Nexus, o tema é o do Nexus (ele manda pelo postMessage ao carregar e quando muda)
   const [temaNexus, setTemaNexus] = useState<"claro" | "escuro">("escuro")
   useEffect(() => {
@@ -177,12 +169,18 @@ export default function App() {
           <p>{titulo.descricao}</p>
         </div>
         <div className="topo-info">
-          <span className="etiqueta" title={CATALOGO.versao}><i className="ponto" aria-hidden="true" /> Template {versao(CATALOGO.versao)}</span>
-          <span className="etiqueta" title={`Lista de preços ${LP.versao}`}><i className="ponto" aria-hidden="true" /> LP {versao(LP.versao)}</span>
+          <span className="etiqueta" title={CATALOGO.versao}><i className="ponto" aria-hidden="true" /> Template {CATALOGO.versao ? versao(CATALOGO.versao) : "não carregado"}</span>
+          <span className="etiqueta" title={`Lista de preços ${LP.versao}`}><i className="ponto" aria-hidden="true" /> LP {LP.versao ? versao(LP.versao) : "não carregada"}</span>
           <span className="data">{new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" }).format(new Date())}</span>
         </div>
       </header>
       {erro && <p className="aviso erro" role="alert">{erro}</p>}
+      {/* o Nexus não vem com template, LP nem vendedores: cada equipe carrega os seus */}
+      {(atual === "pedido" || atual === "validar") && (!MODELOS.length || !LP.versao || !vendedores().length) && (
+        <p className="aviso">
+          Falta carregar {[!MODELOS.length && "o template de pedido", !LP.versao && "a lista de preços (LP)", !vendedores().length && "os vendedores autorizados"].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " e $1")}. Faça isso em <a href="#configuracoes/pedidos">Configurações</a>.
+        </p>
+      )}
       <span className="dica-rolar" aria-hidden="true">Role para ver mais ↓</span>
       <main className="conteudo">
         {/* fica montado (só escondido) para não perder os arquivos anexados ao trocar de página */}

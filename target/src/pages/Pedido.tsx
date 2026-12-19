@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react"
 import { api, textoDoPDF } from "../lib/api"
 import {
-  PADRAO, bancoDaForma, formatarValor, parcelas, garantiaPadrao, mascaraDoc, vendedores, brl, centavos, eventoPara, lerTexto, nomeArquivo, novoPedido, obrigatorios, pedeNomeEvento, pendencias,
+  PADRAO, bancoDaForma, formatarValor, parcelas, garantiaPadrao, mascaraDoc, vendedores, brl, centavos, ehDaEscola, citaEscola, escola, eventoPara, lerTexto, nomeArquivo, novoPedido, obrigatorios, pedeNomeEvento, pendencias,
   sufixoConfig, sugerirLocal, validarDoc, type Endereco, type Pedido,
 } from "../lib/rules"
 import { NavSecoes } from "../components/ui/base"
@@ -161,12 +161,12 @@ function escolherVendedor(d: Pedido, v: string) {
   d.vendedor = v
   d.evento = eventoPara(v).evento
   d.eventoConfirmado = false
-  cetrusEscola(d)
+  meioDaEscola(d)
 }
-// Claudia Caetano com CETRUS (no nome escola/evento ou nas observações): o meio de conhecimento passa a ser Escola
-function cetrusEscola(d: Pedido) {
-  const escola = LISTAS.meio.find(m => /^escola$/i.test(m))
-  if (d.vendedor === "Claudia Caetano" && /CETRUS/i.test(`${d.evento} ${d.observacoes}`) && escola) d.meio = escola
+// vendedor da escola parceira citando a escola (no nome escola/evento ou nas observações): o meio de conhecimento passa a ser Escola
+function meioDaEscola(d: Pedido) {
+  const meioEscola = LISTAS.meio.find(m => /^escola$/i.test(m))
+  if (ehDaEscola(d.vendedor) && citaEscola(`${d.evento} ${d.observacoes}`) && meioEscola) d.meio = meioEscola
 }
 function nomeCliente(d: Pedido, v: string) {
   d.cliente.nome = v
@@ -363,14 +363,14 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
         {etapa === "pedido" && (
             <section className="painel grade etapa">
               <h2 className="larga">Pedido</h2>
-              <F label="BO" campo="bo" value={p.bo} onChange={v => set(d => (d.bo = v))} placeholder="BO_20260000416692" />
+              <F label="BO" campo="bo" value={p.bo} onChange={v => set(d => (d.bo = v))} placeholder="BO_20260000000001" />
               <Lista label="Vendedor" campo="vendedor" value={p.vendedor} opcoes={vendedores()} vazio="Selecione…" onChange={v => set(d => escolherVendedor(d, v))} />
-              {p.vendedor === "Claudia Caetano" ? (
+              {ehDaEscola(p.vendedor) ? (
                 <div className="larga destaque">
-                  <p>Este pedido da Claudia é da CETRUS ou fora da CETRUS?</p>
-                  <div className="acoes" role="radiogroup" aria-label="CETRUS">
-                    <label className="check"><input type="radio" checked={/CETRUS/i.test(p.evento)} onChange={() => set(d => (Object.assign(d, { evento: "CETRUS", eventoConfirmado: false }), cetrusEscola(d)))} /> Da CETRUS (meio de conhecimento: Escola)</label>
-                    <label className="check"><input type="radio" checked={!/CETRUS/i.test(p.evento)} onChange={() => set(d => Object.assign(d, { evento: "", meio: PADRAO.meio, eventoConfirmado: false }))} /> Fora da CETRUS (meio de conhecimento: Visita)</label>
+                  <p>Este pedido é da {escola().nome} ou fora da {escola().nome}?</p>
+                  <div className="acoes" role="radiogroup" aria-label={escola().nome}>
+                    <label className="check"><input type="radio" checked={citaEscola(p.evento)} onChange={() => set(d => (Object.assign(d, { evento: escola().nome, eventoConfirmado: false }), meioDaEscola(d)))} /> Da {escola().nome} (meio de conhecimento: Escola)</label>
+                    <label className="check"><input type="radio" checked={!citaEscola(p.evento)} onChange={() => set(d => Object.assign(d, { evento: "", meio: PADRAO.meio, eventoConfirmado: false }))} /> Fora da {escola().nome} (meio de conhecimento: Visita)</label>
                   </div>
                   <Check checked={p.eventoConfirmado} onChange={v => set(d => (d.eventoConfirmado = v))}>Confirmado com a vendedora</Check>
                 </div>
@@ -378,7 +378,7 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
               <Lista label="Especialidade" campo="especialidade" value={p.especialidade} opcoes={LISTAS.especialidade} onChange={v => set(d => (d.especialidade = v))} />
               <Lista label="Meio de conhecimento" campo="meio" value={p.meio} opcoes={LISTAS.meio} onChange={v => set(d => (d.meio = v))} />
               {/* o nome escola/evento só existe quando o meio é Escola ou Evento; o meio continua com a lista própria */}
-              {pedeNomeEvento(p.meio) && (p.vendedor !== "Claudia Caetano" || !/CETRUS/i.test(p.evento)) && (
+              {pedeNomeEvento(p.meio) && (!ehDaEscola(p.vendedor) || !citaEscola(p.evento)) && (
                 <F label={/escola/i.test(p.meio) ? "Nome da escola" : "Nome do evento"} campo="evento" value={p.evento} onChange={v => set(d => (d.evento = v))} />
               )}
               <Lista label="LOCAL" campo="local" value={p.local} opcoes={LISTAS.local} vazio="Escolher…" onChange={v => set(d => Object.assign(d, { local: v, localConfirmado: false }))} />
@@ -536,7 +536,7 @@ export default function PedidoPage({ preencher = false }: { preencher?: boolean 
                 </>
               )}
               <Check checked={p.pagamentoConfirmado} onChange={v => set(d => (d.pagamentoConfirmado = v))}>Condição de pagamento confirmada</Check>
-              <F className="larga" label="Observações" value={p.observacoes} onChange={v => set(d => ((d.observacoes = v), cetrusEscola(d)))} />
+              <F className="larga" label="Observações" value={p.observacoes} onChange={v => set(d => ((d.observacoes = v), meioDaEscola(d)))} />
             </section>
         )}
         {etapa === "revisao" && (

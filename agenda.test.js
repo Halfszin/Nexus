@@ -15,12 +15,12 @@ test('junta todas as páginas, manda a chave só no cabeçalho e só os filtros 
     return resposta(200, { de: '2026-12-01', ate: '2026-12-31', paginas: 2, total: 3,
       atendimentos: p === 1 ? [{ chamado: '1' }, { chamado: '2' }] : [{ chamado: '3' }] });
   };
-  const r = await consultarAgenda('e2a_teste', { de: '2026-12-01', ate: '2026-12-31', tecnico: ' luciana ', tipo: '', chamado: null }, fetchFalso);
+  const r = await consultarAgenda('e2a_teste', { de: '2026-12-01', ate: '2026-12-31', tecnico: ' tecnico teste ', tipo: '', chamado: null }, fetchFalso);
   assert.deepStrictEqual(r.atendimentos.map(a => a.chamado), ['1', '2', '3']);
   assert.strictEqual(r.total, 3);
   assert.strictEqual(chamadas.length, 2);
   const q = chamadas[0].url.searchParams;
-  assert.strictEqual(q.get('tecnico'), 'luciana');
+  assert.strictEqual(q.get('tecnico'), 'tecnico teste');
   assert.strictEqual(q.has('tipo'), false);
   assert.strictEqual(q.has('chamado'), false);
   assert.strictEqual(q.get('por_pagina'), '200');

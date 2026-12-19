@@ -1,23 +1,11 @@
 // Regras do robô Pedidos TARGET (manual de 16/11/2026) e do controle de empréstimos.
 // Tudo que é regra de negócio fica aqui, sem React, para ser testado com `npm test`.
 
-export const VENDEDORES = [
-  "Claudia Caetano",
-  "Fernando Ribeiro",
-  "Bruna Pontes",
-  "Luciana Perez",
-  "Cesar Nogueira",
-  "Cristieli Coppo",
-  "Lucas Lenner",
-  "Adilson Falanca",
-  "Jose Escani",
-] as const
-
-// lista de vendedores editada em Configurações (pode tirar até os do manual, ex.: quem saiu da empresa).
-// Sem lista salva valem os do manual + os incluídos na versão antiga (que guardava só os extras).
-let listaAtual: string[] = [...VENDEDORES]
+// lista de vendedores cadastrada em Configurações (o app não vem com nomes).
+// Sem lista salva valem os incluídos na versão antiga (que guardava só os extras).
+let listaAtual: string[] = []
 export function usarVendedores(lista: string[] | undefined, extrasAntigos: string[] = []) {
-  listaAtual = lista ?? [...VENDEDORES, ...extrasAntigos.filter(v => !(VENDEDORES as readonly string[]).includes(v))]
+  listaAtual = lista ?? [...extrasAntigos]
 }
 /** Vendedores autorizados hoje. */
 export const vendedores = (): string[] => listaAtual
@@ -147,12 +135,20 @@ export function sugerirLocal(razao: string): { local: string; tipo: "clinica" | 
 
 /**
  * Nome escola/evento (I9): só recebe o nome da escola ou do evento (obrigatório quando o meio é Escola ou Evento).
- * Claudia Caetano vende pela CETRUS (Escola, evento "CETRUS") ou fora dele (Visita, sem escola/evento): o app sugere
- * o CETRUS e pede a confirmação com ela; os demais vendedores começam sem evento.
+ * O vendedor da escola parceira (Configurações → Vendedores) vende por ela (Escola, evento = nome da escola) ou fora
+ * dela (Visita, sem escola/evento): o app sugere a escola e pede a confirmação; os demais começam sem evento.
  */
 export const pedeNomeEvento = (meio: string) => /^(escola|evento)$/i.test(meio.trim())
+let escolaAtual = { vendedor: "", nome: "" }
+export function usarEscola(e?: { vendedor?: string; nome?: string }) {
+  escolaAtual = { vendedor: e?.vendedor?.trim() ?? "", nome: e?.nome?.trim() ?? "" }
+}
+export const escola = () => escolaAtual
+export const ehDaEscola = (vendedor = "") => !!escolaAtual.nome && !!vendedor && vendedor === escolaAtual.vendedor
+/** O texto cita a escola parceira (sem diferenciar maiúsculas e acentos). */
+export const citaEscola = (texto: string) => !!escolaAtual.nome && semAcento(texto).toUpperCase().includes(semAcento(escolaAtual.nome).toUpperCase())
 export function eventoPara(vendedor: string): { evento: string; precisaConfirmar: boolean } {
-  return vendedor === "Claudia Caetano" ? { evento: "CETRUS", precisaConfirmar: true } : { evento: "", precisaConfirmar: false }
+  return ehDaEscola(vendedor) ? { evento: escolaAtual.nome, precisaConfirmar: true } : { evento: "", precisaConfirmar: false }
 }
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "")
@@ -258,7 +254,7 @@ export const temConfig = (p: Pedido) => (p.itens ? p.itens.length > 0 : p.config
 export function obrigatorios(p: Pedido): { campo: string; msg: string }[] {
   const c = p.cliente
   const lista: [string, unknown, string][] = [
-    ["bo", normalizarBO(p.bo), "BO (ex.: BO_20260000416692)"],
+    ["bo", normalizarBO(p.bo), "BO (ex.: BO_20260000000001)"],
     ["vendedor", vendedores().includes(p.vendedor), "Vendedor"],
     ["especialidade", p.especialidade.trim(), "Especialidade"],
     ["meio", p.meio.trim(), "Meio de conhecimento"],
@@ -325,7 +321,7 @@ export function pendencias(p: Pedido): string[] {
 
   falta(normalizarBO(p.bo), "BO ausente ou inválida")
   falta(vendedores().includes(p.vendedor), "Vendedor não selecionado da lista autorizada")
-  if (p.vendedor === "Claudia Caetano") falta(p.eventoConfirmado, "Confirmar com a Claudia: pedido da CETRUS (Escola) ou fora da CETRUS (Visita)")
+  if (ehDaEscola(p.vendedor)) falta(p.eventoConfirmado, `Confirmar com o vendedor: pedido da ${escolaAtual.nome} (Escola) ou fora da ${escolaAtual.nome} (Visita)`)
   if (pedeNomeEvento(p.meio)) falta(p.evento.trim(), `Informar o nome ${/escola/i.test(p.meio) ? "da escola" : "do evento"}`)
   falta(p.garantia.trim(), "Garantia")
   const loc = sugerirLocal(p.cliente.nome).tipo

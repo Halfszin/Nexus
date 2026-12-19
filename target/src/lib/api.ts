@@ -8,7 +8,9 @@ type CEP = ({ ok: true; fonte: string; endereco: string; bairro: string; cidade:
 export type ConfProposta = { pastaModelos: string; vendedores: string; lp: string; saida: string }
 type Gerado = { ok: boolean; erro?: string; avisos?: string; pasta?: string; xlsm?: string; pdf?: string; log?: string }
 
-export type Ajustes = { pastaCompartilhada?: string; template?: string; criarPedidos?: boolean; tema?: "claro" | "escuro"; lp?: string; vendedores?: string[]; listaVendedores?: string[]; preencherTexto?: boolean }
+/** Vendedor que vende por uma escola parceira (o pedido pode ser da escola ou fora dela). */
+export type Escola = { vendedor: string; nome: string }
+export type Ajustes = { pastaCompartilhada?: string; template?: string; criarPedidos?: boolean; tema?: "claro" | "escuro"; lp?: string; vendedores?: string[]; listaVendedores?: string[]; escola?: Escola; aprovador?: string; preencherTexto?: boolean }
 
 type Api = {
   cep(cep: string): Promise<CEP>

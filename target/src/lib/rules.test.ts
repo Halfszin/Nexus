@@ -1,12 +1,13 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
+import "./fixtures/planilhas-teste.ts"
 import {
   avisoDoDia, formatarValor, garantiaPadrao, normalizarBO, sugerirLocal, eventoPara, validarDoc, centavos, nomeArquivo, pendencias, novoPedido,
   situacao, situacaoDe, obrigatorios, parcelas, prazoValido, mascaraDoc, hojeSP, serialExcel, lerTexto, type Pedido,
 } from "./rules.ts"
 
 test("BO", () => {
-  assert.equal(normalizarBO("20260000416692"), "BO_20260000416692")
+  assert.equal(normalizarBO("20260000000001"), "BO_20260000000001")
   assert.equal(normalizarBO("bo_0001"), "BO_0001")
   assert.equal(normalizarBO("BO_BO_0001"), "BO_0001")
   assert.equal(normalizarBO("BO 12a"), null)
@@ -21,8 +22,8 @@ test("LOCAL", () => {
 })
 
 test("evento", () => {
-  assert.deepEqual(eventoPara("Claudia Caetano"), { evento: "CETRUS", precisaConfirmar: true })
-  assert.deepEqual(eventoPara("Jose Escani"), { evento: "", precisaConfirmar: false }) // I9 só leva nome de escola/evento
+  assert.deepEqual(eventoPara("Carla Escola"), { evento: "ESCOLA EXEMPLO", precisaConfirmar: true })
+  assert.deepEqual(eventoPara("Joao Teste"), { evento: "", precisaConfirmar: false }) // I9 só leva nome de escola/evento
 })
 
 test("CPF/CNPJ", () => {
@@ -53,9 +54,9 @@ test("valores", () => {
 })
 
 test("nome do arquivo", () => {
-  const base = { bo: "20260000416692", cidade: "Belém", uf: "PA" }
-  assert.equal(nomeArquivo({ ...base, cliente: "Rafael Oliveira Souza", maquina: "V6", config: { ex: true, cardio: false, d4: false } }), "PEDIDO_BO_20260000416692_RAFAEL OLIVEIRA SOUZA_BELÉM PA_V6 EX")
-  assert.equal(nomeArquivo({ ...base, cliente: 'Clínica "A/B"_x', maquina: "V4", config: { ex: true, cardio: true, d4: true } }), "PEDIDO_BO_20260000416692_CLÍNICA A B X_BELÉM PA_V4 CV LV")
+  const base = { bo: "20260000000001", cidade: "Belém", uf: "PA" }
+  assert.equal(nomeArquivo({ ...base, cliente: "Maria Oliveira Souza", maquina: "V6", config: { ex: true, cardio: false, d4: false } }), "PEDIDO_BO_20260000000001_MARIA OLIVEIRA SOUZA_BELÉM PA_V6 EX")
+  assert.equal(nomeArquivo({ ...base, cliente: 'Clínica "A/B"_x', maquina: "V4", config: { ex: true, cardio: true, d4: true } }), "PEDIDO_BO_20260000000001_CLÍNICA A B X_BELÉM PA_V4 CV LV")
   assert.equal(garantiaPadrao("HERA Z20"), "GARANTIA 3 ANOS")
   assert.equal(garantiaPadrao("V6"), "GARANTIA 2 ANOS")
 })
@@ -64,7 +65,7 @@ export function pedidoCompleto(): Pedido {
   const p = novoPedido()
   const end = { endereco: "Av. Paulista", numero: "1000", complemento: "", bairro: "Bela Vista", cep: "01310-100", cidade: "São Paulo", uf: "SP", cepValidado: true }
   Object.assign(p, {
-    bo: "20260000416692", vendedor: "Jose Escani", evento: "VISITA", modelo: "V4", configConfirmada: true,
+    bo: "20260000000001", vendedor: "Joao Teste", evento: "VISITA", modelo: "V4", configConfirmada: true,
     compatibilidadeConfirmada: true, valorGlobal: "300.000,00", pagamentoConfirmado: true,
   })
   Object.assign(p.cliente, end, { nome: "Clínica Exemplo", doc: "11.222.333/0001-81", ie: "ISENTO", contato: "Ana", telefone: "(11) 3333-4444", celular: "(11) 91234-5678", email: "a@b.com" })
@@ -85,15 +86,15 @@ test("pendências", () => {
   hosp.localConfirmado = true
   assert.deepEqual(pendencias(hosp), [])
 
-  const claudia = pedidoCompleto(); claudia.vendedor = "Claudia Caetano"
-  assert.ok(pendencias(claudia).some(m => m.includes("CETRUS")))
-  // fora da CETRUS: Visita, sem escola/evento, confirmado com ela → sem pendência de evento
-  Object.assign(claudia, { evento: "", meio: "Visita", eventoConfirmado: true })
-  assert.ok(!pendencias(claudia).some(m => /CETRUS|escola|evento/i.test(m)), pendencias(claudia).join("; "))
-  assert.ok(!obrigatorios(claudia).some(o => o.campo === "evento"))
-  // da CETRUS: Escola com o nome do evento
-  Object.assign(claudia, { evento: "CETRUS", meio: "Escola" })
-  assert.ok(!pendencias(claudia).some(m => /CETRUS|escola|evento/i.test(m)))
+  const daEscola = pedidoCompleto(); daEscola.vendedor = "Carla Escola"
+  assert.ok(pendencias(daEscola).some(m => m.includes("ESCOLA EXEMPLO")))
+  // fora da ESCOLA EXEMPLO: Visita, sem escola/evento, confirmado com ela → sem pendência de evento
+  Object.assign(daEscola, { evento: "", meio: "Visita", eventoConfirmado: true })
+  assert.ok(!pendencias(daEscola).some(m => /ESCOLA EXEMPLO|escola|evento/i.test(m)), pendencias(daEscola).join("; "))
+  assert.ok(!obrigatorios(daEscola).some(o => o.campo === "evento"))
+  // da ESCOLA EXEMPLO: Escola com o nome do evento
+  Object.assign(daEscola, { evento: "ESCOLA EXEMPLO", meio: "Escola" })
+  assert.ok(!pendencias(daEscola).some(m => /ESCOLA EXEMPLO|escola|evento/i.test(m)))
 
   const parcelado = pedidoCompleto()
   Object.assign(parcelado, { pagamento: "outro", forma: "ANTECIPADO + BB", sinal: "100.000,00", financiamento: "150.000,00" })
@@ -167,14 +168,14 @@ test("datas em São Paulo", () => {
 })
 
 test("leitura de texto", () => {
-  const r = lerTexto("BO 20260000416692\nRazão Social: Hospital Teste Ltda\nCNPJ 11.222.333/0001-81 CEP 01310-100\nvendedora claudia caetano")
-  assert.equal(r.bo, "BO_20260000416692")
+  const r = lerTexto("BO 20260000000001\nRazão Social: Hospital Teste Ltda\nCNPJ 11.222.333/0001-81 CEP 01310-100\nvendedora carla escola")
+  assert.equal(r.bo, "BO_20260000000001")
   assert.equal(r.doc, "11.222.333/0001-81")
   assert.equal(r.cep, "01310-100")
-  assert.equal(r.vendedor, "Claudia Caetano")
+  assert.equal(r.vendedor, "Carla Escola")
   assert.equal(r.nome, "Hospital Teste Ltda")
   assert.equal(r.telefone, "")
-  assert.equal(lerTexto("BO 20260000416692 tel (11) 91234-5678").telefone, "(11) 91234-5678")
+  assert.equal(lerTexto("BO 20260000000001 tel (11) 91234-5678").telefone, "(11) 91234-5678")
   const nf = lerTexto("DANFE Nº 000.123.456 SÉRIE 1 ... DATA DA EMISSÃO\n 03/11/2026")
   assert.equal(nf.dataNF, "2026-11-03")
   assert.equal(nf.nf, "000.123.456")

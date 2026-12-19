@@ -1,5 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
+import "./fixtures/planilhas-teste.ts"
 import { caixasDoPedido, celulas, itensDisponiveis, secaoDoItem, secoesDoPedido, itensDoPedido, pendenciasTango, sondasEX, tx, LISTAS, MODELOS } from "./tango.ts"
 import { PADRAO } from "./rules.ts"
 import { pedidoCompleto } from "./rules.test.ts"
@@ -18,12 +19,12 @@ test("texto no formato do template", () => {
 
 test("células do pedido V4 à vista", () => {
   const p = pedidoCompleto()
-  p.cliente.nome = "Clínica de Diagnóstico por Imagem São Francisco de Assis"
+  p.cliente.nome = "Clínica de Diagnóstico por Imagem Santa Clara Exemplo"
   p.cliente.cep = "01310-100"
   const c = celulas(p)
-  assert.equal(c.J4, "BO_20260000416692")
+  assert.equal(c.J4, "BO_20260000000001")
   assert.equal(c.D15, "CLINICA DE DIAGNOSTICO POR IMAGEM")
-  assert.equal(c.H15, "SAO FRANCISCO DE ASSIS")
+  assert.equal(c.H15, "SANTA CLARA EXEMPLO")
   assert.equal(c.D16, 11222333000181) // número: o formato da célula mostra 11.222.333/0001-81
   assert.equal(c.K16, undefined) // CPF vazio: célula continua vazia (senão a macro de salvar bloqueia)
   assert.equal(c.J20, 1310100) // o formato 00000-000 da célula mostra 01310-100
@@ -61,12 +62,12 @@ test("conflitos do template viram pendência", () => {
 
 test("texto livre em caixa alta; listas com o texto exato da opção do template", () => {
   const p = pedidoCompleto()
-  Object.assign(p, { vendedor: "Jose Escani", observacoes: "entregar pela manhã", meio: "Visita", especialidade: "Imagem Geral" })
+  Object.assign(p, { vendedor: "Joao Teste", observacoes: "entregar pela manhã", meio: "Visita", especialidade: "Imagem Geral" })
   Object.assign(p.cliente, { nome: "clínica são josé", email: "contato@clinica.com.br", contato: "ana" })
   const c = celulas(p)
   const listas = ["I7", "I8", "M8", "M10", "I10", "I11", "M11", "C47", "E47", "H47", "K47", "N47", "E98", "C358"]
   for (const [k, v] of Object.entries(c)) if (typeof v === "string" && !listas.includes(k)) assert.equal(v, v.toLocaleUpperCase("pt-BR"), `${k} = ${v}`)
-  assert.equal(c.M9, "JOSE ESCANI")
+  assert.equal(c.M9, "JOAO TESTE")
   assert.equal(c.C109, "ENTREGAR PELA MANHÃ")
   assert.equal(c.I8, "Visita") // opção da lista, como a caixa do template mostra
   assert.equal(c.M8, "Imagem Geral") // antes ia "IMAGEM GERAL" e a caixa continuava em "Cardiologia"
@@ -81,12 +82,12 @@ test("não escreve em célula protegida do template (M3, a data, tem =HOJE())", 
 
 test("telefone vai como número (formato da célula) e IE/número sem apóstrofo", () => {
   const p = pedidoCompleto()
-  Object.assign(p.cliente, { telefone: "(11) 5644-6400", celular: "11 98765-4321", ie: "0116.810.684", numero: "1240" })
+  Object.assign(p.cliente, { telefone: "(11) 3000-0000", celular: "11 98765-4321", ie: "0123.456.789", numero: "100" })
   const c = celulas(p)
-  assert.equal(c.D23, 1156446400)
+  assert.equal(c.D23, 1130000000)
   assert.equal(c.J23, 11987654321)
-  assert.equal(c.D17, "0116810684") // texto: o script marca a célula como texto e o zero fica
-  assert.equal(c.J19, "1240")
+  assert.equal(c.D17, "0123456789") // texto: o script marca a célula como texto e o zero fica
+  assert.equal(c.J19, "100")
   for (const v of Object.values(c)) if (typeof v === "string") assert.ok(!v.startsWith("'"), `apóstrofo em ${v}`)
 })
 
