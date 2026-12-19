@@ -1,3 +1,4 @@
+import { AvisoCopia } from "../components/AvisoCopia"
 import { useMemo, useState, type ReactNode } from "react"
 import { api } from "../lib/api"
 import { usePlanilha } from "../lib/usePlanilha"
@@ -30,7 +31,7 @@ export function irParaBOs(p: Record<string, string | string[] | undefined>) {
 const alternar = <T,>(lista: T[] | undefined, v: T) => (lista ?? []).includes(v) ? (lista ?? []).filter(x => x !== v) : [...(lista ?? []), v]
 
 export default function Dashboard() {
-  const { dados, erro, lido, teste } = usePlanilha(abas => {
+  const { dados, erro, lido, teste, copia } = usePlanilha(abas => {
     const fat = pegaAba(abas, "30,06"), ped = pegaAba(abas, "PEDIDOS")
     return {
       faturado: fat ? linhasDaAba(fat, "faturado") : [], aberto: ped ? linhasDaAba(ped, "aberto") : [],
@@ -89,6 +90,7 @@ export default function Dashboard() {
     <div className="dash">
       {erro && <p className="aviso alerta" role="status">{erro}</p>}
       {teste && <p className="aviso alerta" role="status">Modo teste: mostrando a cópia <b>FATURAMENTO - TESTE NEXUS</b> (troque em Faturamento → Configurações).</p>}
+      <AvisoCopia em={copia} />
       {aviso && <p className="aviso ok" role="status">{aviso} <button type="button" className="link" onClick={() => setAviso("")}>Fechar</button></p>}
 
       <div className="dash-filtros" role="group" aria-label="Filtros do dashboard">

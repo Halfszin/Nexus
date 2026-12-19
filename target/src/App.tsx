@@ -9,6 +9,7 @@ import Emprestimos from "./pages/Emprestimos"
 import Validador from "./pages/Validador"
 import Configuracoes from "./pages/Configuracoes"
 import FaturamentoConfig from "./pages/FaturamentoConfig"
+import FaturamentoExportar from "./pages/FaturamentoExportar"
 import Propostas from "./pages/Propostas"
 import Dashboard from "./pages/Dashboard"
 import BOs from "./pages/BOs"
@@ -147,11 +148,13 @@ export default function App() {
 
   // conta ao Nexus a página aberta, se "Novo pedido" está ligado, quantos empréstimos estão fora e os que pedem ação
   useEffect(() => {
-    if (EMBUTIDO) parent.postMessage({ tipo: "target", pagina: atual === "dashboard" && hash.includes("/config") ? "dashboard/config" : atual, criarPedidos: !!ajustes.criarPedidos, emAberto, atencao: JSON.parse(atencao) }, "*")
-  }, [atual, ajustes.criarPedidos, emAberto, atencao, atual === "dashboard" && hash.includes("/config")])
+    if (EMBUTIDO) parent.postMessage({ tipo: "target", pagina: atual === "dashboard" && hash.includes("/config") ? "dashboard/config" : atual === "dashboard" && hash.includes("/exportar") ? "dashboard/exportar" : atual, criarPedidos: !!ajustes.criarPedidos, emAberto, atencao: JSON.parse(atencao) }, "*")
+  }, [atual, ajustes.criarPedidos, emAberto, atencao, atual === "dashboard" && hash.includes("/config"), atual === "dashboard" && hash.includes("/exportar")])
 
   const secoes = secoesDaHash()
-  const titulo = atual === "dashboard" && hash.includes("/config")
+  const titulo = atual === "dashboard" && hash.includes("/exportar")
+    ? { nome: "Exportar", grupo: "Faturamento · em teste", descricao: "Todas as linhas da FATURAMENTO para o Excel, com a comissão paga de cada BO" }
+    : atual === "dashboard" && hash.includes("/config")
     ? { nome: "Configurações", grupo: "Faturamento · em teste", descricao: "Qual é a planilha FATURAMENTO e se a tela BOs grava nela ou numa cópia de teste" }
     : atual === "propostas" && hash.includes("/config")
     ? { nome: "Configurações", grupo: "Propostas", descricao: "Pasta dos modelos, assinaturas dos vendedores, lista de preços e onde salvar" }
@@ -188,7 +191,7 @@ export default function App() {
         {atual === "emprestimos" && <Emprestimos lista={emprestimos ?? []} carregando={!emprestimos} salvar={salvarEmprestimos} />}
         {atual === "pedido" && <PedidoPage preencher={!!ajustes.preencherTexto} />}
         {atual === "propostas" && <Propostas config={hash.includes("/config")} />}
-        {atual === "dashboard" && (hash.includes("/config") ? <FaturamentoConfig /> : <Dashboard />)}
+        {atual === "dashboard" && (hash.includes("/config") ? <FaturamentoConfig /> : hash.includes("/exportar") ? <FaturamentoExportar /> : <Dashboard />)}
         {atual === "bos" && <BOs key={hash} />}
         {atual === "configuracoes" && <Configuracoes key={hash} ajustes={ajustes} salvar={salvarAjustes} secoes={secoes} />}
       </main>

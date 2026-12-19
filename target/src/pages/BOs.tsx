@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react"
-import { api } from "../lib/api"
+import { useEffect, useMemo, useState } from "react"
+import { api, type Comissao } from "../lib/api"
+import { AvisoCopia } from "../components/AvisoCopia"
 import { agrupar, mesQuarter, mudancas, paraCampo, paraPlanilha, pendencias, resumo, tipoColuna, type BO, type Item } from "../lib/bos"
 import { ETAPAS, MESES, cabecalho, etapa, fase, linhasDaPlanilha, pegaAba, type Linha } from "../lib/dashboard"
 import { hojeSP } from "../lib/rules"
@@ -41,7 +42,7 @@ function sugestoes(linhas: Linha[]) {
 }
 
 export default function BOs() {
-  const { dados, erro, lido, teste, recarregar } = usePlanilha(abas => ({
+  const { dados, erro, lido, teste, copia, recarregar } = usePlanilha(abas => ({
     linhas: linhasDaPlanilha(abas) ?? [],
     cab: { PEDIDOS: (a => (a ? cabecalho(a) : []))(pegaAba(abas, "PEDIDOS")), "30,06": (a => (a ? cabecalho(a) : []))(pegaAba(abas, "30,06")) },
   }))
@@ -53,6 +54,15 @@ export default function BOs() {
   const [aberto, setAberto] = useState<string | null>(h.bo ?? null)
   const [form, setForm] = useState<Form | null>(null)
   const [aviso, setAviso] = useState<Aviso>(null)
+  const [comissoes, setComissoes] = useState<Record<string, Comissao>>({})
+  const [filtroCom, setFiltroCom] = useState<"" | "paga" | "pendente">((["paga", "pendente"] as const).find(x => x === h.comissao) ?? "")
+  // comissão paga: marcada à mão (pasta da equipe); relê ao voltar para a janela, para ver o que o colega marcou
+  useEffect(() => {
+    const ler = () => api.comissoes().then(setComissoes, () => {})
+    ler()
+    addEventListener("focus", ler)
+    return () => removeEventListener("focus", ler)
+  }, [])
 
   const todos = useMemo(() => agrupar(dados?.linhas ?? []).map(b => ({ b, s: resumo(b), p: pendencias(b), e: etapaDo(b) })).sort((x, y) => y.b.id.localeCompare(x.b.id)), [dados])
   const dicas = useMemo(() => sugestoes(dados?.linhas ?? []), [dados])
@@ -66,6 +76,7 @@ export default function BOs() {
   const filtrados = todos.filter(de[filtro])
     .filter(x => x.b.itens.some(i => (!extra.etapa || etapa(i.status) === extra.etapa) && (!extra.fase || fase(etapa(i.status)) === extra.fase) && casa(i.vendedor, extra.vendedor) && casa(i.equipamento, extra.equipamento)))
     .filter(x => !termo || [x.b.id, x.s.cliente, x.s.equipamentos, x.s.vendedor].some(t => t.toUpperCase().includes(termo)))
+    .filter(x => !filtroCom || (filtroCom === "paga") === !!comissoes[x.b.id]?.paga)
   const paginas = Math.max(1, Math.ceil(filtrados.length / POR_PAGINA)), pag = Math.min(pagina, paginas - 1)
   const visiveis = filtrados.slice(pag * POR_PAGINA, (pag + 1) * POR_PAGINA)
   const sel = todos.find(x => x.b.id === aberto)
@@ -86,6 +97,7 @@ export default function BOs() {
     <div className="pilha">
       {erro && <p className="aviso alerta" role="status">{erro}</p>}
       {teste && <p className="aviso alerta" role="status">Modo teste: esta tela mostra e grava a cópia <b>FATURAMENTO - TESTE NEXUS</b>. A planilha real não é alterada (troque em Faturamento → Configurações).</p>}
+      <AvisoCopia em={copia} />
       {aviso && <p className={`aviso ${aviso.tipo === "ok" ? "ok" : aviso.tipo}`} role="status">{aviso.texto} <button type="button" className="link" onClick={() => setAviso(null)}>Fechar</button></p>}
       <Metricas itens={[
         { rotulo: "Em andamento", valor: todos.filter(de.andamento).length, detalhe: "só na aba PEDIDOS", onClick: filtrar("andamento") },
@@ -109,17 +121,22 @@ export default function BOs() {
             {{ etapa: "Etapa", fase: "Situação", vendedor: "Vendedor", equipamento: "Equipamento" }[k]}: <b>{k === "fase" ? NOME_FASE[extra.fase!] ?? extra.fase : [extra[k]].flat().join(", ")}</b> <span aria-hidden="true">×</span>
           </button>
         ))}
-        <button type="button" className="primario empurra" disabled={!dados.cab.PEDIDOS.length} onClick={() => setForm({ tipo: "novo" })}><IconPlus /> Novo BO</button>
+        <label className="seletor-pequeno">Comissão
+          <select value={filtroCom} onChange={e => (setFiltroCom(e.target.value as typeof filtroCom), setPagina(0))}>
+            <option value="">Todas</option><option value="paga">Pagas</option><option value="pendente">Pendentes</option>
+          </select>
+        </label>
+        {!copia && <button type="button" className="primario empurra" disabled={!dados.cab.PEDIDOS.length} onClick={() => setForm({ tipo: "novo" })}><IconPlus /> Novo BO</button>}
       </div>
 
       {!todos.length ? (
         <Painel><Vazio titulo="Nenhum BO na planilha">As abas PEDIDOS e 30,06 da FATURAMENTO estão sem linhas com BO.</Vazio></Painel>
       ) : !filtrados.length ? (
-        <Painel><Vazio titulo={termo ? `Nada encontrado para "${busca.trim()}"` : "Nenhum BO aqui"} acao={<button type="button" onClick={() => (setBusca(""), setFiltro("todos"), setExtra({}))}>Limpar busca e filtro</button>} /></Painel>
+        <Painel><Vazio titulo={termo ? `Nada encontrado para "${busca.trim()}"` : "Nenhum BO aqui"} acao={<button type="button" onClick={() => (setBusca(""), setFiltro("todos"), setExtra({}), setFiltroCom(""))}>Limpar busca e filtro</button>} /></Painel>
       ) : (
         <div className="tabela-rolagem">
           <table className="clicavel">
-            <thead><tr><th>BO</th><th>Cliente</th><th>Equipamento</th><th>Vendedor</th><th className="num">Valor</th><th>Etapa</th></tr></thead>
+            <thead><tr><th>BO</th><th>Cliente</th><th>Equipamento</th><th>Vendedor</th><th className="num">Valor</th><th>Etapa</th><th>Comissão</th></tr></thead>
             <tbody>
               {visiveis.map(({ b, s, p, e }) => (
                 <tr key={b.id} onClick={() => setAberto(b.id)}>
@@ -132,6 +149,7 @@ export default function BOs() {
                   <td>{s.vendedor}</td>
                   <td className="num">{real.format(s.valor)}</td>
                   <td><Selo e={e} /></td>
+                  <td>{comissoes[b.id]?.paga ? <span className="selo ok">Paga{comissoes[b.id].data && ` em ${dataBR(comissoes[b.id].data)}`}</span> : <span className="mudo pequeno">Pendente</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -143,12 +161,13 @@ export default function BOs() {
           </div>
         </div>
       )}
-      {lido && <p className="dash-rodape mudo">Lido de {lido.nome} às {lido.hora} · o que você insere aqui vai direto para a planilha</p>}
+      {lido && <p className="dash-rodape mudo">Lido de {lido.nome} às {lido.hora}{copia ? "" : " · o que você insere aqui vai direto para a planilha"}</p>}
 
       {sel && (
         <Gaveta aberta titulo={sel.b.id} sub={[sel.s.cliente, sel.s.equipamentos, sel.s.vendedor].filter(Boolean).join(" · ")} fechar={() => setAberto(null)}>
           <Selo e={sel.e} />
           {sel.p.length > 0 && <ul className="bo-pendencias">{sel.p.map(t => <li key={t}><IconAlerta /> {t}</li>)}</ul>}
+          <ComissaoBO key={sel.b.id} bo={sel.b.id} atual={comissoes[sel.b.id]} salvo={c => setComissoes(x => ({ ...x, [sel.b.id]: c }))} />
           {sel.b.itens.map(i => (
             <section key={i.aba + i.linha} className="bo-secao bo-item">
               <h3>{i.aba}, linha {i.linha} <small className="mudo">{[i.equipamento, i.status || "sem status"].join(" · ")}</small></h3>
@@ -157,10 +176,10 @@ export default function BOs() {
                 {i.entrega && <><dt>Entrega prevista</dt><dd>{dataBR(i.entrega)}</dd></>}
                 {i.forma && <><dt>Pagamento</dt><dd>{i.forma}</dd></>}
               </dl>
-              <div className="bo-acoes">
+              {!copia && <div className="bo-acoes">
                 <button type="button" className="contorno" onClick={() => (setForm({ tipo: "editar", bo: sel.b.id, item: i }), setAberto(null))}>Editar</button>
                 {i.aba === "PEDIDOS" && <button type="button" className="contorno" onClick={() => (setForm({ tipo: "faturar", bo: sel.b.id, item: i }), setAberto(null))}>Mover para 30,06</button>}
-              </div>
+              </div>}
             </section>
           ))}
         </Gaveta>
@@ -208,6 +227,27 @@ export default function BOs() {
         )
       })()}
     </div>
+  )
+}
+
+/** Comissão paga do BO: marcada à mão (só quem paga sabe), com a data. Fica na pasta da equipe, não na planilha. */
+function ComissaoBO({ bo, atual, salvo }: { bo: string; atual?: Comissao; salvo: (c: Comissao) => void }) {
+  const [paga, setPaga] = useState(!!atual?.paga)
+  const [data, setData] = useState(atual?.data || hojeSP())
+  const [msg, setMsg] = useState("")
+  const mudou = paga !== !!atual?.paga || (paga && data !== (atual?.data ?? ""))
+  const salvar = () =>
+    api.gravarComissao(bo, { paga, data: paga ? data : "" }).then(c => (salvo(c), setMsg("Salvo.")), (e: Error) => setMsg(`Não salvou: ${e.message}`))
+  return (
+    <section className="bo-secao">
+      <h3>Comissão</h3>
+      <form className="acoes" onSubmit={e => (e.preventDefault(), salvar())}>
+        <label className="check"><input type="checkbox" checked={paga} onChange={e => (setPaga(e.target.checked), setMsg(""))} /> Comissão paga</label>
+        {paga && <label className="seletor-pequeno">em <input type="date" value={data} onChange={e => (setData(e.target.value), setMsg(""))} required /></label>}
+        <button type="submit" className="contorno" disabled={!mudou}>Salvar</button>
+        {msg && <span className="mudo pequeno" role="status">{msg}</span>}
+      </form>
+    </section>
   )
 }
 

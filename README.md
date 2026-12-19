@@ -5,7 +5,7 @@ Painel (Electron) + motor (PowerShell) que vigia o Outlook clássico e atualiza 
 ```
 Nexus/
   main.js, preload.js, ui/   -> painel visual (Electron)
-  motor/nexus.ps1            -> motor: Outlook + Excel + Claude
+  motor/nexus.ps1            -> motor: Outlook + Excel (sem IA)
   motor/config.json          -> planilha, regras, opções (editável pelo painel)
   motor/logs, backups, estado -> criados automaticamente (fora do Git)
 ```
@@ -14,13 +14,7 @@ Nexus/
 
 1. **Node.js** (se ainda não tiver, o mesmo que você usou no Prumo): https://nodejs.org
 2. **Git para Windows**: https://git-scm.com/downloads/win
-3. **Claude Code (linha de comando)**, no PowerShell:
-   ```
-   irm https://claude.ai/install.ps1 | iex
-   ```
-   Feche e abra o PowerShell, digite `claude`, faça login com a **sua assinatura** e saia com `/exit`.
-   Não crie a variável `ANTHROPIC_API_KEY` (senão o uso vai para a API paga).
-4. Na pasta do Nexus:
+3. Na pasta do Nexus:
    ```
    npm install
    git init
@@ -68,7 +62,13 @@ O Nexus abre na tela **Início**, com o quadro **Hoje** (o que pede ação: empr
 
 ## Faturamento (em teste)
 
-Tudo fica **na própria FATURAMENTO**: o Nexus não guarda cópia (só as senhas e os empréstimos/notas são guardados pelo Nexus). A tela **BOs** agrupa as linhas das abas PEDIDOS e 30,06 por BO e o filtro **Para conferir** aponta BO nas duas abas, repetido, com vendedores diferentes, sem vendedor, sem status ou sem valor. Por ela você também **insere e corrige**:
+Os BOs ficam **na própria FATURAMENTO**, e o Nexus de quem tem a planilha guarda, a cada minuto, uma **cópia** dela na pasta da equipe (`Faturamento\FATURAMENTO (cópia do Nexus).xlsx`). Num computador sem a planilha (ex.: o do chefe), o Faturamento mostra essa cópia: dá para ver, exportar e marcar a comissão, mas não editar os BOs.
+
+**Comissão paga:** marcada à mão em cada BO (tela BOs → abrir o BO → "Comissão paga" e a data), porque essa informação só chega a quem paga. Fica na pasta da equipe (`Faturamento\Comissoes`, um arquivo por BO), não na planilha. A lista de BOs mostra a coluna Comissão e filtra pagas/pendentes.
+
+**Exportar:** Faturamento → Exportar gera um Excel com todas as linhas das abas escolhidas (as duas, 30,06 ou PEDIDOS), todas as colunas da planilha e mais "Comissão paga" e "Data da comissão", filtrando por comissão paga ou pendente.
+
+A tela **BOs** agrupa as linhas das abas PEDIDOS e 30,06 por BO e o filtro **Para conferir** aponta BO nas duas abas, repetido, com vendedores diferentes, sem vendedor, sem status ou sem valor. Por ela você também **insere e corrige**:
 
 - **Novo BO**: cria a linha na aba PEDIDOS (um campo por coluna do cabeçalho; não deixa criar BO que já existe).
 - **Editar** (em cada linha do BO): grava só o que você mudou; campo apagado apaga a célula. Se a linha mudou de lugar na planilha, avisa em vez de gravar.
@@ -113,13 +113,11 @@ Cadastre a chave (`e2a_...`) em **Configurações → Agenda Samsung**. Ela fica
 
 **Pagamento:** e-mail com "PAGAMENTO" no assunto move a linha do BO de PEDIDOS para a 30,06 como PAGO, com MÊS e QUARTER do e-mail e PEDIDO = o valor configurado (e-mail de um domínio configurado na regra) ou SAMSUNG. Se o BO não está em PEDIDOS, o Nexus procura o e-mail PEDIDO NOVO desse BO no Outlook e cria a linha direto na 30,06 com os dados dele.
 
-**Comissão SEDA:** e-mail recebido do remetente seda.run (ex.: "Agendamento de Entrega") muda o STATUS do BO para PAGO COMISSÃO, na 30,06 ou em PEDIDOS. Se já estiver como PAGO COMISSÃO, não muda nada. Se o BO não estiver em nenhuma das duas, o Nexus procura o e-mail PEDIDO NOVO dele no Outlook e cria a linha na 30,06 como PAGO COMISSÃO, com MÊS e QUARTER da data do e-mail do seda.run e PEDIDO = o valor configurado se algum dos e-mails envolve um domínio parceiro.
+**Previsão de entrega (seda.run):** o e-mail do seda.run (ex.: "Agendamento de Entrega") só grava a previsão de entrega no BO que já está na 30,06 ou em PEDIDOS. Desde a 0.34 ele **não marca mais PAGO COMISSÃO** nem cria a linha que falta: a comissão é marcada à mão no Faturamento. A regra antiga "Comissão SEDA" é ajustada sozinha ao atualizar.
 
-Fluxo: **Pedido novo** (cria em PEDIDOS) → **Pagamento** (move para a 30,06 como PAGO) → **seda.run** (troca para PAGO COMISSÃO).
+Fluxo: **Pedido novo** (cria em PEDIDOS) → **Pagamento** (move para a 30,06 como PAGO) → **seda.run** (previsão de entrega) → comissão paga marcada no Faturamento.
 
-Se o e-mail PEDIDO NOVO do BO não estiver no Outlook, a linha é criada com o que a tabela do agendamento traz: cliente (Ship-To Name), cidade, UF, valor (A/R Amount) e quantidade. EQUIPAMENTO e VENDEDOR ficam em branco, e o aviso diz isso.
-
-**Previsão de entrega:** o e-mail do seda.run também grava a data da coluna *Booking Dt* na coluna **PREVISÃO DE ENTREGA** da linha do BO. Quando alguém responde o "Agendamento de Entrega" (RES:) com "considerar a data de entrega para DD/MM/AAAA", a regra **Previsão de entrega (resposta)** troca a data. O BO é lido do e-mail original citado na resposta. Se a coluna PREVISÃO DE ENTREGA não existir em PEDIDOS ou na 30,06, o Nexus a cria no fim do cabeçalho. Se a data já for a mesma, não muda nada. Para reprocessar um e-mail antigo, use "Testar e-mail selecionado".
+**Detalhes da previsão:** o e-mail do seda.run grava a data da coluna *Booking Dt* na coluna **PREVISÃO DE ENTREGA** da linha do BO. Quando alguém responde o "Agendamento de Entrega" (RES:) com "considerar a data de entrega para DD/MM/AAAA", a regra **Previsão de entrega (resposta)** troca a data. O BO é lido do e-mail original citado na resposta. Se a coluna PREVISÃO DE ENTREGA não existir em PEDIDOS ou na 30,06, o Nexus a cria no fim do cabeçalho. Se a data já for a mesma, não muda nada. Para reprocessar um e-mail antigo, use "Testar e-mail selecionado".
 
 Cada regra diz: quando o assunto/remetente contém X, extrair os campos e fazer uma ação na planilha.
 As colunas precisam ter **o mesmo texto do cabeçalho** (maiúsculas e acentos não importam).
@@ -130,7 +128,7 @@ As colunas precisam ter **o mesmo texto do cabeçalho** (maiúsculas e acentos n
 | `mover_linha` | Copia a linha do cliente de `aba_origem` para `aba_destino` (casando as colunas pelo nome) e apaga da origem. |
 | `alterar_status` | Procura o cliente nas `abas` e grava `valor_status` na `coluna_status`. |
 
-Campos podem ter `"regex"` (ex.: `"Cliente:\\s*(.+)"`) para ler sem usar o Claude quando o e-mail tem formato fixo.
+Campos podem ter `"regex"` (ex.: `"Cliente:\\s*(.+)"`) para ler o valor no texto do e-mail. O Nexus não usa IA: campo sem `regex`, `valor`, `auto` ou `anexo` fica em branco, e o log avisa ("Não achei no e-mail").
 Um campo com `"anexo": "Pedido de Vendas!M9"` lê essa célula da planilha do pedido anexada ao e-mail (aberta só para leitura, sem macros), e `"primeiro_nome": true` guarda só a primeira palavra (ex.: "Joao Teste" → JOAO); `"excecoes"` troca nomes específicos antes disso (ex.: `"Joao Teste": "TESTE"`).
 Um campo com `"valor"` grava sempre esse texto (ex.: `"STATUS"` = `"PEDIDO ENVIADO"`). Com `"maiusculas": true` em `planilha`, os textos vão em maiúsculas.
 O Nexus não vem com regras. Para levar as suas a outro computador use **Exportar regras** e **Importar regras** (tela Regras): o arquivo `.json` leva as regras e as contas; importar substitui as regras daquele computador.

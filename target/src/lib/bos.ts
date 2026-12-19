@@ -72,6 +72,15 @@ export function mudancas(campos: string[], antes: Record<string, string>, depois
   return m
 }
 
+/** Valor da célula para o Excel exportado: data dd/mm/aaaa, número como número, texto como está. */
+export function paraExportar(nome: string, bruto = ""): string | number | undefined {
+  const t = bruto.trim()
+  if (!t) return undefined
+  if (tipoColuna(nome) === "data") { const iso = data(t); return iso ? iso.split("-").reverse().join("/") : t }
+  if (tipoColuna(nome) === "numero") { const n = Number(t); return Number.isFinite(n) ? n : t }
+  return t
+}
+
 /** MÊS e QUARTER como a planilha escreve ("DEZEMBRO", "Q4") para uma data aaaa-mm-dd. */
 export const mesQuarter = (iso: string) => {
   const m = Number(iso.slice(5, 7)) - 1

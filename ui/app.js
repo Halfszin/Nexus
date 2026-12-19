@@ -78,7 +78,7 @@ const MODULOS = {
     { alvo: 'validar', nome: 'Validar pedido' }, { alvo: 'pedido', nome: 'Novo pedido', se: () => estadoTarget.criarPedidos },
     { alvo: 'configuracoes/pedidos', nome: 'Configurações' }] },
   propostas: { nome: 'Propostas', cor: 'propostas', itens: [{ alvo: 'propostas', nome: 'Nova proposta' }, { alvo: 'propostas/config', nome: 'Configurações' }] },
-  dashboard: { nome: 'Faturamento', cor: 'dashboard', itens: [{ alvo: 'dashboard', nome: 'Dashboard' }, { alvo: 'bos', nome: 'BOs' }, { alvo: 'dashboard/config', nome: 'Configurações' }] },
+  dashboard: { nome: 'Faturamento', cor: 'dashboard', itens: [{ alvo: 'dashboard', nome: 'Dashboard' }, { alvo: 'bos', nome: 'BOs' }, { alvo: 'dashboard/exportar', nome: 'Exportar' }, { alvo: 'dashboard/config', nome: 'Configurações' }] },
   agenda: { nome: 'Agenda', cor: 'agenda', itens: [{ tela: 'agenda', nome: 'Agenda' }, { tela: 'agenda-config', nome: 'Configurações' }] },
   senhas: { nome: 'Senhas', cor: 'senhas', itens: [{ tela: 'senhas', nome: 'Máquinas', selo: () => alertaSenhas, alerta: true }, { tela: 'senhas-config', nome: 'Configurações' }] },
   geral: { nome: 'Nexus', cor: 'geral', itens: [{ tela: 'geral', nome: 'Configurações gerais' }] }
@@ -298,6 +298,10 @@ function descreverAbas(r) {
   return r.aba || '—';
 }
 
+// sem IA (0.34): campo sem nenhuma destas fontes nunca é preenchido
+const semFonte = r => [...(r.campos || []), ...(r.campos_extras || [])]
+  .filter(c => !c.regex && !c.anexo && !c.auto && (c.valor == null || c.valor === '')).map(c => c.coluna);
+
 function renderRegras() {
   const regras = config?.regras || [];
   $('listaRegrasResumo').innerHTML = regras.map(r => `
@@ -312,6 +316,7 @@ function renderRegras() {
         <dt>Onde</dt><dd>${esc(descreverAbas(r))}</dd>
         <dt>Procura a linha por</dt><dd>${esc(r.coluna_chave || '—')}</dd>
         <dt>Campos</dt><dd>${esc([...(r.campos || []), ...(r.campos_extras || [])].map(c => c.coluna).join(', ') || '—')}</dd>
+        ${semFonte(r).length ? `<dt>Atenção</dt><dd class="aviso-campo">Sem regex, valor, auto ou anexo (ficam sempre em branco): ${esc(semFonte(r).join(', '))}</dd>` : ''}
       </dl>
       <footer>
         <label class="interruptor"><input type="checkbox" data-alternar="${i}" ${r.ativa ? 'checked' : ''}> Ativa</label>
@@ -364,9 +369,6 @@ function preencherConfig() {
   $('cfgNotif').checked = !!c.notificacoes;
   $('cfgContasIncluir').value = (c.contas?.incluir || []).join(', ');
   $('cfgContasIgnorar').value = (c.contas?.ignorar || []).join(', ');
-  $('cfgClaudeAtivo').checked = !!c.claude?.ativo;
-  $('cfgModelo').value = c.claude?.modelo || 'haiku';
-  $('cfgTimeout').value = c.claude?.timeout_segundos ?? 120;
   $('cfgAutoMotor').checked = c.painel?.iniciar_motor_automatico === true;
 }
 
@@ -383,8 +385,7 @@ function lerFormConfig() {
   c.notificacoes = $('cfgNotif').checked;
   const lista = id => $(id).value.split(',').map(s => s.trim()).filter(Boolean);
   c.contas = { incluir: lista('cfgContasIncluir'), ignorar: lista('cfgContasIgnorar') };
-  c.claude = { ...c.claude, ativo: $('cfgClaudeAtivo').checked, modelo: $('cfgModelo').value,
-    timeout_segundos: Number($('cfgTimeout').value) || 120 };
+  delete c.claude; // 0.34: o Nexus não usa mais IA
   c.painel = { ...c.painel, iniciar_motor_automatico: $('cfgAutoMotor').checked };
 }
 

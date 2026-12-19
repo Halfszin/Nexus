@@ -1,7 +1,7 @@
 {
   "name": "nexus",
   "productName": "Nexus",
-  "version": "0.33.1",
+  "version": "0.34.0",
   "description": "Painel do Nexus: monitor do Outlook que atualiza a planilha de faturamento",
   "author": "Nexus",
   "main": "main.js",
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "npm run target && electron .",
     "target": "tsc -b target && vite build target",
-    "test": "node --test agenda.test.js senhas.test.js senhas-pasta.test.js excel.test.js target/src/lib/*.test.ts target/electron/*.test.cjs",
+    "test": "node --test migracoes.test.js agenda.test.js senhas.test.js senhas-pasta.test.js excel.test.js target/src/lib/*.test.ts target/electron/*.test.cjs",
     "dist": "npm run target && electron-builder --win nsis --publish never",
     "e2e": "node --test e2e/nexus.e2e.cjs",
     "pasta": "npm run target && electron-builder --win dir"
@@ -35,6 +35,7 @@
     },
     "files": [
       "main.js",
+      "migracoes.js",
       "preload.js",
       "agenda.js",
       "senhas.js",

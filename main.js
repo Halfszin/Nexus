@@ -7,7 +7,8 @@ const { consultarAgenda } = require('./agenda');
 const { avisosDoDia } = require('./senhas');
 const { gerarXlsx } = require('./excel');
 const { armazemSenhas } = require('./senhas-pasta');
-const { migrarDoTarget, infoPasta } = require('./target/electron/target.cjs');   // registra os canais "target:"
+const { semPagoComissao } = require('./migracoes');
+const { migrarDoTarget, infoPasta, copiaFaturamento } = require('./target/electron/target.cjs');   // registra os canais "target:"
 
 // Em desenvolvimento (npm start) tudo fica na pasta motor/.
 // No app instalado, o motor fica nos recursos do app e os DADOS (config, logs, backups)
@@ -27,6 +28,13 @@ if (app.isPackaged && !fs.existsSync(CONFIG)) {
   fs.mkdirSync(DADOS, { recursive: true });
   fs.copyFileSync(path.join(MOTOR, 'config.json'), CONFIG);   // primeira execução: config padrão
 }
+// ajustes únicos nas regras de quem já tinha o Nexus
+let regrasAjustadas = [];
+try {
+  const c = JSON.parse(fs.readFileSync(CONFIG, 'utf8').replace(/^\uFEFF/, ''));
+  regrasAjustadas = semPagoComissao(c);
+  if (regrasAjustadas.length) fs.writeFileSync(CONFIG, JSON.stringify(c, null, 2), 'utf8');
+} catch { /* sem config ainda: nada a ajustar */ }
 
 let win = null;
 let tray = null;
@@ -306,14 +314,41 @@ const planilhaDaTela = () => {
   const teste = faturamentoTeste() && fs.existsSync(caminhoTeste());
   return { p: teste ? caminhoTeste() : caminhoPlanilha(), teste };
 };
+// 0.34: quem tem a planilha guarda uma cópia dela na pasta da equipe (Faturamento\FATURAMENTO (cópia do Nexus).xlsx),
+// conferida a cada minuto; quem não tem a planilha (ex.: o chefe) vê e exporta por essa cópia. Só a planilha real.
+let copiando = false;
+async function atualizarCopiaFaturamento() {
+  const p = caminhoPlanilha();
+  if (!p || copiando) return;
+  copiando = true;
+  try {
+    const origem = (await fs.promises.stat(p)).mtimeMs;
+    const destino = await copiaFaturamento();
+    const atual = await fs.promises.stat(destino).then(s => s.mtimeMs, () => 0);
+    if (origem <= atual) return;
+    await fs.promises.mkdir(path.dirname(destino), { recursive: true });
+    const tmp = destino + '.tmp';
+    await fs.promises.writeFile(tmp, await fs.promises.readFile(p));
+    await fs.promises.rename(tmp, destino);   // troca atômica: o colega nunca lê a cópia pela metade
+  } catch { /* planilha em uso ou pasta fora do ar: tenta no próximo minuto */ }
+  finally { copiando = false; }
+}
 ipcMain.handle('target:faturamento:ler', async (_, desde) => {
   const { p, teste } = planilhaDaTela();
   try {
     const mtime = (await fs.promises.stat(p)).mtimeMs;
+    atualizarCopiaFaturamento();
     if (mtime === desde) return { mtime, teste };
     return { mtime, teste, nome: path.basename(p), bytes: new Uint8Array(await fs.promises.readFile(p)) };
   } catch (e) {
-    return { erro: !p ? 'Nenhuma planilha FATURAMENTO escolhida ainda. Escolha em Faturamento → Configurações.' : e.code === 'ENOENT' ? `Não achei a planilha em ${p}. Confira em Faturamento → Configurações.` : `Não consegui ler a planilha agora (${e.code || e.message}). Tento de novo em 30 segundos.` };
+    // sem a planilha neste computador: a cópia da pasta da equipe, só para ver, exportar e marcar comissão
+    if (!p || e.code === 'ENOENT') {
+      const c = await copiaFaturamento();
+      const st = await fs.promises.stat(c).catch(() => null);
+      if (st) return st.mtimeMs === desde ? { mtime: st.mtimeMs, copia: true, copiaEm: st.mtime.toISOString() }
+        : { mtime: st.mtimeMs, copia: true, copiaEm: st.mtime.toISOString(), nome: path.basename(c), bytes: new Uint8Array(await fs.promises.readFile(c)) };
+    }
+    return { erro: !p ? 'Nenhuma planilha FATURAMENTO escolhida neste computador, e a pasta da equipe ainda não tem a cópia do Nexus. Escolha a planilha em Faturamento → Configurações ou confira a pasta da equipe.' : e.code === 'ENOENT' ? `Não achei a planilha em ${p}. Confira em Faturamento → Configurações.` : `Não consegui ler a planilha agora (${e.code || e.message}). Tento de novo em 30 segundos.` };
   }
 });
 
@@ -559,6 +594,9 @@ ipcMain.handle('app:procurar', () => verificar());
 // ---------- início
 app.whenReady().then(() => {
   migrarDoTarget();
+  for (const m of regrasAjustadas) eventoLocal('OK', m);
+  atualizarCopiaFaturamento();
+  setInterval(atualizarCopiaFaturamento, 60 * 1000);
   const oculto = process.argv.includes('--oculto');
   criarJanela(oculto);
 

@@ -15,12 +15,6 @@
     "manter_backups": 50,
     "maiusculas": true
   },
-  "claude": {
-    "ativo": true,
-    "comando": "claude",
-    "modelo": "haiku",
-    "timeout_segundos": 120
-  },
   "regras": [],
   "painel": {
     "iniciar_motor_automatico": false

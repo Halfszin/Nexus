@@ -9,6 +9,8 @@ export type ConfProposta = { pastaModelos: string; vendedores: string; lp: strin
 type Gerado = { ok: boolean; erro?: string; avisos?: string; pasta?: string; xlsm?: string; pdf?: string; log?: string }
 
 /** Vendedor que vende por uma escola parceira (o pedido pode ser da escola ou fora dela). */
+/** Comissão paga de um BO, marcada à mão no Faturamento (fica na pasta da equipe). */
+export type Comissao = { paga: boolean; data: string; atualizadoEm?: string }
 export type Escola = { vendedor: string; nome: string }
 export type Ajustes = { pastaCompartilhada?: string; template?: string; criarPedidos?: boolean; tema?: "claro" | "escuro"; lp?: string; vendedores?: string[]; listaVendedores?: string[]; escola?: Escola; aprovador?: string; preencherTexto?: boolean }
 
@@ -43,7 +45,9 @@ type Api = {
   propostaLP(): Promise<{ nome: string; bytes: Uint8Array } | null>
   propostaCNPJ(cnpj: string): Promise<DadosCNPJ>
   propostaGerar(job: { modelo: string; cfg: Record<string, unknown>; nome: string }): Promise<{ ok: boolean; erro?: string; docx?: string; pdf?: string | null; avisos?: string[]; pasta?: string }>
-  faturamento(desde?: number): Promise<{ mtime?: number; nome?: string; bytes?: Uint8Array; erro?: string; teste?: boolean }>
+  faturamento(desde?: number): Promise<{ mtime?: number; nome?: string; bytes?: Uint8Array; erro?: string; teste?: boolean; copia?: boolean; copiaEm?: string }>
+  comissoes(): Promise<Record<string, Comissao>>
+  gravarComissao(bo: string, c: { paga: boolean; data: string }): Promise<Comissao>
   gravarFaturamento(job: { acao: "novo" | "editar" | "faturar"; bo: string; aba?: string; linha?: number; valores: Record<string, string> }): Promise<{ alterou?: boolean; msg: string; naoSalvou?: boolean; teste?: boolean; erro?: boolean }>
   faturamentoConfig(): Promise<ConfigFaturamento>
   configurarFaturamento(o: { escolher?: boolean; teste?: boolean }): Promise<ConfigFaturamento>

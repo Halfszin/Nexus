@@ -424,4 +424,29 @@ ipcMain.handle("target:proposta:gerar", async (e, { modelo, cfg, nome }) => {
 
 // pasta de dados (a da equipe ou Documentos\TARGET) para o Nexus guardar as senhas na subpasta Senhas
 const infoPasta = async () => ({ pasta: await raiz(), compartilhada: !!(await lerJSON(ajustes(), {})).pastaCompartilhada })
-module.exports = { migrarDoTarget, infoPasta }
+// Faturamento na pasta da equipe: a cópia da FATURAMENTO (o Nexus de quem tem a planilha atualiza) e a comissão
+// paga de cada BO, marcada à mão (um arquivo por BO: duas pessoas marcando BOs diferentes não geram conflito na nuvem).
+const pastaFaturamento = async () => path.join(await raiz(), "Faturamento")
+const copiaFaturamento = async () => path.join(await pastaFaturamento(), "FATURAMENTO (cópia do Nexus).xlsx")
+const ISO = /^\d{4}-\d{2}-\d{2}$/
+ipcMain.handle("target:comissoes:ler", async () => {
+  const dir = path.join(await pastaFaturamento(), "Comissoes")
+  const porBO = {}
+  for (const n of (await fs.readdir(dir).catch(() => [])).filter(n => n.endsWith(".json"))) {
+    const c = await lerJSON(path.join(dir, n), null).catch(() => null) // arquivo pela metade: ignora
+    if (!c?.bo) continue
+    // cópia de conflito da nuvem ("BO_1-PC.json"): vale a mais recente
+    if (!porBO[c.bo] || (c.atualizadoEm ?? "") > (porBO[c.bo].atualizadoEm ?? "")) porBO[c.bo] = { paga: !!c.paga, data: c.data ?? "", atualizadoEm: c.atualizadoEm }
+  }
+  return porBO
+})
+ipcMain.handle("target:comissoes:gravar", async (_e, bo, c) => {
+  bo = String(bo ?? "").trim().toUpperCase()
+  if (!/^BO_[\w-]+$/.test(bo) || (c?.data && !ISO.test(c.data))) throw new Error("BO ou data inválidos.")
+  const reg = { bo, paga: !!c?.paga, data: c?.paga ? c.data || "" : "", atualizadoEm: new Date().toISOString() }
+  // desmarcar grava "paga: false" (nunca apaga arquivo em pasta sincronizada)
+  await gravarJSON(path.join(await pastaFaturamento(), "Comissoes", `${bo.replace(/[^\w-]/g, "")}.json`), reg)
+  return reg
+})
+
+module.exports = { migrarDoTarget, infoPasta, copiaFaturamento }

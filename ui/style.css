@@ -707,3 +707,5 @@ body { padding-top: 36px; }
 .hoje-lista-pe { display: flex; justify-content: flex-end; padding: 8px 12px; border-top: 1px solid var(--borda); background: var(--painel-2); }
 .hoje-mais { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--c1); padding: 4px 8px; border-radius: 8px; cursor: pointer; }
 .hoje-mais:hover { background: color-mix(in srgb, var(--c2) 14%, transparent); }
+
+.regra-card dd.aviso-campo { color: var(--aviso-texto, var(--aviso)); }

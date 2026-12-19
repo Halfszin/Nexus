@@ -1,5 +1,12 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.34.0
+- **Sem IA:** Claude removido do motor (`Resolve-Claude`/`Invoke-Claude`, pasta `estado\claude`), do config de fábrica (`claude`), das Configurações e do README. Extração só por valor fixo, `auto`, `anexo` ou `regex`; o que faltar fica em branco e o log avisa ("Não achei no e-mail: …"). O card da regra aponta campos sem nenhuma fonte. `lerFormConfig` apaga `config.claude` antigo.
+- **seda.run sem PAGO COMISSÃO** (`migracoes.js semPagoComissao`, roda ao abrir): regra `alterar_status` com `valor_status` PAGO COMISSÃO perde status, `criar_se_nao_achar`, `aba_destino`, `dados_de_regra`, `campos_extras` e os campos de reserva; vira "Previsão de entrega (seda.run)" e só grava a PREVISÃO DE ENTREGA (`gravar_junto`). Testado.
+- **Cópia da FATURAMENTO na pasta da equipe** (decisão do usuário: "os dois juntos", planilha continua a principal): `main.js atualizarCopiaFaturamento` copia a planilha real para `<pasta da equipe>\Faturamento\FATURAMENTO (cópia do Nexus).xlsx` a cada minuto e a cada leitura, só se ela mudou (tmp + rename, nunca apaga). Sem planilha neste computador, `faturamento:ler` devolve a cópia com `copia: true`; Dashboard/BOs/Exportar mostram `AvisoCopia` e a tela BOs esconde Novo/Editar/Mover.
+- **Comissão paga manual** (decisão: por BO, com data; pasta da equipe): `target:comissoes:ler/gravar` em `Faturamento\Comissoes\<BO>.json` `{ bo, paga, data, atualizadoEm }` (desmarcar grava `paga: false`; conflito da nuvem: vale o mais recente). Tela BOs: coluna Comissão, filtro Todas/Pagas/Pendentes, seção "Comissão" na gaveta do BO.
+- **Faturamento → Exportar** (`pages/FaturamentoExportar.tsx`, hash `dashboard/exportar`): abas + comissão, todas as colunas da planilha (iguais com espaço sobrando viram uma) + "Comissão paga" e "Data da comissão"; `paraExportar` em lib/bos.ts (testado).
+
 ## 0.33.1
 - Mesmo código da 0.33.0, publicado sobre o histórico novo do git (um commit só; o antigo tinha dados da empresa). As Releases e tags antigas são apagadas pelo usuário (esta sessão não tem permissão); fica só esta.
 
@@ -143,10 +150,10 @@
 
 ## Contexto
 - Repositório público: nunca escrever caminhos reais, nome de usuário do Windows, pasta compartilhada ou dados de clientes aqui.
-- Usuário: backoffice de vendas. Windows, Outlook **clássico**, conta corporativa.
+- Usuário: backoffice de vendas. O chefe vai usar o Faturamento (sem acesso a IA). Windows, Outlook **clássico**, conta corporativa.
 - Planilha: a do `planilha.caminho` do config (padrão em `%USERPROFILE%`; extensão presumida .xlsx; o motor tenta .xlsx/.xlsm/.xls). Às vezes aberta no Excel.
 - Código no GitHub (`Halfszin/Nexus`, **público** desde 01/12/2026; continua público com o TARGET dentro, decisão do usuário em 03/12/2026 — se precisar fechar, publicar instaladores num repositório público à parte, como o TARGET-atualizacoes). Instalador gerado pelo GitHub Actions; o app instalado se atualiza sozinho pelas Releases.
-- Claude via `claude -p` logado na assinatura (sem chave de API), modelo Haiku.
+- Sem IA desde a 0.34 (o Claude foi removido: o chefe não tem acesso a IA e nada de e-mail deve ir para a internet).
 
 ## Arquitetura (v0.8)
 - **Motor** `motor/nexus.ps1` (Windows PowerShell 5.1, sem dependências; arquivo em UTF-8 com BOM e CRLF):

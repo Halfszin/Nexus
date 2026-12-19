@@ -37,3 +37,11 @@ test("formulários: tipos, conversão e só o que mudou", () => {
   assert.deepEqual(mesQuarter("2026-12-16"), { mes: "DEZEMBRO", quarter: "Q4" })
   assert.deepEqual(mesQuarter("2027-03-01"), { mes: "MARÇO", quarter: "Q1" })
 })
+
+test("valor para o Excel exportado: data, número e texto", async () => {
+  const { paraExportar } = await import("./bos.ts")
+  assert.equal(paraExportar("PREVISÃO DE ENTREGA", "46381"), "25/12/2026")
+  assert.equal(paraExportar("VALOR", "150000.5"), 150000.5)
+  assert.equal(paraExportar("CLIENTE", " CLINICA X "), "CLINICA X")
+  assert.equal(paraExportar("CLIENTE", ""), undefined)
+})
