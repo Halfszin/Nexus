@@ -1,0 +1,81 @@
+# Gera o instalador do Windows e publica em Releases (como no Prumo).
+# Roda sozinho quando chega no main uma versão nova do package.json (ainda sem Release);
+# o Nexus instalado encontra a versão nova ali e se atualiza.
+name: Instalador do Windows
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verificar:
+    # máquina Linux (barata): só confere se esta versão já foi publicada
+    runs-on: ubuntu-latest
+    outputs:
+      gerar: ${{ steps.v.outputs.gerar }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || ! gh release view "$V" > /dev/null 2>&1; then
+            echo "gerar=true" >> "$GITHUB_OUTPUT"; echo "Vou gerar $V"
+          else
+            echo "gerar=false" >> "$GITHUB_OUTPUT"; echo "$V já está publicada; nada a fazer (suba a version no package.json)"
+          fi
+  build:
+    needs: verificar
+    if: needs.verificar.outputs.gerar == 'true'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # abre o Nexus de verdade e clica nas telas (senhas, empréstimos, copiar a ficha, configurações): se falhar, não publica
+      - run: npm run target
+      - name: Testes de ponta a ponta (Nexus aberto de verdade)
+        run: npm run e2e
+      - name: Conferir o motor no PowerShell 5.1 (sintaxe, BOM e CRLF)
+        shell: powershell
+        run: |
+          $arq = "$PWD\motor\nexus.ps1"
+          $erros = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile($arq, [ref]$null, [ref]$erros)
+          if ($erros) { $erros | Format-List; exit 1 }
+          $b = [IO.File]::ReadAllBytes($arq)
+          if ($b[0] -ne 0xEF -or $b[1] -ne 0xBB -or $b[2] -ne 0xBF) { Write-Error 'nexus.ps1 sem BOM (o PowerShell 5.1 estraga os acentos)'; exit 1 }
+          if (-not ([IO.File]::ReadAllText($arq)).Contains("`r`n")) { Write-Error 'nexus.ps1 sem CRLF'; exit 1 }
+      - name: Conferir os scripts do Excel (pedidos) e do Word (propostas)
+        shell: powershell
+        run: |
+          foreach ($arq in "excel-fill.ps1", "docx-pdf.ps1") {
+            $erros = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD\target\electron\$arq", [ref]$null, [ref]$erros)
+            if ($erros) { $erros | Format-List; exit 1 }
+          }
+      - name: Conferir que a tag bate com a versão do package.json
+        shell: bash
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm run dist
+      # Publica o instalador e o latest.yml (que o Nexus instalado lê para saber se há versão nova)
+      - name: Publicar em Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          if gh release view "$V" > /dev/null 2>&1; then
+            gh release upload "$V" dist/Nexus-Setup-*.exe dist/latest.yml --clobber
+          else
+            gh release create "$V" dist/Nexus-Setup-*.exe dist/latest.yml --target "$GITHUB_SHA" --title "Nexus ${V#v}" \
+              --notes "Instalador do Windows: baixe o arquivo Nexus-Setup .exe abaixo. Quem já tem o Nexus instalado recebe esta versão sozinho."
+          fi

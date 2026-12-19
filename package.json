@@ -1,0 +1,98 @@
+{
+  "name": "nexus",
+  "productName": "Nexus",
+  "version": "0.33.0",
+  "description": "Painel do Nexus: monitor do Outlook que atualiza a planilha de faturamento",
+  "author": "Nexus",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "npm run target && electron .",
+    "target": "tsc -b target && vite build target",
+    "test": "node --test agenda.test.js senhas.test.js senhas-pasta.test.js excel.test.js target/src/lib/*.test.ts target/electron/*.test.cjs",
+    "dist": "npm run target && electron-builder --win nsis --publish never",
+    "e2e": "node --test e2e/nexus.e2e.cjs",
+    "pasta": "npm run target && electron-builder --win dir"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.2",
+    "@types/react-dom": "19.1.2",
+    "@vitejs/plugin-react": "4.4.1",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.0.0",
+    "pdfjs-dist": "4.10.38",
+    "playwright-core": "1.63.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "typescript": "5.8.3",
+    "vite": "6.3.5"
+  },
+  "build": {
+    "appId": "br.rafael.nexus",
+    "productName": "Nexus",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "agenda.js",
+      "senhas.js",
+      "excel.js",
+      "senhas-pasta.js",
+      "target/dist/**",
+      "target/electron/target.cjs",
+      "target/electron/caixas.cjs",
+      "target/electron/dados.cjs",
+      "target/electron/excel-fill.ps1",
+      "target/electron/proposta.cjs",
+      "target/electron/docx-pdf.ps1",
+      "ui/**",
+      "assets/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "target/electron/excel-fill.ps1",
+      "target/electron/docx-pdf.ps1",
+      "node_modules/tesseract.js/**",
+      "node_modules/tesseract.js-core/**",
+      "node_modules/@tesseract.js-data/**"
+    ],
+    "extraResources": [
+      {
+        "from": "motor",
+        "to": "motor",
+        "filter": [
+          "nexus.ps1",
+          "config.json"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "assets/icone.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Nexus",
+      "artifactName": "Nexus-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Halfszin",
+        "repo": "Nexus"
+      }
+    ]
+  },
+  "dependencies": {
+    "@tesseract.js-data/por": "1.0.0",
+    "@xmldom/xmldom": "0.8.10",
+    "electron-updater": "6.3.9",
+    "fflate": "0.8.2",
+    "tesseract.js": "5.1.1"
+  }
+}

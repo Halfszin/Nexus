@@ -1,0 +1,28 @@
+﻿{
+  "modo_teste": true,
+  "notificacoes": true,
+  "ignorar_respostas": true,
+  "varredura_minutos": 5,
+  "recuperar_horas": 12,
+  "contas": {
+    "incluir": [],
+    "ignorar": []
+  },
+  "planilha": {
+    "caminho": "",
+    "linha_cabecalho": 1,
+    "salvar_quando_aberta": true,
+    "manter_backups": 50,
+    "maiusculas": true
+  },
+  "claude": {
+    "ativo": true,
+    "comando": "claude",
+    "modelo": "haiku",
+    "timeout_segundos": 120
+  },
+  "regras": [],
+  "painel": {
+    "iniciar_motor_automatico": false
+  }
+}
