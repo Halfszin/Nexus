@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { api, type Ajustes } from "./lib/api"
-import type { Catalogo, ListaLP } from "./lib/planilhas"
+import { catalogoDoTemplate, lpDaPlanilha, type Catalogo, type ListaLP } from "./lib/planilhas"
+import { lerAbas } from "./lib/xlsx"
 import { AVISO_DIAS, PRAZO_MAX, avisoDoDia, hojeSP, situacaoDe, textoSituacao, usarEscola, usarVendedores, vendedores, type Emprestimo } from "./lib/rules"
 import { CATALOGO, LP, MODELOS, usarPlanilhas } from "./lib/tango"
 import { usarAprovador } from "./lib/ficha"
@@ -53,8 +54,18 @@ export default function App() {
   useEffect(() => {
     api.ajustes().then(setAjustes, e => setErro(String(e.message ?? e)))
     // template de pedido e LP carregados em Configurações (o app não vem com nenhum)
-    Promise.all([api.lerDados<Catalogo>("catalogo"), api.lerDados<ListaLP>("lp")]).then(
-      ([catalogo, lp]) => (usarPlanilhas({ catalogo: catalogo ?? undefined, lp: lp ?? undefined }), setPlanilhas(n => n + 1)),
+    // sem a leitura salva: lê da planilha que já foi escolhida (template e LP na pasta da equipe), se houver
+    const daPlanilha = async <T,>(tipo: "template" | "lp", ler: (abas: ReturnType<typeof lerAbas>) => T | undefined) => {
+      const p = await api.planilhaConfigurada(tipo).catch(() => null)
+      const r = p ? ler(lerAbas(p.bytes)) : undefined
+      if (r) await api.gravarDados(tipo === "lp" ? "lp" : "catalogo", r).catch(() => {})
+      return r
+    }
+    Promise.all([api.lerDados<Catalogo>("catalogo"), api.lerDados<ListaLP>("lp")]).then(async ([catalogo, lp]) => {
+      const c = catalogo ?? (await daPlanilha("template", a => catalogoDoTemplate(a).catalogo ?? undefined))
+      const l = lp ?? (await daPlanilha("lp", a => lpDaPlanilha(a).lp ?? undefined))
+      usarPlanilhas({ catalogo: c ?? undefined, lp: l ?? undefined }), setPlanilhas(n => n + 1)
+    },
       e => setErro(`Não foi possível ler as planilhas de referência: ${e.message}`),
     )
   }, [])

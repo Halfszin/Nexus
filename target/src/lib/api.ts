@@ -30,6 +30,7 @@ type Api = {
   escolherPlanilha(tipo: "template" | "lp"): Promise<{ nome: string; bytes: Uint8Array } | null>
   guardarPlanilha(tipo: "template" | "lp", nome: string, bytes: Uint8Array): Promise<string>
   lerDados<T>(nome: "catalogo" | "lp"): Promise<T | null>
+  planilhaConfigurada(tipo: "template" | "lp"): Promise<{ nome: string; bytes: Uint8Array } | null>
   gravarDados(nome: "catalogo" | "lp", valor: unknown): Promise<void>
   salvarRascunho(nome: string, p: Pedido): Promise<string>
   abrirRascunho(): Promise<Pedido | null>

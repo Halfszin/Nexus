@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.34.1
+- Template e LP: sem a leitura salva (`Planilhas/catalogo.json`, `lp.json`), o app lê da planilha já escolhida (`target:planilha:configurada`: `Planilhas/template.*` e `lp.*` da pasta da equipe, ou o caminho escolhido neste computador) e salva a leitura. Não procura planilha em nenhum outro lugar. O pedido do usuário era: computador novo não procura pastas/planilhas sozinho; o template continua sendo lido pelo app.
+
 ## 0.34.0
 - **Sem IA:** Claude removido do motor (`Resolve-Claude`/`Invoke-Claude`, pasta `estado\claude`), do config de fábrica (`claude`), das Configurações e do README. Extração só por valor fixo, `auto`, `anexo` ou `regex`; o que faltar fica em branco e o log avisa ("Não achei no e-mail: …"). O card da regra aponta campos sem nenhuma fonte. `lerFormConfig` apaga `config.claude` antigo.
 - **seda.run sem PAGO COMISSÃO** (`migracoes.js semPagoComissao`, roda ao abrir): regra `alterar_status` com `valor_status` PAGO COMISSÃO perde status, `criar_se_nao_achar`, `aba_destino`, `dados_de_regra`, `campos_extras` e os campos de reserva; vira "Previsão de entrega (seda.run)" e só grava a PREVISÃO DE ENTREGA (`gravar_junto`). Testado.

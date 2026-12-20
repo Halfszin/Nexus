@@ -73,6 +73,7 @@ contextBridge.exposeInMainWorld('target', {
   faturamentoConfig: call('faturamento:config'),
   configurarFaturamento: call('faturamento:configurar'),
   comissoes: call('comissoes:ler'),
+  planilhaConfigurada: call('planilha:configurada'),
   gravarComissao: call('comissoes:gravar'),
   exportarExcel: d => ipcRenderer.invoke('exportar:excel', d),
 });

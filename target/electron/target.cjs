@@ -277,6 +277,15 @@ ipcMain.handle("target:planilha:guardar", async (_e, tipo, nome, bytes) => {
 })
 // catálogo e LP lidos das planilhas: na pasta comum (todos usam a mesma versão); a cópia antiga do computador vale de reserva
 const dados = async nome => path.join(await raiz(), "Planilhas", `${nome === "lp" ? "lp" : "catalogo"}.json`)
+// a planilha que o usuário já escolheu (cópia na pasta da equipe, ou a escolhida neste computador): o app lê dela
+// quando ainda não há a leitura salva. Não procura planilha em nenhum outro lugar.
+ipcMain.handle("target:planilha:configurada", async (_e, tipo) => {
+  const base = tipo === "lp" ? "lp" : "template"
+  const comum = await Promise.all(["xlsm", "xlsx"].map(async x => path.join(await raiz(), "Planilhas", `${base}.${x}`)))
+  const escolhida = (await lerJSON(ajustes(), {}).catch(() => ({})))[base]
+  for (const f of [...comum, escolhida].filter(Boolean)) if (await existe(f)) return { nome: path.basename(f), bytes: new Uint8Array(await fs.readFile(f)) }
+  return null
+})
 ipcMain.handle("target:dados:ler", async (_e, nome) => (await lerJSON(await dados(nome), null)) ?? lerJSON(path.join(DADOS(), `${nome === "lp" ? "lp" : "catalogo"}.json`), null))
 ipcMain.handle("target:dados:gravar", async (_e, nome, valor) => gravarJSON(await dados(nome), valor))
 ipcMain.handle("target:rascunho:salvar", async (_e, nome, pedido) => {
