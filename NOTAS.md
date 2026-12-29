@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.35.1
+- **Filtro de Ano no Dashboard:** a FATURAMENTO não tem ano (só MÊS e QUARTER). Se a 30,06 ganhar uma coluna **ANO** (número de 4 dígitos), o Dashboard mostra o filtro "Ano" (com "Sem ano" para linhas vazias); sem a coluna, nada muda. Vale só para a 30,06, como o período. No motor, campo `"auto": "ano"` grava o ano do e-mail. O usuário vai decidir no dia 4 se muda a planilha.
+
 ## 0.35.0
 - **Férias** (Painel → bloco "Férias"): escolhe De/Até e o Nexus relê os e-mails enviados e recebidos desse período com as regras de sempre (o que já foi tratado é pulado; segue o modo Teste/Real). `main.js recuperarPeriodo` para o motor, roda `nexus.ps1 -Periodo "aaaa-mm-dd;aaaa-mm-dd"` e volta a vigiar. No motor, `Invoke-Varredura -De -Ate` (sem o teto de 10 dias da recuperação automática e sem mexer no "conferido até aqui"). Não cria arquivo novo: o resultado vai para Atividade/log.
 

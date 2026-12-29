@@ -18,7 +18,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.35.0'
+$Versao = '0.35.1'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -170,6 +170,7 @@ function Invoke-Extracao($Info, $Regra) {
         $se = if ($c.se_contem) { $c.se_contem.PSObject.Properties | Where-Object { Test-Contem $envolvidos $_.Name } | Select-Object -First 1 }
         if ($se) { $v = [string]$se.Value }   # ex.: e-mail com @parceiro.com.br -> valor configurado na regra
         elseif ($c.auto -eq 'mes') { $v = $MesesPt[$quando.Month - 1] }   # mês do e-mail, por extenso
+        elseif ($c.auto -eq 'ano') { $v = [string]$quando.Year }   # ano do e-mail (coluna ANO do Dashboard)
         elseif ($c.auto -eq 'quarter') { $v = 'Q' + [math]::Ceiling($quando.Month / 3) }   # trimestre comum (jan-mar = Q1)
         elseif ($null -ne $c.valor -and "$($c.valor)" -ne '') { $v = [string]$c.valor }   # valor fixo (ex.: STATUS = "PEDIDO ENVIADO")
         elseif ($c.anexo) { if ($Info.Item) { $v = Get-CelulaAnexo $Info.Item ([string]$c.anexo) } }   # célula da planilha anexada

@@ -4,7 +4,7 @@
 import type { Aba } from "./xlsx"
 
 export type Linha = {
-  bo: string; cliente: string; equipamento: string; vendedor: string; status: string; valor: number; mes: number | null; quarter: string; entrega: string | null; aba: "faturado" | "aberto"
+  bo: string; cliente: string; equipamento: string; vendedor: string; status: string; valor: number; mes: number | null; quarter: string; ano: string; entrega: string | null; aba: "faturado" | "aberto"
   linha: number; quantidade: number; cidade: string; estado: string; forma: string
   /** Todas as células da linha pelo cabeçalho como está na planilha (para editar). */
   bruto: Record<string, string>
@@ -77,9 +77,10 @@ export function linhasDaAba(aba: Aba, tipo: Linha["aba"]): Linha[] {
   return [...linhas.entries()].sort((a, b) => a[0] - b[0]).filter(([, l]) => /^BO/i.test(c(l, "BO").trim())).map(([linha, l]) => {
     const mes = MESES.findIndex(m => chave(m) === chave(c(l, "MÊS")))
     const q = limpo(c(l, "QUARTER")).toUpperCase()
+    const ano = /\b(19|20)\d{2}\b/.exec(c(l, "ANO"))?.[0] ?? ""   // coluna ANO é opcional ("" = sem ano)
     return {
       bo: c(l, "BO").trim(), cliente: limpo(c(l, "CLIENTE")), equipamento: limpo(c(l, "EQUIPAMENTO")).toUpperCase(), vendedor: limpo(c(l, "VENDEDOR")).toUpperCase(),
-      status: limpo(c(l, "STATUS")), valor: numero(c(l, "VALOR")), mes: mes < 0 ? null : mes,
+      status: limpo(c(l, "STATUS")), valor: numero(c(l, "VALOR")), mes: mes < 0 ? null : mes, ano,
       quarter: /^Q[1-4]$/.test(q) ? q : mes < 0 ? "" : `Q${Math.floor(mes / 3) + 1}`, entrega: data(c(l, "PREVISÃO DE ENTREGA")), aba: tipo,
       linha, quantidade: numero(c(l, "QUANTIDADE")), cidade: limpo(c(l, "CIDADE")), estado: limpo(c(l, "ESTADO")).toUpperCase(), forma: limpo(c(l, "FORMA DE PAGAMENTO")),
       bruto: Object.fromEntries([...nomes].map(([letra, nome]) => [nome, l.get(letra) ?? ""])),
@@ -147,14 +148,14 @@ export function painelDe(faturado: Linha[], aberto: Linha[], hoje: string): Pain
 
 // ----- filtros e cores do Dashboard
 /** Como o filtro do Excel: cada lista vazia (ou ausente) = todos; marcando itens, só eles. */
-export type Filtro = { meses?: number[]; vendedores?: string[]; equipamentos?: string[] }
+export type Filtro = { anos?: string[]; meses?: number[]; vendedores?: string[]; equipamentos?: string[] }
 const naLista = (v: string, lista?: string[]) => !lista?.length || lista.some(x => chave(x) === chave(v))
-/** Período (MÊS/QUARTER) só existe nos faturados; vendedor e equipamento valem para as duas abas. Linha sem MÊS mas com
+/** Período (ANO/MÊS/QUARTER) só existe nos faturados (ano "" = linha sem ANO); vendedor e equipamento valem para as duas abas. Linha sem MÊS mas com
  *  QUARTER entra quando os três meses do quarter estão marcados. */
 export function filtrar(linhas: Linha[], f: Filtro): Linha[] {
   const m = f.meses?.length ? new Set(f.meses) : null
   const noPeriodo = (l: Linha) => !m || (l.mes != null ? m.has(l.mes) : /^Q[1-4]$/.test(l.quarter) && [0, 1, 2].every(k => m.has((Number(l.quarter[1]) - 1) * 3 + k)))
-  return linhas.filter(l => naLista(l.vendedor, f.vendedores) && naLista(l.equipamento, f.equipamentos) && (l.aba === "aberto" || noPeriodo(l)))
+  return linhas.filter(l => naLista(l.vendedor, f.vendedores) && naLista(l.equipamento, f.equipamentos) && (l.aba === "aberto" || (noPeriodo(l) && (!f.anos?.length || f.anos.includes(l.ano)))))
 }
 /** Os meses de um quarter ("Q2" → [3, 4, 5]). */
 export const mesesDo = (q: string) => [0, 1, 2].map(k => (Number(q.slice(1)) - 1) * 3 + k)

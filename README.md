@@ -83,6 +83,7 @@ Lê a planilha FATURAMENTO, só para leitura, e mostra:
 
 - **Cartões**: faturado no período (com a variação contra o mês ou quarter anterior), mês atual, em andamento e ticket médio, cada um com o mini gráfico mês a mês.
 - **Evolução do faturamento** mensal ou trimestral (aba 30,06).
+- **Filtro de Ano**: aparece quando a aba 30,06 tem uma coluna **ANO** (ex.: 2026). Sem essa coluna a planilha não diz o ano e o filtro não aparece. Para o motor preencher sozinho, ponha na regra um campo da coluna ANO com `"auto": "ano"` (ano do e-mail).
 - **Situação**: rosca por fase (pedido → cadastro → faturado → pago; cinza = sem status) e quanto do valor já foi faturado ou pago.
 - **Por vendedor** e **por equipamento**: faturado (azul) e em andamento (laranja), com a parte de cada um no total.
 - **Entregas** pela PREVISÃO DE ENTREGA, com as que já passaram da data.

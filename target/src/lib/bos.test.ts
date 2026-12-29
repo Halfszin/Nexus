@@ -4,7 +4,7 @@ import { agrupar, mesQuarter, mudancas, paraCampo, paraPlanilha, pendencias, res
 import type { Linha } from "./dashboard.ts"
 
 const l = (bo: string, aba: Linha["aba"], status: string, extra: Partial<Linha> = {}): Linha => ({
-  bo, aba, status, cliente: "CLINICA TESTE", equipamento: "V5", vendedor: "ANA", valor: 100, mes: null, quarter: "", entrega: null,
+  bo, aba, status, cliente: "CLINICA TESTE", equipamento: "V5", vendedor: "ANA", valor: 100, mes: null, quarter: "", ano: "", entrega: null,
   linha: 2, quantidade: 1, cidade: "", estado: "", forma: "", bruto: {}, ...extra,
 })
 

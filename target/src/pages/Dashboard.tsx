@@ -55,15 +55,19 @@ export default function Dashboard() {
       for (const l of todas) if (c(l)) n.set(c(l), (n.get(c(l)) ?? 0) + 1)
       return [...n].sort((a, b) => a[0].localeCompare(b[0])).map(([valor, q]) => ({ valor, nome: valor, n: q }))
     }
-    return { vendedores: lista(l => l.vendedor), equipamentos: lista(l => l.equipamento) }
+    const anos = new Map<string, number>()
+    for (const l of dados?.faturado ?? []) anos.set(l.ano, (anos.get(l.ano) ?? 0) + 1)
+    return { vendedores: lista(l => l.vendedor), equipamentos: lista(l => l.equipamento),
+      // só aparece quando a 30,06 tem a coluna ANO preenchida em alguma linha
+      anos: [...anos.keys()].some(Boolean) ? [...anos].sort((a, b) => b[0].localeCompare(a[0])).map(([valor, n]) => ({ valor, nome: valor || "Sem ano", n })) : [] }
   }, [dados])
   const p = useMemo(() => (dados ? painelDe(usaFat ? filtrar(dados.faturado, f) : [], usaPed ? filtrar(dados.aberto, f) : [], hojeSP()) : null), [dados, f, usaFat, usaPed])
   // meses e quarters mostram o ano inteiro (só com vendedor/equipamento), para dar para clicar em outro período
-  const ano = useMemo(() => (dados ? painelDe(usaFat ? filtrar(dados.faturado, { vendedores: f.vendedores, equipamentos: f.equipamentos }) : [], [], hojeSP()) : null), [dados, f.vendedores, f.equipamentos, usaFat])
+  const ano = useMemo(() => (dados ? painelDe(usaFat ? filtrar(dados.faturado, { anos: f.anos, vendedores: f.vendedores, equipamentos: f.equipamentos }) : [], [], hojeSP()) : null), [dados, f.anos, f.vendedores, f.equipamentos, usaFat])
   if (!dados || !p || !ano) return erro ? <p className="aviso erro" role="alert">{erro}</p> : <Painel><div style={{ padding: 16 }}><Esqueleto /></div></Painel>
 
   const comFiltro = { vendedor: f.vendedores, equipamento: f.equipamentos }
-  const periodo = nomePeriodo(f.meses)
+  const periodo = nomePeriodo(f.meses) + (f.anos?.length === 1 && f.anos[0] ? ` · ${f.anos[0]}` : "")
   const mAnt = periodoAnterior(f.meses), rotuloAnt = f.meses?.length === 1 ? "vs. mês anterior" : "vs. quarter anterior"
   const fat = soma(p.faturado), ticket = p.faturado.length ? fat / p.faturado.length : 0
   const ant = mAnt ? filtrar(dados.faturado, { ...f, meses: mAnt }) : null
@@ -71,7 +75,7 @@ export default function Dashboard() {
   const doMes = (m: number) => filtrar(dados.faturado, { vendedores: f.vendedores, equipamentos: f.equipamentos, meses: [m] })
   const serie = MESES.map((_, i) => soma(doMes(i))).slice(0, Math.max(ano.porMes.length, mesHoje + 1))
   const tickets = MESES.map((_, i) => { const ls = doMes(i); return ls.length ? soma(ls) / ls.length : 0 }).slice(0, serie.length)
-  const ativo = !!(f.meses?.length || f.vendedores?.length || f.equipamentos?.length)
+  const ativo = !!(f.anos?.length || f.meses?.length || f.vendedores?.length || f.equipamentos?.length)
   const mesMarcado = (i: number) => !!f.meses?.includes(i)
   const total = fat + soma(p.aberto)
 
@@ -100,6 +104,7 @@ export default function Dashboard() {
             <button key={id} type="button" title={dica} aria-pressed={abas === id} onClick={() => setAbas(id)}>{nome}</button>
           ))}
         </div>
+        {opcoes.anos.length > 0 && <MultiFiltro rotulo="Ano" disabled={!usaFat} marcados={f.anos ?? []} onChange={v => muda({ anos: v })} opcoes={opcoes.anos} />}
         <MultiFiltro rotulo="Período" disabled={!usaFat} title={usaFat ? undefined : "A aba PEDIDOS não tem MÊS nem QUARTER"} marcados={(f.meses ?? []).map(String)} onChange={v => muda({ meses: v.map(Number) })}
           opcoes={MESES.map((m, i) => ({ valor: String(i), nome: titulo(m), grupo: `Q${Math.floor(i / 3) + 1}`, n: dados.faturado.filter(l => l.mes === i).length }))} />
         <MultiFiltro rotulo="Vendedor" marcados={f.vendedores ?? []} onChange={v => muda({ vendedores: v })} opcoes={opcoes.vendedores} />

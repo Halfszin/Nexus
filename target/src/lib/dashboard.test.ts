@@ -92,3 +92,16 @@ test("período marcado: nome, período anterior e quantidade por equipamento × 
   assert.equal(q.semQtd, 1)
   assert.equal(q.total, 5)
 })
+
+test("coluna ANO opcional: filtro de ano só nos faturados", () => {
+  const abas = new Map([
+    ["PEDIDOS", aba([["BO", "VALOR", "STATUS"], ["BO_1", 100, ""]])],
+    ["30,06", aba([["BO", "VALOR", "MÊS", "ANO"], ["BO_2", 200, "JANEIRO", "2026"], ["BO_3", 300, "JANEIRO", 2027], ["BO_4", 50, "MAIO", ""]])],
+  ])
+  const p = montarPainel(abas, "2026-12-16")
+  assert.deepEqual(p.faturado.map(l => l.ano), ["2026", "2027", ""])
+  const todas = [...p.faturado, ...p.aberto]
+  assert.deepEqual(filtrar(todas, { anos: ["2027"] }).map(l => l.bo), ["BO_3", "BO_1"])
+  assert.deepEqual(filtrar(todas, { anos: [""] }).map(l => l.bo), ["BO_4", "BO_1"]) // "Sem ano"
+  assert.deepEqual(filtrar(todas, { anos: ["2026"], meses: [0] }).map(l => l.bo), ["BO_2", "BO_1"])
+})
