@@ -185,6 +185,8 @@ main { flex: 1; overflow-y: auto; padding: 28px 32px; }
 .vazio { color: var(--suave); margin: 18px 0 4px; }
 .vazio[hidden] { display: none; }
 .atalhos { display: flex; gap: 8px; margin-top: 16px; }
+.atalhos .linha-data { display: inline-flex; align-items: center; gap: 6px; }
+#blocoFerias { margin-top: 16px; }
 
 /* ---------- feed */
 input[type="search"], input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea {

@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('nexus', {
   iniciar: () => ipcRenderer.invoke('motor:iniciar'),
   parar: () => ipcRenderer.invoke('motor:parar'),
   testar: () => ipcRenderer.invoke('motor:testar'),
+  ferias: (de, ate) => ipcRenderer.invoke('motor:ferias', de, ate),
   eventosHoje: () => ipcRenderer.invoke('eventos:hoje'),
   lerConfig: () => ipcRenderer.invoke('config:ler'),
   salvarConfig: c => ipcRenderer.invoke('config:salvar', c),

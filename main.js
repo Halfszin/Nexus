@@ -142,6 +142,21 @@ function testarSelecionado() {
   return new Promise(resolve => p.on('exit', code => resolve(code)));
 }
 
+// Férias: para o motor (só um mexe na planilha por vez), relê o período e volta a vigiar.
+async function recuperarPeriodo(de, ate) {
+  const data = /^\d{4}-\d{2}-\d{2}$/;
+  if (!data.test(de) || !data.test(ate) || ate < de) throw new Error('Período inválido: a data final vem depois da inicial.');
+  const vigiava = !!motor;
+  await pararMotor();
+  eventoLocal('INFO', `Férias: relendo os e-mails de ${de.split('-').reverse().join('/')} a ${ate.split('-').reverse().join('/')}...`);
+  const p = powershell(['-Periodo', `${de};${ate}`]);
+  p.stderr.on('data', d => { const t = d.toString('utf8').trim(); if (t) eventoLocal('ERRO', t); });
+  const code = await new Promise(resolve => p.on('exit', resolve));
+  if (code === 3) eventoLocal('AVISO', 'O motor está rodando fora do painel (janela do iniciar.bat). Feche aquela janela e tente de novo.');
+  if (vigiava) iniciarMotor();
+  return code;
+}
+
 // ---------- eventos (lê o arquivo JSONL que o motor escreve)
 let arqAtual = null;
 let offset = 0;
@@ -262,6 +277,7 @@ ipcMain.handle('status', () => estado);
 ipcMain.handle('motor:iniciar', () => iniciarMotor());
 ipcMain.handle('motor:parar', () => pararMotor());
 ipcMain.handle('motor:testar', () => testarSelecionado());
+ipcMain.handle('motor:ferias', (_e, de, ate) => recuperarPeriodo(de, ate));
 ipcMain.handle('eventos:hoje', () => eventosHoje);
 
 ipcMain.handle('config:ler', () => lerConfig());

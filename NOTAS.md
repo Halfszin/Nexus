@@ -1,5 +1,8 @@
 # Notas do projeto (para continuar em conversas futuras)
 
+## 0.35.0
+- **Férias** (Painel → bloco "Férias"): escolhe De/Até e o Nexus relê os e-mails enviados e recebidos desse período com as regras de sempre (o que já foi tratado é pulado; segue o modo Teste/Real). `main.js recuperarPeriodo` para o motor, roda `nexus.ps1 -Periodo "aaaa-mm-dd;aaaa-mm-dd"` e volta a vigiar. No motor, `Invoke-Varredura -De -Ate` (sem o teto de 10 dias da recuperação automática e sem mexer no "conferido até aqui"). Não cria arquivo novo: o resultado vai para Atividade/log.
+
 ## 0.34.1
 - Template e LP: sem a leitura salva (`Planilhas/catalogo.json`, `lp.json`), o app lê da planilha já escolhida (`target:planilha:configurada`: `Planilhas/template.*` e `lp.*` da pasta da equipe, ou o caminho escolhido neste computador) e salva a leitura. Não procura planilha em nenhum outro lugar. O pedido do usuário era: computador novo não procura pastas/planilhas sozinho; o template continua sendo lido pelo app.
 

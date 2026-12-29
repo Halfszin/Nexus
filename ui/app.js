@@ -1081,6 +1081,19 @@ $('btnTestar').addEventListener('click', async () => {
   irPara('atividade');
 });
 
+$('btnFerias').addEventListener('click', async () => {
+  const de = $('feriasDe').value, ate = $('feriasAte').value;
+  if (!de || !ate || ate < de) { toast('Escolha o período: a data "Até" vem depois da "De".'); return; }
+  const b = $('btnFerias');
+  b.disabled = true;
+  b.textContent = 'Relendo os e-mails...';
+  try { await api.ferias(de, ate); }
+  catch (e) { toast(e.message); }
+  b.disabled = false;
+  b.textContent = 'Recuperar período';
+  irPara('atividade');
+});
+
 $('btnNovaRegra').addEventListener('click', () => abrirEditor(-1));
 
 // o Nexus não vem mais com regras: elas passam de um computador para outro por arquivo

@@ -9,6 +9,7 @@
 #>
 param(
     [switch]$TestarSelecionado,
+    [string]$Periodo,    # férias: "aaaa-mm-dd;aaaa-mm-dd" -> relê os e-mails desse período com as regras e sai
     [switch]$Real,
     [switch]$Teste,      # força o modo teste nesta execução (tela BOs com "Gravar na cópia de teste")
     [switch]$Painel,     # iniciado pelo painel: as notificações ficam por conta dele
@@ -17,7 +18,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Versao = '0.34.1'
+$Versao = '0.35.0'
 $Raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Pasta = if ($Dados) { $Dados } else { $Raiz }
 
@@ -814,10 +815,12 @@ function Invoke-Email($Item, [string]$Direcao, [string]$Conta, [switch]$Forcar) 
     }
 }
 
-function Invoke-Varredura {
+function Invoke-Varredura($De = $null, $Ate = $null) {
     # Rede de segurança: confere os e-mails recentes caso algum evento tenha se perdido (ou o Nexus estava fechado).
+    # Com -De/-Ate (férias): só esse período, sem mexer no "conferido até aqui".
     $agora = Get-Date
-    $desde = Get-InicioVarredura $agora
+    $desde = if ($De) { $De } else { Get-InicioVarredura $agora }
+    $lidos = 0
     $falhou = $false
     foreach ($p in $script:Pastas) {
         $campo = if ($p.Direcao -eq 'enviado') { 'SentOn' } else { 'ReceivedTime' }
@@ -834,12 +837,15 @@ function Invoke-Varredura {
         foreach ($it in $items) {
             try {
                 if ($it.Class -ne 43) { continue }
+                if ($Ate -and $it.$campo -ge $Ate) { continue }
                 if ($it.$campo -lt $desde) { break }
+                $lidos++
                 Invoke-Email $it $p.Direcao $p.Conta
             }
             catch {}
         }
     }
+    if ($De) { return $lidos }
     if ($falhou) { Connect-Outlook }   # redescobre as contas que ainda existem e registra os eventos de novo
     else { $agora.ToString('o') | Set-Content $ArqVisto -Encoding UTF8 }   # conferido até aqui (só se leu todas as contas)
 }
@@ -972,6 +978,18 @@ try {
         Write-Log "Teste do e-mail selecionado (modo $NomeModo, $dir, conta '$conta')..."
         Invoke-Email $it $dir $conta -Forcar
         Start-Sleep -Seconds 2
+        exit
+    }
+
+    if ($Periodo) {
+        # e-mail já tratado é pulado (lista de processados); o modo teste/real é o do config
+        $de, $ate = $Periodo -split ';' | ForEach-Object { [datetime]::ParseExact($_.Trim(), 'yyyy-MM-dd', $null) }
+        if (-not $ate -or $ate -lt $de) { throw "Período inválido: '$Periodo'. A data final vem depois da inicial." }
+        Stop-ExcelNexus
+        Connect-Outlook -SemEventos
+        Write-Log "Férias: relendo os e-mails de $($de.ToString('dd/MM/yyyy')) a $($ate.ToString('dd/MM/yyyy')) com as regras (modo $NomeModo)..." 'OK'
+        $n = Invoke-Varredura $de $ate.AddDays(1)
+        Write-Log "Férias: conferi $n e-mails do período. Os que casaram com uma regra estão em Atividade; os já tratados antes foram pulados." 'OK'
         exit
     }
 

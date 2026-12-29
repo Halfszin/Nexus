@@ -49,6 +49,7 @@ O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem a
 - **Modo teste** (padrão): o Nexus faz tudo de verdade, mas numa cópia da planilha (`FATURAMENTO - TESTE NEXUS`, na mesma pasta). Cada célula preenchida fica amarela, com um comentário dizendo de qual e-mail veio. A FATURAMENTO real não muda. Para recomeçar o teste, apague a cópia.
 - Em **E-mails tratados**, cada e-mail com regra aparece com o que foi lido dele e o que foi feito (ou por que não). Os e-mails sem regra ficam numa lista à parte.
   Selecione um e-mail no Outlook e clique em **Testar e-mail selecionado**.
+- **Férias:** voltou de férias ou o computador ficou desligado muitos dias? No Painel, em **Férias**, escolha De e Até e clique em **Recuperar período**. O Nexus relê os e-mails desses dias com as regras; o que já foi tratado é pulado. Ao abrir, ele já recupera sozinho até 10 dias; o período de férias não tem esse limite.
 - Quando estiver tudo certo, troque para **Real** no topo do painel.
 - Antes de cada alteração é feito um backup da planilha (tela Backups).
 - **Planilha aberta:** o Nexus altera a planilha mesmo com ela aberta no Excel (em qualquer janela do Excel, inclusive um segundo Excel). Se um Excel invisível travado estiver segurando o arquivo, ele é fechado à força; Excel com janela nunca é fechado (pode ter trabalho sem salvar). Se a planilha estiver aberta por outra pessoa, o aviso diz quem.
